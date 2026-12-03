@@ -3,348 +3,603 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f3f4f7" />
-    <meta name="description" content="Benchmark：比较开放权重模型的外部偏好评分与自部署实测，查看模型许可、推理吞吐、延迟与解码速度。" />
-    <title>开放权重模型比较与自部署评测 | Benchmark</title>
+    <meta name="theme-color" content="#f4f5f8" />
+    <meta name="description" content="Benchmark：开放权重模型综合能力、任务 API 成本、Token 效率、自部署卡时费与吞吐实测基准。" />
+    <title>开放权重模型评测与自部署基准 | Benchmark</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/components.css" />
     <script src="/vendor/chart.umd.min.js"></script>
-    <script type="module" src="/app.js"></script>
-    <script type="module" src="/arena.js"></script>
+    <script type="module" src="/main.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">跳转到主要内容</a>
     <header class="site-header">
       <div class="header-inner container">
-        <a class="brand" href="#top" aria-label="Benchmark 首页">
+        <a class="brand" href="#overview" aria-label="Benchmark 首页">
           <span class="brand-mark" aria-hidden="true">B</span>
           <span>Benchmark</span>
         </a>
         <nav class="site-nav" aria-label="主导航">
-          <a href="#models">模型参考</a>
-          <a href="#leaderboard">自部署实测</a>
-          <a href="#methodology">数据口径</a>
+          <a href="#overview" class="active">总览</a>
+          <a href="#capability">能力榜</a>
+          <a href="#economics">成本与效率</a>
+          <a href="#serving">自部署卡时费</a>
+          <a href="#fun">趣味与创意</a>
+          <a href="#arena">Arena 参照</a>
+          <a href="#methodology">口径</a>
         </nav>
-        <a class="source-link" href="https://github.com/NewbieFoxMe/benchmark" target="_blank" rel="noopener noreferrer">
-          GitHub
-          <span aria-hidden="true">↗</span>
-        </a>
+        <div class="header-meta">
+          <span class="update-pill" id="header-updated">更新中…</span>
+          <a class="source-link" href="https://github.com/NewbieFoxMe/benchmark" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
       </div>
     </header>
 
     <main id="main">
-      <section class="overview" id="top" aria-labelledby="page-title">
+      <section class="overview" id="overview" aria-labelledby="page-title">
         <div class="container">
-          <div class="page-heading">
+          <div class="hero-head">
             <div>
               <p class="eyebrow">OPEN-WEIGHT MODEL BENCHMARK</p>
-              <h1 id="page-title">开放权重模型比较与自部署评测</h1>
-              <p>从公开榜单筛选开放权重模型，用自有硬件实测推理性能。</p>
+              <h1 id="page-title">开放权重模型评测与自部署基准</h1>
+              <p>统一题集能力评估 · 任务 API 成本与 Token 效率 · 多档算力环境自部署吞吐与卡时费 · 外部 Arena 偏好参照</p>
             </div>
-            <a href="#leaderboard">
-              查看自部署实测
-              <span aria-hidden="true">↗</span>
-            </a>
+            <div class="hero-actions">
+              <a class="btn-primary" href="#serving">卡时费与吞吐曲线 ↗</a>
+              <a class="btn-ghost" href="#capability">综合能力榜</a>
+            </div>
           </div>
-          <div class="summary-grid" aria-label="关键结果">
-            <article class="summary-card">
-              <span class="summary-label">开放权重最高分 · Arena</span>
-              <strong id="summary-arena-value">—</strong>
-              <p id="summary-arena-name">读取数据中</p>
-              <span class="summary-note" id="summary-arena-context">外部文本偏好评分</span>
+
+          <div class="kpi-grid" aria-label="核心评测指标">
+            <article class="kpi-card">
+              <span class="kpi-label"><span>能力榜首</span><span class="badge badge-indigo">自测</span></span>
+              <strong id="kpi-cap-val">—</strong>
+              <p class="kpi-sub" id="kpi-cap-name">读取中…</p>
+              <span class="kpi-note" id="kpi-cap-note">四维等权综合总分</span>
             </article>
-            <article class="summary-card">
-              <span class="summary-label">自部署实测覆盖</span>
-              <strong id="summary-model-count">—</strong>
-              <p id="summary-model-name">读取数据中</p>
-              <span class="summary-note" id="summary-model-context">已发布的模型与服务配置</span>
+            <article class="kpi-card">
+              <span class="kpi-label"><span>最佳能效 · 排名池</span><span class="badge badge-emerald">成本</span></span>
+              <strong id="kpi-value-val">—</strong>
+              <p class="kpi-sub" id="kpi-value-name">读取中…</p>
+              <span class="kpi-note" id="kpi-value-note">单题 API 标价折算</span>
             </article>
-            <article class="summary-card">
-              <span class="summary-label">实测最高总吞吐</span>
-              <strong id="summary-throughput-value">—</strong>
-              <p id="summary-throughput-name">读取数据中</p>
-              <span class="summary-note" id="summary-throughput-context">同一负载与并发度</span>
+            <article class="kpi-card">
+              <span class="kpi-label"><span>最高卡时产出 · SLO 30</span><span class="badge badge-blue">实测</span></span>
+              <strong id="kpi-cost-val">—</strong>
+              <p class="kpi-sub" id="kpi-cost-name">读取中…</p>
+              <span class="kpi-note" id="kpi-cost-note">旗舰节点 · P90 ≥ 30 tok/s</span>
             </article>
-            <article class="summary-card">
-              <span class="summary-label">实测首 Token 延迟</span>
-              <strong id="summary-ttft-value">—</strong>
-              <p id="summary-ttft-name">读取数据中</p>
-              <span class="summary-note" id="summary-ttft-context">同一负载与并发度</span>
+            <article class="kpi-card">
+              <span class="kpi-label"><span>最高单卡输出吞吐</span><span class="badge badge-slate">吞吐</span></span>
+              <strong id="kpi-tps-val">—</strong>
+              <p class="kpi-sub" id="kpi-tps-name">读取中…</p>
+              <span class="kpi-note" id="kpi-tps-note">输出 tok/s / 卡</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label"><span>评测矩阵覆盖</span><span class="badge badge-amber">全景</span></span>
+              <strong id="kpi-cov-val">—</strong>
+              <p class="kpi-sub" id="kpi-cov-name">读取中…</p>
+              <span class="kpi-note" id="kpi-cov-note">能力 · 成本 · 吞吐 · 社区检测</span>
             </article>
           </div>
-          <div class="preview-grid" aria-label="指标图表概览">
+
+          <div class="preview-grid" aria-label="三大维度概览图">
             <article class="preview-card">
               <div class="preview-head">
-                <span class="preview-icon preview-icon-model" aria-hidden="true"></span>
-                <h2>开放权重评分</h2>
-                <span>Arena · 外部参考</span>
+                <span class="preview-dot" style="background:#0e9478" aria-hidden="true"></span>
+                <h2>能力总分 vs 每题成本</h2>
+                <a href="#economics">详看前沿 ↗</a>
               </div>
-              <p>评分与置信区间 · 越高越好</p>
-              <div class="preview-canvas">
-                <canvas id="arena-preview" role="img" aria-label="Arena 开放权重模型偏好评分概览"></canvas>
-              </div>
-              <a href="#models">
-                查看开放权重参考
-                <span aria-hidden="true">↗</span>
-              </a>
+              <p class="preview-sub">越靠左上性价比越高 · 虚线为 Pareto 前沿</p>
+              <div class="preview-canvas"><canvas id="mini-pareto" role="img" aria-label="能力总分与每题成本前沿概览"></canvas></div>
             </article>
             <article class="preview-card">
               <div class="preview-head">
-                <span class="preview-icon preview-icon-throughput" aria-hidden="true"></span>
-                <h2>总吞吐</h2>
-                <span>服务实测</span>
+                <span class="preview-dot" style="background:#2268d1" aria-hidden="true"></span>
+                <h2>旗舰节点 · 卡时费 vs 交互速度</h2>
+                <a href="#serving">全部 16 模型 ↗</a>
               </div>
-              <p>输出 token/s · 越高越好</p>
-              <div class="preview-canvas">
-                <canvas id="throughput-preview" role="img" aria-label="服务总吞吐随并发变化"></canvas>
-              </div>
-              <a href="#leaderboard">
-                查看服务对比
-                <span aria-hidden="true">↗</span>
-              </a>
+              <p class="preview-sub">纵轴 $/卡·时 · 横轴 P90 交互 tok/s/用户</p>
+              <div class="preview-canvas"><canvas id="mini-serving" role="img" aria-label="旗舰节点卡时费与交互速度曲线概览"></canvas></div>
             </article>
             <article class="preview-card">
               <div class="preview-head">
-                <span class="preview-icon preview-icon-ttft" aria-hidden="true"></span>
-                <h2>首 Token 延迟</h2>
-                <span>服务实测</span>
+                <span class="preview-dot" style="background:#6338d8" aria-hidden="true"></span>
+                <h2>综合能力榜 · 95% 区间</h2>
+                <a href="#capability">完整四维 ↗</a>
               </div>
-              <p>客户端计时，秒 · 越低越好</p>
-              <div class="preview-canvas">
-                <canvas id="ttft-preview" role="img" aria-label="服务首 Token 延迟随并发变化"></canvas>
-              </div>
-              <a href="#leaderboard">
-                查看服务对比
-                <span aria-hidden="true">↗</span>
-              </a>
+              <p class="preview-sub">Agent · 代码 · 长上下文 · 数学四维等权</p>
+              <div class="preview-canvas"><canvas id="mini-capability" role="img" aria-label="综合能力榜前十模型与置信区间概览"></canvas></div>
             </article>
           </div>
         </div>
       </section>
 
-      <div class="detail-layout container">
-        <aside class="detail-nav" aria-label="页面导航">
-          <strong>比较维度</strong>
-          <a href="#models">开放权重参考</a>
-          <a href="#leaderboard">自部署实测</a>
-          <a href="#methodology">数据与口径</a>
-        </aside>
-        <div class="detail-main">
-          <section class="detail-section" id="models" aria-labelledby="models-title">
-            <div class="section-heading">
-              <div>
-                <span class="section-index">01 / MODELS</span>
-                <h2 id="models-title">开放权重参考</h2>
-              </div>
-              <p>默认展示开放权重模型的 Arena 文本偏好评分；自部署性能由下方实测提供。</p>
+      <div class="main-content container">
+        <!-- 01 CAPABILITY -->
+        <section class="section" id="capability" aria-labelledby="cap-title">
+          <div class="section-head">
+            <div>
+              <span class="section-index">01 / CAPABILITY LEADERBOARD</span>
+              <h2 id="cap-title">综合能力榜</h2>
             </div>
-            <div class="data-panel">
-              <div class="panel-heading">
-                <div>
-                  <span class="panel-kicker">ARENA · 外部能力参考</span>
-                  <h3>模型评分与置信区间</h3>
-                </div>
-                <span id="arena-published">读取数据中</span>
+            <p>13 个开放权重模型在统一题集上的实测得分（Agent PR+CWE、代码、长上下文、数学四项等权），附 10,000 次 Bootstrap 95% 置信区间与思考参数。</p>
+          </div>
+          <div class="panel">
+            <div class="panel-bar">
+              <label class="search-box">
+                <span class="sr-only">搜索模型或机构</span>
+                <input id="cap-search" type="search" placeholder="搜索模型、机构或精度…" autocomplete="off" />
+              </label>
+              <div class="pill-group" id="cap-dim-pills" role="group" aria-label="维度选择">
+                <button type="button" data-dim="total" aria-pressed="true">总分</button>
+                <button type="button" data-dim="agent" aria-pressed="false">Agent</button>
+                <button type="button" data-dim="code" aria-pressed="false">代码</button>
+                <button type="button" data-dim="long_context" aria-pressed="false">长上下文</button>
+                <button type="button" data-dim="math" aria-pressed="false">数学</button>
               </div>
-              <div class="arena-controls" id="arena-controls" hidden>
-                <label class="search-field">
-                  <span class="sr-only">搜索模型或机构</span>
-                  <input id="arena-search" type="search" placeholder="搜索模型或机构" autocomplete="off" />
-                </label>
-                <label class="select-field">
-                  范围
-                  <select id="arena-access">
-                    <option value="open-weight" selected>开放权重</option>
-                    <option value="proprietary">闭源参照</option>
-                    <option value="all">全部条目</option>
+              <label class="control-select">
+                范围
+                <select id="cap-scope">
+                  <option value="all" selected>全部模型（13）</option>
+                  <option value="ranked">正式排名池（10）</option>
+                  <option value="time_gate">时间门槛参照（3）</option>
+                </select>
+              </label>
+              <span class="count-label" id="cap-count">—</span>
+            </div>
+
+            <div class="split-60-40">
+              <div class="chart-box">
+                <div class="chart-box-head">
+                  <h3 id="cap-bar-title">综合总分与 95% 置信区间</h3>
+                  <span id="cap-bar-sub">区间重叠的模型名次在统计上难以区分</span>
+                </div>
+                <div class="chart-stage tall"><canvas id="cap-bar-chart" role="img" aria-label="能力榜评分分布图"></canvas></div>
+              </div>
+              <div class="chart-box">
+                <div class="chart-box-head">
+                  <h3>四维能力雷达对比</h3>
+                  <span>点击下方标签或表格行切换对比（最多 5 个）</span>
+                </div>
+                <div class="compare-chips" id="cap-radar-chips"></div>
+                <div class="chart-stage"><canvas id="cap-radar-chart" role="img" aria-label="多模型四维能力雷达对比"></canvas></div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table" id="cap-table">
+                <thead>
+                  <tr>
+                    <th scope="col">名次 / 区间</th>
+                    <th scope="col" class="sortable" data-sort="name">模型 / 机构</th>
+                    <th scope="col">推理配置</th>
+                    <th scope="col" class="num sortable sorted" data-sort="total">综合总分</th>
+                    <th scope="col" class="num sortable" data-sort="agent">Agent</th>
+                    <th scope="col" class="num sortable" data-sort="code">代码</th>
+                    <th scope="col" class="num sortable" data-sort="long_context">长上下文</th>
+                    <th scope="col" class="num sortable" data-sort="math">数学</th>
+                    <th scope="col" class="num">PR / CWE 超时</th>
+                    <th scope="col">状态</th>
+                  </tr>
+                </thead>
+                <tbody id="cap-tbody"></tbody>
+              </table>
+            </div>
+            <div class="panel-footer">
+              <span id="cap-footer-meta">批次 20261120 · 旗舰级算力环境统一评测</span>
+              <span>晚于题库发布日的模型标为「时间门槛 · 仅参考」，不计入正式名次区间</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 ECONOMICS & TOKEN EFFICIENCY -->
+        <section class="section" id="economics" aria-labelledby="econ-title">
+          <div class="section-head">
+            <div>
+              <span class="section-index">02 / COST &amp; TOKEN EFFICIENCY</span>
+              <h2 id="econ-title">任务成本与 Token 效率</h2>
+            </div>
+            <p>按各厂商国际站官方 API 标价折算每道计分题的实际成本，同步拆解推理思考与最终答案的 Token 消耗结构。</p>
+          </div>
+          <div class="panel">
+            <div class="tabs" role="tablist" aria-label="成本与效率视图">
+              <button type="button" role="tab" id="tab-econ-cost" aria-controls="econ-cost-pane" aria-selected="true" data-econ-tab="cost">能力 vs 每题成本（Pareto 前沿）</button>
+              <button type="button" role="tab" id="tab-econ-tokens" aria-controls="econ-tokens-pane" aria-selected="false" tabindex="-1" data-econ-tab="tokens">每任务输出 Token（推理 vs 答案）</button>
+            </div>
+
+            <div id="econ-cost-pane" role="tabpanel" aria-labelledby="tab-econ-cost">
+              <div class="panel-bar">
+                <div class="pill-group" id="econ-scale-pills" role="group" aria-label="成本坐标轴刻度">
+                  <button type="button" data-scale="logarithmic" aria-pressed="true">对数横轴（推荐）</button>
+                  <button type="button" data-scale="linear" aria-pressed="false">线性横轴</button>
+                </div>
+                <label class="control-select">
+                  前沿范围
+                  <select id="econ-scope">
+                    <option value="all" selected>含时间门槛参照（13）</option>
+                    <option value="ranked">仅正式排名池（10）</option>
                   </select>
                 </label>
-                <label class="select-field">
-                  显示
-                  <select id="arena-limit">
-                    <option value="30">30 行</option>
-                    <option value="100">100 行</option>
-                    <option value="all">全部</option>
+                <span class="count-label" id="econ-frontier-note">Pareto 前沿自动标注</span>
+              </div>
+              <div class="chart-box">
+                <div class="chart-box-head">
+                  <h3>能力总分 vs 单题 API 成本（USD）</h3>
+                  <span>左上方代表高分且低成本 · 悬停查看分项价格与备注</span>
+                </div>
+                <div class="chart-stage"><canvas id="econ-scatter-chart" role="img" aria-label="能力总分与每题成本散点图"></canvas></div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">模型</th>
+                      <th scope="col" class="num">每题成本 (USD)</th>
+                      <th scope="col" class="num">能力总分</th>
+                      <th scope="col" class="num">Agent</th>
+                      <th scope="col" class="num">代码</th>
+                      <th scope="col" class="num">长上下文</th>
+                      <th scope="col" class="num">数学</th>
+                      <th scope="col" class="num">Agent 缓存命中</th>
+                      <th scope="col" class="num">输入 / 命中 / 输出 ($/1M)</th>
+                      <th scope="col">价格备注</th>
+                    </tr>
+                  </thead>
+                  <tbody id="econ-cost-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="econ-tokens-pane" role="tabpanel" aria-labelledby="tab-econ-tokens" hidden>
+              <div class="chart-box">
+                <div class="chart-box-head">
+                  <h3>每任务平均输出 Token 构成（按总量降序）</h3>
+                  <span>紫色：推理思考 Token · 蓝色：可见答案 / 代码 / 工具调用</span>
+                </div>
+                <div class="chart-stage tall"><canvas id="econ-tokens-chart" role="img" aria-label="每任务输出 Token 推理与答案堆叠图"></canvas></div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">模型</th>
+                      <th scope="col" class="num">综合输出</th>
+                      <th scope="col" class="num">推理占比</th>
+                      <th scope="col" class="num">PR (推理%)</th>
+                      <th scope="col" class="num">CWE (推理%)</th>
+                      <th scope="col" class="num">代码 (推理%)</th>
+                      <th scope="col" class="num">HMMT (推理%)</th>
+                      <th scope="col" class="num">ArXivMath (推理%)</th>
+                      <th scope="col" class="num">长上下文 (推理%)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="econ-tokens-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="panel-footer">
+              <span>折算单价均为各厂商国际站官方标价（美元 / 百万 token），按会话路由实测前缀缓存命中率计价</span>
+              <a href="https://github.com/NewbieFoxMe/benchmark/blob/main/docs/datasets/capability-2026-11-20.md" target="_blank" rel="noopener noreferrer">口径说明 ↗</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 SELF-HOSTED SERVING & GPU-HOUR ECONOMICS -->
+        <section class="section" id="serving" aria-labelledby="serving-title">
+          <div class="section-head">
+            <div>
+              <span class="section-index">03 / SELF-HOSTED SERVING</span>
+              <h2 id="serving-title">自部署吞吐与卡时费实测</h2>
+            </div>
+            <p>16 个开放权重模型在多档自部署算力环境下的 AgentX 实测曲线，按 P90 交互速度 SLO 门槛筛选真实达标测点，同时保留同负载多引擎并发对比。</p>
+          </div>
+          <div class="panel">
+            <div class="tabs" role="tablist" aria-label="自部署实测模式">
+              <button type="button" role="tab" id="tab-srv-agentx" aria-controls="srv-agentx-pane" aria-selected="true" data-srv-tab="agentx">AgentX 卡时费与吞吐曲线（16 模型）</button>
+              <button type="button" role="tab" id="tab-srv-sweep" aria-controls="srv-sweep-pane" aria-selected="false" tabindex="-1" data-srv-tab="sweep">多引擎同负载并发对比（DeepInfer · SGLang · vLLM）</button>
+            </div>
+
+            <div id="srv-agentx-pane" role="tabpanel" aria-labelledby="tab-srv-agentx">
+              <div class="slo-strip">
+                <span class="slo-strip-label">SLO 门槛 · P90 交互速度 ≥</span>
+                <div class="pill-group" id="srv-slo-pills" role="group" aria-label="选择 P90 交互速度 SLO"></div>
+                <span class="slo-strip-hint" id="srv-slo-hint">tok/s/用户（逐请求 ITL P90 倒数，仅纳入实测达标点）</span>
+              </div>
+              <div class="panel-bar">
+                <label class="search-box">
+                  <span class="sr-only">搜索模型或引擎</span>
+                  <input id="srv-search" type="search" placeholder="搜索模型、机构或引擎…" autocomplete="off" />
+                </label>
+                <label class="control-select">
+                  算力档位
+                  <select id="srv-tier"></select>
+                </label>
+                <label class="control-select">
+                  引擎
+                  <select id="srv-engine">
+                    <option value="all">全部引擎</option>
+                    <option value="vLLM">vLLM</option>
+                    <option value="SGLang">SGLang</option>
                   </select>
                 </label>
-                <span id="arena-count" class="result-count"></span>
+                <label class="control-select">
+                  计量
+                  <select id="srv-mode">
+                    <option value="all">正式 + 快测</option>
+                    <option value="formal">仅正式测 (3600s)</option>
+                    <option value="fast">仅快测 (1200s)</option>
+                  </select>
+                </label>
+                <label class="control-select">
+                  投机
+                  <select id="srv-spec">
+                    <option value="all">全部口径</option>
+                    <option value="golden">黄金接受率</option>
+                    <option value="real_on_synthetic">合成文本实测</option>
+                    <option value="no_spec">无投机</option>
+                  </select>
+                </label>
+                <label class="control-select">
+                  曲线纵轴
+                  <select id="srv-y">
+                    <option value="usdPerGpuHour">卡时费 ($/卡·时)</option>
+                    <option value="outputTpsPerGpu">单卡输出 (tok/s/卡)</option>
+                    <option value="ttftP90">TTFT P90 (秒)</option>
+                  </select>
+                </label>
+                <label class="control-select">
+                  横轴
+                  <select id="srv-x-scale">
+                    <option value="logarithmic" selected>对数刻度</option>
+                    <option value="linear">线性刻度</option>
+                  </select>
+                </label>
+                <label class="control-select">
+                  曲线显示
+                  <select id="srv-curve-limit">
+                    <option value="10" selected>前 10 条高亮</option>
+                    <option value="all">全部曲线</option>
+                  </select>
+                </label>
+                <span class="count-label" id="srv-count">—</span>
               </div>
-              <p id="arena-empty" class="empty-message">正在读取 Arena 榜单。</p>
-              <div id="arena-visual" hidden>
-                <div id="arena-plot">
-                  <div class="arena-legend">
-                    <span data-access="open-weight">
-                      <i class="legend-open" aria-hidden="true"></i>
-                      开放权重
-                    </span>
-                    <span data-access="proprietary" hidden>
-                      <i class="legend-proprietary" aria-hidden="true"></i>
-                      闭源参照
-                    </span>
-                    <span data-access="unknown" hidden>
-                      <i class="legend-unknown" aria-hidden="true"></i>
-                      权重许可待确认
-                    </span>
-                    <span>圆点：评分 / 横条：95% 置信区间</span>
-                  </div>
-                  <div class="arena-canvas">
-                    <div class="arena-chart-inner">
-                      <canvas id="arena-chart" role="img" aria-label="Arena 文本偏好评分与置信区间图"></canvas>
-                    </div>
-                  </div>
-                  <p class="chart-note">图表展示筛选后的前 15 条，排名沿用 Arena 总榜。具体使用条款与部署要求见模型许可。</p>
-                </div>
-                <div class="arena-table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th scope="col">Arena 总榜</th>
-                        <th scope="col">模型 / 机构</th>
-                        <th scope="col">评分</th>
-                        <th scope="col">95% 区间</th>
-                        <th scope="col">投票</th>
-                      </tr>
-                    </thead>
-                    <tbody id="arena-body"></tbody>
-                  </table>
-                </div>
-              </div>
-              <div class="panel-footer">
-                <span>
-                  数据：
-                  <a href="https://arena.ai/leaderboard/chat/text" target="_blank" rel="noopener noreferrer">Arena Text Arena</a>
-                  ·
-                  <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
-                </span>
-                <a id="arena-dataset" href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset" target="_blank" rel="noopener noreferrer">原始数据 ↗</a>
-              </div>
-            </div>
-          </section>
 
-          <section class="detail-section" id="leaderboard" aria-labelledby="leaderboard-title">
-            <div class="section-heading">
-              <div>
-                <span class="section-index">02 / SERVICES</span>
-                <h2 id="leaderboard-title">自部署性能实测</h2>
-              </div>
-              <p>开放权重模型在自有硬件上的推理表现；同一模型、硬件与负载下比较服务配置。</p>
-            </div>
-            <div class="data-panel">
-              <div class="metric-tabs" role="tablist" aria-label="比较维度">
-                <button type="button" role="tab" id="tab-throughput" aria-controls="board-content" aria-selected="true" data-metric="throughput">总吞吐</button>
-                <button type="button" role="tab" id="tab-ttft" aria-controls="board-content" aria-selected="false" tabindex="-1" data-metric="ttft">首 Token 延迟</button>
-                <button type="button" role="tab" id="tab-decode" aria-controls="board-content" aria-selected="false" tabindex="-1" data-metric="decode">单请求解码</button>
-                <button type="button" role="tab" id="tab-e2e" aria-controls="board-content" aria-selected="false" tabindex="-1" data-metric="e2e">端到端时间</button>
-                <span class="result-count" id="result-count">0 条结果</span>
-              </div>
-              <div id="board-content" role="tabpanel" aria-labelledby="tab-throughput">
-                <div class="metric-intro">
-                  <div>
-                    <span class="panel-kicker" id="metric-code">METRIC / 01</span>
-                    <h3 id="metric-title">总吞吐</h3>
+              <div class="split-60-40">
+                <div class="chart-box">
+                  <div class="chart-box-head">
+                    <h3 id="srv-curve-title">卡时费 vs P90 交互速度曲线</h3>
+                    <span id="srv-curve-sub">垂直虚线为当前 SLO 门槛 · 点击图例开关单条曲线</span>
                   </div>
-                  <p id="metric-description">整个测量批次每秒完成的输出 token 数。相同负载与并发度下比较。</p>
-                  <span class="direction" id="metric-direction">↑ 越高越好</span>
+                  <div class="chart-stage tall"><canvas id="srv-curve-chart" role="img" aria-label="自部署卡时费与交互速度曲线"></canvas></div>
                 </div>
-                <div class="board-controls" id="board-controls" hidden>
-                  <label class="search-field">
-                    <span class="sr-only">搜索模型或引擎</span>
-                    <input id="search" type="search" placeholder="搜索模型或引擎" autocomplete="off" />
-                  </label>
-                  <label class="select-field">
-                    负载
-                    <select id="workload" aria-label="选择工作负载"></select>
-                  </label>
-                  <label class="select-field">
-                    并发
-                    <select id="concurrency" aria-label="选择并发度"></select>
-                  </label>
-                  <label class="select-field">
-                    排序
-                    <select id="sort">
-                      <option value="best">最佳优先</option>
-                      <option value="name">名称 A–Z</option>
-                    </select>
-                  </label>
-                </div>
-                <p class="workload-caption" id="workload-caption" hidden></p>
-                <div class="charts-grid" id="charts-grid" hidden>
-                  <figure class="chart-panel">
-                    <figcaption>
-                      <h4 id="ranking-title">总吞吐 · C32 对比</h4>
-                      <span id="chart-unit">token/s</span>
-                    </figcaption>
-                    <div class="chart-canvas">
-                      <canvas id="ranking-chart" role="img" aria-label="C32 各服务总吞吐条形图"></canvas>
-                    </div>
-                    <p class="chart-note">同一负载与并发度；精确数值及来源见下方。</p>
-                  </figure>
-                  <figure class="chart-panel">
-                    <figcaption>
-                      <h4 id="trend-title">总吞吐 · 并发趋势</h4>
-                    </figcaption>
-                    <div class="chart-canvas">
-                      <canvas id="trend-chart" role="img" aria-label="总吞吐随并发变化的曲线图"></canvas>
-                    </div>
-                    <p class="chart-note">点击数据点切换并发档位。</p>
-                  </figure>
-                </div>
-                <div class="results-wrap" id="results-wrap" hidden>
-                  <p class="table-hint">左右滑动查看完整结果 →</p>
-                  <table>
-                    <thead>
-                      <tr>
-                        <th scope="col">引擎 / 模型</th>
-                        <th scope="col" id="metric-column">总吞吐</th>
-                        <th scope="col">并发</th>
-                        <th scope="col">测量时间</th>
-                        <th scope="col">来源</th>
-                      </tr>
-                    </thead>
-                    <tbody id="results-body"></tbody>
-                  </table>
-                </div>
-                <div class="empty-state" id="empty-state">
-                  <span class="empty-label">DATASET / LOADING</span>
-                  <h4>正在读取评测数据</h4>
-                  <p>请稍候。</p>
-                  <a href="/data/results.json">查看数据文件 ↗</a>
+                <div class="chart-box">
+                  <div class="chart-box-head">
+                    <h3 id="srv-rank-title">SLO ≥ 30 实测达标排行</h3>
+                    <span>按最高实测 $/卡·时 降序</span>
+                  </div>
+                  <div class="chart-stage tall"><canvas id="srv-rank-chart" role="img" aria-label="SLO 达标实测卡时费条形图"></canvas></div>
                 </div>
               </div>
-              <div class="panel-footer">
-                <span id="published-at">数据状态 · 加载中</span>
-                <span id="published-count">0 条服务实测结果</span>
-              </div>
-            </div>
-          </section>
 
-          <section class="detail-section methodology" id="methodology" aria-labelledby="methodology-title">
-            <div class="section-heading">
-              <div>
-                <span class="section-index">03 / METHOD</span>
-                <h2 id="methodology-title">数据与口径</h2>
+              <div class="table-wrap scroll-y">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">模型 / 机构</th>
+                      <th scope="col">算力档位</th>
+                      <th scope="col">引擎 · 投机</th>
+                      <th scope="col">计量</th>
+                      <th scope="col" class="num">实测 $/卡·时</th>
+                      <th scope="col" class="num">单卡输出</th>
+                      <th scope="col" class="num">P90 交互</th>
+                      <th scope="col" class="num">TTFT P90</th>
+                      <th scope="col" class="num">缓存命中</th>
+                      <th scope="col">并发 · 并行配置</th>
+                    </tr>
+                  </thead>
+                  <tbody id="srv-tbody"></tbody>
+                </table>
               </div>
-              <p>开放权重模型选型参考与自部署测量，分别保留来源和评测条件。</p>
+              <p class="empty-note" id="srv-empty" hidden>当前筛选与 SLO 条件下没有实测达标点，请调低 SLO 门槛或放宽筛选条件。</p>
             </div>
-            <div class="method-grid">
-              <article>
-                <h3>开放权重与许可</h3>
-                <p>按 Arena 已识别的权重许可筛选，保留原始许可和总榜排名。开放权重包含社区及研究许可，使用范围与硬件适配以模型卡为准。</p>
-                <a href="https://github.com/NewbieFoxMe/benchmark/blob/main/docs/datasets/arena-text.md" target="_blank" rel="noopener noreferrer">数据说明 ↗</a>
-              </article>
-              <article>
-                <h3>自部署测量</h3>
-                <p>已发布结果对应明确的模型版本、硬件、引擎与负载，比较总吞吐、首 Token 延迟、逐请求解码速度及端到端时间。</p>
-                <a href="https://github.com/NewbieFoxMe/benchmark/blob/main/docs/datasets/2026-10-24-concurrency256.md" target="_blank" rel="noopener noreferrer">配置与证据 ↗</a>
-              </article>
+
+            <div id="srv-sweep-pane" role="tabpanel" aria-labelledby="tab-srv-sweep" hidden>
+              <div class="panel-bar">
+                <div class="pill-group" id="sweep-metric-pills" role="group" aria-label="选择并发压测指标">
+                  <button type="button" data-sweep-metric="throughput" aria-pressed="true">总吞吐</button>
+                  <button type="button" data-sweep-metric="ttft" aria-pressed="false">首 Token 延迟</button>
+                  <button type="button" data-sweep-metric="decode" aria-pressed="false">单请求解码</button>
+                  <button type="button" data-sweep-metric="e2e" aria-pressed="false">端到端时间</button>
+                </div>
+                <label class="control-select">
+                  并发档位
+                  <select id="sweep-conc"></select>
+                </label>
+                <span class="count-label" id="sweep-caption">—</span>
+              </div>
+              <div class="split-50-50">
+                <div class="chart-box">
+                  <div class="chart-box-head">
+                    <h3 id="sweep-bar-title">同并发引擎对比</h3>
+                    <span id="sweep-unit">token/s</span>
+                  </div>
+                  <div class="chart-stage compact"><canvas id="sweep-bar-chart" role="img" aria-label="同并发多引擎条形对比图"></canvas></div>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-box-head">
+                    <h3 id="sweep-line-title">并发扩展趋势（C1–C256）</h3>
+                    <span>点击数据点切换并发档位</span>
+                  </div>
+                  <div class="chart-stage compact"><canvas id="sweep-line-chart" role="img" aria-label="多引擎并发扩展趋势图"></canvas></div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">引擎 / 配置</th>
+                      <th scope="col" class="num">总吞吐</th>
+                      <th scope="col" class="num">首 Token 延迟</th>
+                      <th scope="col" class="num">单请求解码</th>
+                      <th scope="col" class="num">端到端时间</th>
+                      <th scope="col" class="num">并发</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sweep-tbody"></tbody>
+                </table>
+              </div>
             </div>
-          </section>
-        </div>
+
+            <div class="panel-footer">
+              <span id="srv-footer-meta">卡时费 = 按各模型官方 API 标价折算的单卡每小时 Token 产出价值</span>
+              <a href="https://github.com/NewbieFoxMe/benchmark/blob/main/docs/datasets/serving-agentx.md" target="_blank" rel="noopener noreferrer">实测配置与口径 ↗</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 FUN SANITY & PELICAN SVG GALLERY -->
+        <section class="section" id="fun" aria-labelledby="fun-title">
+          <div class="section-head">
+            <div>
+              <span class="section-index">04 / SANITY &amp; CREATIVE</span>
+              <h2 id="fun-title">社区趣味检测与 SVG 创意画廊</h2>
+            </div>
+            <p>24 道社区常见降智检测题逐题矩阵（独立于能力总分），以及各模型零参考绘制的「鹈鹕骑自行车」交互式 SVG 动画作品。</p>
+          </div>
+          <div class="panel">
+            <div class="tabs" role="tablist" aria-label="趣味与创意视图">
+              <button type="button" role="tab" id="tab-fun-matrix" aria-controls="fun-matrix-pane" aria-selected="true" data-fun-tab="matrix">24 题社区检测矩阵（13 模型）</button>
+              <button type="button" role="tab" id="tab-fun-pelican" aria-controls="fun-pelican-pane" aria-selected="false" tabindex="-1" data-fun-tab="pelican">鹈鹕骑自行车 · SVG 画廊（11 作品）</button>
+            </div>
+            <div id="fun-matrix-pane" role="tabpanel" aria-labelledby="tab-fun-matrix">
+              <div class="table-wrap">
+                <table class="matrix-table" id="fun-matrix-table"></table>
+              </div>
+            </div>
+            <div id="fun-pelican-pane" role="tabpanel" aria-labelledby="tab-fun-pelican" hidden>
+              <div class="pelican-grid" id="pelican-grid"></div>
+            </div>
+            <div class="panel-footer">
+              <span>检测题涵盖逻辑陷阱、字符计数与中文语境常识；SVG 作品运行于沙箱 iframe 内，点击放大可查看完整动画</span>
+              <span id="fun-summary">—</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05 ARENA REFERENCE -->
+        <section class="section" id="arena" aria-labelledby="arena-title">
+          <div class="section-head">
+            <div>
+              <span class="section-index">05 / EXTERNAL REFERENCE</span>
+              <h2 id="arena-title">Arena 文本偏好参照</h2>
+            </div>
+            <p>来自 Arena 官方数据集的匿名人类偏好评分（Style Control），默认筛选开放权重条目并标注与本站自测重合的模型。</p>
+          </div>
+          <div class="panel">
+            <div class="panel-bar" id="arena-controls" hidden>
+              <label class="search-box">
+                <span class="sr-only">搜索模型或机构</span>
+                <input id="arena-search" type="search" placeholder="搜索模型或机构…" autocomplete="off" />
+              </label>
+              <label class="control-select">
+                范围
+                <select id="arena-access">
+                  <option value="open-weight" selected>开放权重</option>
+                  <option value="proprietary">闭源参照</option>
+                  <option value="all">全部条目</option>
+                </select>
+              </label>
+              <label class="control-select">
+                显示
+                <select id="arena-limit">
+                  <option value="30" selected>30 行</option>
+                  <option value="100">100 行</option>
+                  <option value="all">全部</option>
+                </select>
+              </label>
+              <span class="count-label" id="arena-count">—</span>
+            </div>
+            <p class="empty-note" id="arena-empty">正在读取 Arena 快照…</p>
+            <div id="arena-visual" hidden>
+              <div id="arena-plot">
+                <div class="arena-legend">
+                  <span data-access="open-weight"><i class="legend-open"></i>开放权重</span>
+                  <span data-access="proprietary" hidden><i class="legend-proprietary"></i>闭源参照</span>
+                  <span data-access="unknown" hidden><i class="legend-unknown"></i>许可待确认</span>
+                  <span>圆点：评分 · 横条：95% 置信区间（展示前 15 条）</span>
+                </div>
+                <div class="chart-box">
+                  <div class="chart-stage tall"><canvas id="arena-chart" role="img" aria-label="Arena 评分与 95% 置信区间"></canvas></div>
+                </div>
+              </div>
+              <div class="table-wrap scroll-y">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">总榜</th>
+                      <th scope="col">模型 / 机构</th>
+                      <th scope="col" class="num">评分</th>
+                      <th scope="col" class="num">95% 区间</th>
+                      <th scope="col" class="num">投票数</th>
+                    </tr>
+                  </thead>
+                  <tbody id="arena-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel-footer">
+              <span id="arena-published">Arena Text Arena · CC BY 4.0</span>
+              <a id="arena-dataset" href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset" target="_blank" rel="noopener noreferrer">原始数据集 ↗</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- 06 METHODOLOGY -->
+        <section class="section" id="methodology" aria-labelledby="method-title">
+          <div class="section-head">
+            <div>
+              <span class="section-index">06 / METHODOLOGY</span>
+              <h2 id="method-title">数据与评测口径</h2>
+            </div>
+            <p>所有指标按独立采集来源与统一校验规则呈现，算力环境按档位分类归档。</p>
+          </div>
+          <div class="method-grid">
+            <article class="method-card">
+              <h3>能力榜与时间门槛</h3>
+              <p>综合总分由 Agent（PR + CWE）、代码（AtCoder）、长上下文（RULER）、数学（HMMT + ArXivMath）四项等权汇总。总分与名次 95% 区间来自 10,000 次配对 Bootstrap；首次公开晚于题库发布日的模型标注「时间门槛 · 仅参考」，单独展示。</p>
+              <a href="https://github.com/NewbieFoxMe/benchmark/blob/main/docs/datasets/capability-2026-11-20.md" target="_blank" rel="noopener noreferrer">能力与成本说明 ↗</a>
+            </article>
+            <article class="method-card">
+              <h3>任务成本与卡时费</h3>
+              <p>每题成本按各厂商国际站官方标价折算，结合引擎逐请求上报的前缀缓存命中率计费。自部署卡时费衡量单卡每小时实测 Token 产出折算的官方 API 等价收入，P90 交互速度取逐请求 ITL 的 P90 倒数；多轮正式测按保守值入榜并保留区间。</p>
+              <a href="https://github.com/NewbieFoxMe/benchmark/blob/main/docs/datasets/serving-agentx.md" target="_blank" rel="noopener noreferrer">自部署实测说明 ↗</a>
+            </article>
+            <article class="method-card">
+              <h3>算力档位与外部参照</h3>
+              <p>自部署实测按算力层级分为「旗舰级 8 卡节点」「标准级 8 卡节点」「多机分布式集群」三类环境，同档位同口径下直接横向比较。外部偏好评分独立取自 Arena 官方 CC BY 4.0 数据集，保留总榜排名与原始许可。</p>
+              <a href="https://github.com/NewbieFoxMe/benchmark/blob/main/docs/datasets/arena-text.md" target="_blank" rel="noopener noreferrer">Arena 数据说明 ↗</a>
+            </article>
+          </div>
+        </section>
       </div>
     </main>
+
+    <dialog class="pelican-dialog" id="pelican-dialog" aria-labelledby="pelican-dialog-title">
+      <div class="dialog-head">
+        <strong id="pelican-dialog-title">鹈鹕骑自行车</strong>
+        <button type="button" class="dialog-close" id="pelican-dialog-close">关闭 ✕</button>
+      </div>
+      <div class="dialog-body">
+        <iframe id="pelican-dialog-frame" title="鹈鹕骑自行车 SVG 预览" sandbox="allow-scripts"></iframe>
+      </div>
+    </dialog>
+
     <footer class="site-footer">
       <div class="container footer-inner">
-        <span>Benchmark · 开放权重模型与自部署推理评测</span>
+        <span>Benchmark · 开放权重模型评测与自部署推理基准</span>
         <a href="https://github.com/NewbieFoxMe/benchmark" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
     </footer>

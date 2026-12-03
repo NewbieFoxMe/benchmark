@@ -1,39 +1,34 @@
 # Benchmark
 
-开放权重模型选型与自部署推理评测站点。页面以概览指标和图表呈现两类独立数据：
+开放权重模型综合能力、任务成本与自部署推理性能评测站点。页面整合五类数据集：
 
-- [Arena 文本偏好榜](docs/datasets/arena-text.md)：默认展示开放权重条目的评分、置信区间、许可与投票数，支持切换闭源参照和全部条目。
-- [2026-10-24 双机并发评测](docs/datasets/2026-10-24-concurrency256.md)：DeepSeek-V4.1-Flash-1017 的三套容量 256 服务配置、七档并发，共 21 条结果，按吞吐、延迟与解码速度切换图表。
+- [综合能力与任务成本（2026-11-20 批次）](docs/datasets/capability-2026-11-20.md)：13 个开放权重模型的四维能力分（Agent、代码、长上下文、数学）、95% Bootstrap 置信区间、每题官方 API 标价成本、推理/答案 Token 拆分、24 道社区检测题与 11 件鹈鹕 SVG 作品。
+- [自部署吞吐与卡时费实测](docs/datasets/serving-agentx.md)：16 个开放权重模型在三档算力环境（旗舰级 8 卡节点、标准级 8 卡节点、多机分布式集群）下的 AgentX 曲线、按 P90 交互速度 SLO 筛选的实测卡时费排行，以及同负载多引擎并发对比。
+- [Arena 文本偏好参照](docs/datasets/arena-text.md)：Arena 官方数据集的匿名人类偏好评分与 95% 置信区间，默认展示开放权重条目并支持切换闭源参照。
 
-## 本地预览
+## 本地预览与测试
 
 ```bash
 python3 -m http.server 8000 -d public
+npm test
 ```
 
-打开 `http://localhost:8000`。运行 `npm test` 验证数据筛选、排序与校验逻辑。
+打开 `http://localhost:8000` 即可预览。`npm test` 校验数据结构、Pareto 前沿与 SLO 选点逻辑、Arena 过滤规则及硬件信息脱敏审计。
 
-`public/index.html` 是页面入口；`arena-data.js` 负责许可分类与筛选，`arena.js` 与 `app.js` 分别处理模型参考和自部署评测，`charts.js` 负责服务图表。
+## 代码结构
 
-## 数据
-
-`public/data/results.json` 是发布数据源：
-
-| 字段 | 内容 |
+| 路径 | 职责 |
 | --- | --- |
-| `publishedAt` | 数据快照时间，ISO 8601 |
-| `workloads[]` | `id`、`label`、`hardware`、`inputTokens`、`outputTokens` |
-| `results[]` | `workloadId`、`model`、`engine`、`release`、`concurrency`、`measuredAt`、`sourceUrl`、`metrics` |
-| `metrics` | `outputTps`、`ttftSeconds`、`requestDecodeTps`、`e2eSeconds` |
+| `public/index.html` | 页面结构与 6 个评测分区 |
+| `public/styles.css`、`public/components.css` | 布局、高密度表格、标签与响应式样式 |
+| `public/data-model.js`、`public/dom.js` | 数据校验、Pareto 前沿、SLO 实测选点与通用视图构建 |
+| `public/main.js` | 并行加载数据、总览 KPI 与三幅概览图、滚动导航 |
+| `public/capability.js`、`public/economics.js` | 综合能力榜、雷达对比、成本前沿与 Token 构成 |
+| `public/serving.js`、`public/sweep.js` | AgentX 曲线、SLO 排行与多引擎并发对比 |
+| `public/fun.js`、`public/pelican/` | 24 题社区检测矩阵与沙箱 SVG 画廊 |
+| `public/arena-data.js`、`public/arena.js` | Arena 许可分类、图表与榜单 |
+| `public/data/` | `capability.json`、`serving.json`、`arena-text.json` |
 
-每条结果引用已定义的工作负载，`sourceUrl` 指向公开来源；缺失的指标用 `null`。同一工作负载与并发度下比较结果，评测配置与聚合证据见[数据说明](docs/datasets/2026-10-24-concurrency256.md)。
+## 部署
 
-`public/data/arena-text.json` 是独立的 Arena 文本偏好榜快照，由 `npm run refresh:arena` 从官方数据集更新；来源、许可和字段见 [Arena 数据说明](docs/datasets/arena-text.md)。两类指标分别呈现。
-
-## Cloudflare Pages
-
-生产站点：[benchmark.dev-supranett.space](https://benchmark.dev-supranett.space)。Pages 项目为 `benchmark-dev-supranett`，关联 GitHub 仓库的 `main` 分支；构建命令留空，输出目录为 `public`。提交到 `main` 后自动部署。
-
-图表优先的维度切换参考 [Artificial Analysis 模型比较](https://artificialanalysis.ai/zh/models)；模型偏好与服务性能按各自来源和口径展示。
-
-图表使用 [Chart.js 4.6.1](https://www.chartjs.org/)；`public/vendor/` 保留发布文件和 MIT 许可。
+站点通过 Cloudflare Pages 发布至 [benchmark.dev-supranett.space](https://benchmark.dev-supranett.space)，构建命令留空，输出目录为 `public`。图表采用本地打包的 [Chart.js 4.6.1](https://www.chartjs.org/)（MIT 许可，见 `public/vendor/`）。

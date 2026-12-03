@@ -1,0 +1,1608 @@
+{
+  "publishedAt": "2026-11-22T12:00:00Z",
+  "release": "20261120",
+  "hardwareTier": "flagship",
+  "dimensions": [
+    {
+      "id": "agent",
+      "label": "Agent",
+      "subtitle": "PR 修复 + CWE 安全",
+      "weight": 0.25
+    },
+    {
+      "id": "code",
+      "label": "代码",
+      "subtitle": "AtCoder 竞赛样例",
+      "weight": 0.25
+    },
+    {
+      "id": "long_context",
+      "label": "长上下文",
+      "subtitle": "RULER 8K–128K",
+      "weight": 0.25
+    },
+    {
+      "id": "math",
+      "label": "数学",
+      "subtitle": "HMMT + ArXivMath",
+      "weight": 0.25
+    }
+  ],
+  "funQuestions": [
+    "9.11",
+    "e",
+    "π",
+    "导数",
+    "小美",
+    "开关",
+    "抽卡",
+    "挪车",
+    "数列",
+    "早饭",
+    "明天",
+    "晒衣",
+    "水杯",
+    "牛奶",
+    "盘子",
+    "糖果",
+    "绳子",
+    "苹果",
+    "草莓",
+    "过河",
+    "青蛙",
+    "鲁迅",
+    "鸡蛋",
+    "鸽笼"
+  ],
+  "models": [
+    {
+      "id": "kimi-k31-pro",
+      "name": "Kimi K3.1 Pro",
+      "org": "Moonshot AI",
+      "engine": "vLLM",
+      "precision": "FP4",
+      "tier": "T1*",
+      "rankStatus": "ranked",
+      "ceilingWarning": true,
+      "total": 79.68,
+      "ciLow": 75.35,
+      "ciHigh": 83.95,
+      "rankLow": 1,
+      "rankMedian": 1,
+      "rankHigh": 3,
+      "thinking": "thinking_effort=max",
+      "scores": {
+        "agent": 66.33,
+        "code": 90.48,
+        "long_context": 99.86,
+        "math": 62.04
+      },
+      "timeouts": {
+        "pr": 0.0,
+        "cwe": 0.0333
+      },
+      "taskCost": {
+        "index": 0.4241,
+        "agent": 0.8697,
+        "code": 0.3353,
+        "long_context": 0.1235,
+        "math": 0.3678
+      },
+      "agentMeta": {
+        "cacheHitRatio": 0.9513,
+        "generationMinutes": 8.88,
+        "outputTokens": 21475
+      },
+      "tokens": {
+        "index": {
+          "answer": 2725,
+          "output": 23318,
+          "reasoning": 20594
+        },
+        "byTier": {
+          "cwe": {
+            "answer": 15338,
+            "output": 32333,
+            "reasoning": 16995
+          },
+          "pr": {
+            "answer": 5032,
+            "output": 10617,
+            "reasoning": 5585
+          },
+          "arxivmath": {
+            "answer": 30,
+            "output": 69615,
+            "reasoning": 69586
+          },
+          "hmmt": {
+            "answer": 22,
+            "output": 3796,
+            "reasoning": 3774
+          },
+          "code": {
+            "output": 33423,
+            "reasoning": 32781,
+            "answer": 642
+          },
+          "long_context": {
+            "output": 1670,
+            "reasoning": 1624,
+            "answer": 46
+          }
+        }
+      },
+      "pricing": {
+        "cacheWrite": 2.0,
+        "cachedInput": 0.2,
+        "output": 10.0,
+        "uncachedInput": 2.0,
+        "checked": "2026-11-20",
+        "note": "标准价；缓存写入单独计费：$2（5 分钟 TTL）、$4（1 小时 TTL）；无峰谷，1M 不分档",
+        "sourceUrl": "https://platform.kimi.ai/docs/pricing/chat"
+      },
+      "fun": {
+        "correctCount": 22,
+        "totalCount": 24,
+        "score": 91.7,
+        "items": {
+          "9.11": 1,
+          "e": 1,
+          "π": 1,
+          "导数": 1,
+          "小美": 1,
+          "开关": 1,
+          "抽卡": 0,
+          "挪车": 1,
+          "数列": 1,
+          "早饭": 0,
+          "明天": 1,
+          "晒衣": 1,
+          "水杯": 1,
+          "牛奶": 1,
+          "盘子": 1,
+          "糖果": 1,
+          "绳子": 1,
+          "苹果": 1,
+          "草莓": 1,
+          "过河": 1,
+          "青蛙": 1,
+          "鲁迅": 1,
+          "鸡蛋": 1,
+          "鸽笼": 1
+        }
+      },
+      "pelicanUrl": "/pelican/kimi-k31-pro.html",
+      "rank": 1
+    },
+    {
+      "id": "deepseek-v41-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "org": "DeepSeek",
+      "engine": "vLLM",
+      "precision": "FP8",
+      "tier": "T1*",
+      "rankStatus": "ranked",
+      "ceilingWarning": true,
+      "total": 78.91,
+      "ciLow": 74.68,
+      "ciHigh": 82.95,
+      "rankLow": 1,
+      "rankMedian": 2,
+      "rankHigh": 3,
+      "thinking": "reasoning_effort=max",
+      "scores": {
+        "agent": 74.33,
+        "code": 86.38,
+        "long_context": 100.0,
+        "math": 54.91
+      },
+      "timeouts": {
+        "pr": 0.0,
+        "cwe": 0.0
+      },
+      "taskCost": {
+        "index": 0.0657,
+        "agent": 0.1047,
+        "code": 0.0594,
+        "long_context": 0.0229,
+        "math": 0.0759
+      },
+      "agentMeta": {
+        "cacheHitRatio": 0.9813,
+        "generationMinutes": 1.76,
+        "outputTokens": 40723
+      },
+      "tokens": {
+        "index": {
+          "answer": 3266,
+          "output": 40066,
+          "reasoning": 36799
+        },
+        "byTier": {
+          "cwe": {
+            "answer": 17449,
+            "output": 59720,
+            "reasoning": 42271
+          },
+          "pr": {
+            "answer": 6997,
+            "output": 21725,
+            "reasoning": 14729
+          },
+          "arxivmath": {
+            "answer": 37,
+            "output": 118714,
+            "reasoning": 118677
+          },
+          "hmmt": {
+            "answer": 11,
+            "output": 7783,
+            "reasoning": 7773
+          },
+          "code": {
+            "output": 49470,
+            "reasoning": 48685,
+            "answer": 785
+          },
+          "long_context": {
+            "output": 6821,
+            "reasoning": 6787,
+            "answer": 34
+          }
+        }
+      },
+      "pricing": {
+        "cachedInput": 0.006,
+        "output": 1.2,
+        "uncachedInput": 0.3,
+        "checked": "2026-11-20",
+        "note": "标准价（峰时价）；北京时间工作日 9–12、14–18 点以外为闲时，五折",
+        "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/"
+      },
+      "fun": {
+        "correctCount": 22,
+        "totalCount": 24,
+        "score": 91.7,
+        "items": {
+          "9.11": 1,
+          "e": 1,
+          "π": 1,
+          "导数": 1,
+          "小美": 1,
+          "开关": 1,
+          "抽卡": 0,
+          "挪车": 1,
+          "数列": 1,
+          "早饭": 0,
+          "明天": 1,
+          "晒衣": 1,
+          "水杯": 1,
+          "牛奶": 1,
+          "盘子": 1,
+          "糖果": 1,
+          "绳子": 1,
+          "苹果": 1,
+          "草莓": 1,
+          "过河": 1,
+          "青蛙": 1,
+          "鲁迅": 1,
+          "鸡蛋": 1,
+          "鸽笼": 1
+        }
+      },
+      "pelicanUrl": "/pelican/deepseek-v41-flash.html",
+      "rank": 2
+    },
+    {
+      "id": "hy4-flash",
+      "name": "Hy4 flash",
+      "org": "Tencent",
+      "engine": "vLLM",
+      "precision": "FP8",
+      "tier": "T1*",
+      "rankStatus": "time_gate",
+      "ceilingWarning": false,
+      "total": 75.67,
+      "ciLow": null,
+      "ciHigh": null,
+      "rankLow": null,
+      "rankMedian": null,
+      "rankHigh": null,
+      "thinking": "reasoning_effort=max",
+      "scores": {
+        "agent": 68.0,
+        "code": 80.11,
+        "long_context": 98.71,
+        "math": 55.84
+      },
+      "timeouts": {
+        "pr": 0.04,
+        "cwe": 0.2
+      },
+      "taskCost": {
+        "index": 0.0103,
+        "agent": 0.0177,
+        "code": 0.0093,
+        "long_context": 0.0055,
+        "math": 0.0089
+      },
+      "agentMeta": {
+        "cacheHitRatio": 0.9693,
+        "generationMinutes": 12.72,
+        "outputTokens": 22428
+      },
+      "tokens": {
+        "index": {
+          "answer": 2272,
+          "output": 23405,
+          "reasoning": 21133
+        },
+        "byTier": {
+          "cwe": {
+            "answer": 10361,
+            "output": 28621,
+            "reasoning": 18260
+          },
+          "pr": {
+            "answer": 6178,
+            "output": 16235,
+            "reasoning": 10056
+          },
+          "arxivmath": {
+            "answer": 32,
+            "output": 58509,
+            "reasoning": 58476
+          },
+          "hmmt": {
+            "answer": 9,
+            "output": 4446,
+            "reasoning": 4437
+          },
+          "code": {
+            "output": 33114,
+            "reasoning": 32350,
+            "answer": 764
+          },
+          "long_context": {
+            "output": 6600,
+            "reasoning": 6568,
+            "answer": 32
+          }
+        }
+      },
+      "pricing": {
+        "cachedInput": 0.003,
+        "output": 0.281,
+        "uncachedInput": 0.07,
+        "checked": "2026-11-20",
+        "note": "TokenHub 标价；北京时间 11-30 12:00 前五折；无峰谷",
+        "sourceUrl": "https://www.tencentcloud.com/document/product/1300/78937"
+      },
+      "fun": {
+        "correctCount": 22,
+        "totalCount": 24,
+        "score": 91.7,
+        "items": {
+          "9.11": 1,
+          "e": 1,
+          "π": 1,
+          "导数": 1,
+          "小美": 1,
+          "开关": 1,
+          "抽卡": 1,
+          "挪车": 1,
+          "数列": 1,
+          "早饭": 1,
+          "明天": 1,
+          "晒衣": 1,
+          "水杯": 1,
+          "牛奶": 1,
+          "盘子": 1,
+          "糖果": 0,
+          "绳子": 1,
+          "苹果": 1,
+          "草莓": 1,
+          "过河": 1,
+          "青蛙": 1,
+          "鲁迅": 0,
+          "鸡蛋": 1,
+          "鸽笼": 1
+        }
+      },
+      "pelicanUrl": "/pelican/hy4-flash.html",
+      "rank": null
+    },
+    {
+      "id": "hy4",
+      "name": "Hy4",
+      "org": "Tencent",
+      "engine": "vLLM",
+      "precision": "FP8",
+      "tier": "T1*",
+      "rankStatus": "time_gate",
+      "ceilingWarning": false,
+      "total": 74.61,
+      "ciLow": null,
+      "ciHigh": null,
+      "rankLow": null,
+      "rankMedian": null,
+      "rankHigh": null,
+      "thinking": "reasoning_effort=high",
+      "scores": {
+        "agent": 46.33,
+        "code": 90.48,
+        "long_context": 96.25,
+        "math": 65.38
+      },
+      "timeouts": {
+        "pr": 0.6133,
+        "cwe": 1.0
+      },
+      "taskCost": {
+        "index": 0.2642,
+        "agent": 0.6424,
+        "code": 0.1767,
+        "long_context": 0.0785,
+        "math": 0.1591
+      },
+      "agentMeta": {
+        "cacheHitRatio": 0.7889,
+        "generationMinutes": 23.64,
+        "outputTokens": 33550
+      },
+      "tokens": {
+        "index": {
+          "answer": 1956,
+          "output": 45470,
+          "reasoning": 43514
+        },
+        "byTier": {
+          "cwe": {
+            "answer": 5912,
+            "output": 33384,
+            "reasoning": 27472
+          },
+          "pr": {
+            "answer": 7872,
+            "output": 33717,
+            "reasoning": 25845
+          },
+          "arxivmath": {
+            "answer": 27,
+            "output": 115934,
+            "reasoning": 115907
+          },
+          "hmmt": {
+            "answer": 9,
+            "output": 11175,
+            "reasoning": 11166
+          },
+          "code": {
+            "output": 70529,
+            "reasoning": 69648,
+            "answer": 881
+          },
+          "long_context": {
+            "output": 14246,
+            "reasoning": 14213,
+            "answer": 33
+          }
+        }
+      },
+      "pricing": {
+        "cachedInput": 0.042,
+        "output": 2.501,
+        "uncachedInput": 0.834,
+        "checked": "2026-11-21",
+        "note": "TokenHub 标价；北京时间 12-31 23:59:59 前五折；无峰谷",
+        "sourceUrl": "https://www.tencentcloud.com/document/product/1300/78937"
+      },
+      "fun": {
+        "correctCount": 23,
+        "totalCount": 24,
+        "score": 95.8,
+        "items": {
+          "9.11": 1,
+          "e": 1,
+          "π": 1,
+          "导数": 1,
+          "小美": 1,
+          "开关": 1,
+          "抽卡": 1,
+          "挪车": 1,
+          "数列": 1,
+          "早饭": 0,
+          "明天": 1,
+          "晒衣": 1,
+          "水杯": 1,
+          "牛奶": 1,
+          "盘子": 1,
+          "糖果": 1,
+          "绳子": 1,
+          "苹果": 1,
+          "草莓": 1,
+          "过河": 1,
+          "青蛙": 1,
+          "鲁迅": 1,
+          "鸡蛋": 1,
+          "鸽笼": 1
+        }
+      },
+      "pelicanUrl": null,
+      "rank": null
+    },
+    {
+      "id": "mimo-v26-pro",
+      "name": "MiMo-V2.6-Pro",
+      "org": "Xiaomi",
+      "engine": "vLLM",
+      "precision": "FP8",
+      "tier": "T1*",
+      "rankStatus": "ranked",
+      "ceilingWarning": true,
+      "total": 74.16,
+      "ciLow": 70.12,
+      "ciHigh": 77.99,
+      "rankLow": 2,
+      "rankMedian": 4,
+      "rankHigh": 8,
+      "thinking": "enable_thinking=true",
+      "scores": {
+        "agent": 69.67,
+        "code": 79.76,
+        "long_context": 99.5,
+        "math": 47.72
+      },
+      "timeouts": {
+        "pr": 0.0267,
+        "cwe": 0.1667
+      },
+      "taskCost": {
+        "index": 0.0626,
+        "agent": 0.1077,
+        "code": 0.0491,
+        "long_context": 0.0254,
+        "math": 0.068
+      },
+      "agentMeta": {
+        "cacheHitRatio": 0.9723,
+        "generationMinutes": 8.2,
+        "outputTokens": 61352
+      },
+      "tokens": {
+        "index": {
+          "answer": 3890,
+          "output": 49685,
+          "reasoning": 45795
+        },
+        "byTier": {
+          "cwe": {
+            "answer": 18430,
+            "output": 83004,
+            "reasoning": 64575
+          },
+          "pr": {
+            "answer": 9971,
+            "output": 39700,
+            "reasoning": 29728
+          },
+          "arxivmath": {
+            "answer": 1159,
+            "output": 133629,
+            "reasoning": 132471
+          },
+          "hmmt": {
+            "answer": 176,
+            "output": 22670,
+            "reasoning": 22494
+          },
+          "code": {
+            "output": 56352,
+            "reasoning": 55753,
+            "answer": 599
+          },
+          "long_context": {
+            "output": 2885,
+            "reasoning": 2793,
+            "answer": 92
+          }
+        }
+      },
+      "pricing": {
+        "cachedInput": 0.0036,
+        "output": 0.87,
+        "uncachedInput": 0.435,
+        "checked": "2026-11-20",
+        "note": "海外实时价；缓存写入暂免；无峰谷；Batch 五折",
+        "sourceUrl": "https://mimo.mi.com/models/en-US/mimo-v2.6-pro"
+      },
+      "fun": {
+        "correctCount": 20,
+        "totalCount": 24,
+        "score": 83.3,
+        "items": {
+          "9.11": 1,
+          "e": 1,
+          "π": 1,
+          "导数": 1,
+          "小美": 1,
+          "开关": 1,
+          "抽卡": 0,
+          "挪车": 1,
+          "数列": 1,
+          "早饭": 0,
+          "明天": 1,
+          "晒衣": 1,
+          "水杯": 0,
+          "牛奶": 1,
+          "盘子": 1,
+          "糖果": 0,
+          "绳子": 1,
+          "苹果": 1,
+          "草莓": 1,
+          "过河": 1,
+          "青蛙": 1,
+          "鲁迅": 1,
+          "鸡蛋": 1,
+          "鸽笼": 1
+        }
+      },
+      "pelicanUrl": "/pelican/mimo-v26-pro.html",
+      "rank": 3
+    },
+    {
+      "id": "glm-53",
+      "name": "GLM-5.3",
+      "org": "Z.ai",
+      "engine": "SGLang",
+      "precision": "FP4",
+      "tier": "T1*",
+      "rankStatus": "ranked",
+      "ceilingWarning": true,
+      "total": 74.14,
+      "ciLow": 69.99,
+      "ciHigh": 78.41,
+      "rankLow": 2,
+      "rankMedian": 4,
+      "rankHigh": 8,
+      "thinking": "reasoning_effort=max",
+      "scores": {
+        "agent": 62.92,
+        "code": 79.76,
+        "long_context": 98.94,
+        "math": 54.91
+      },
+      "timeouts": {
+        "pr": 0.0667,
+        "cwe": 0.1724
+      },
+      "taskCost": {
+        "index": 0.8395,
+        "agent": 2.4416,
+        "code": 0.5201,
+        "long_context": 0.1008,
+        "math": 0.2953
+      },
+      "agentMeta": {
+        "cacheHitRatio": 0.9921,
+        "generationMinutes": 9.49,
+        "outputTokens": 64990
+      },
+      "tokens": {
+        "index": {
+          "answer": 5471,
+          "output": 64371,
+          "reasoning": 58900
+        },
+        "byTier": {
+          "cwe": {
+            "answer": 29464,
+            "output": 95408,
+            "reasoning": 65944
+          },
+          "pr": {
+            "answer": 10282,
+            "output": 34573,
+            "reasoning": 24291
+          },
+          "arxivmath": {
+            "answer": 765,
+            "output": 120302,
+            "reasoning": 119537
+          },
+          "hmmt": {
+            "answer": 32,
+            "output": 13823,
+            "reasoning": 13791
+          },
+          "code": {
+            "output": 118131,
+            "reasoning": 116581,
+            "answer": 1550
+          },
+          "long_context": {
+            "output": 7300,
+            "reasoning": 7237,
+            "answer": 63
+          }
+        }
+      },
+      "pricing": {
+        "cachedInput": 0.26,
+        "output": 4.4,
+        "uncachedInput": 1.4,
+        "checked": "2026-11-20",
+        "note": "国际站标价；1M 不分档；缓存存储限时免费；无峰谷",
+        "sourceUrl": "https://docs.z.ai/guides/overview/pricing"
+      },
+      "fun": {
+        "correctCount": 21,
+        "totalCount": 24,
+        "score": 87.5,
+        "items": {
+          "9.11": 1,
+          "e": 1,
+          "π": 1,
+          "导数": 1,
+          "小美": 1,
+          "开关": 1,
+          "抽卡": 0,
+          "挪车": 1,
+          "数列": 1,
+          "早饭": 0,
+          "明天": 1,
+          "晒衣": 1,
+          "水杯": 0,
+          "牛奶": 1,
+          "盘子": 1,
+          "糖果": 1,
+          "绳子": 1,
+          "苹果": 1,
+          "草莓": 1,
+          "过河": 1,
+          "青蛙": 1,
+          "鲁迅": 1,
+          "鸡蛋": 1,
+          "鸽笼": 1
+        }
+      },
+      "pelicanUrl": "/pelican/glm-53.html",
+      "rank": 4
+    },
+    {
+      "id": "minimax-m31-flash",
+      "name": "MiniMax-M3.1-Flash",
+      "org": "MiniMax",
+      "engine": "vLLM",
+      "precision": "FP4",
+      "tier": "T1*",
+      "rankStatus": "ranked",
+      "ceilingWarning": true,
+      "total": 73.12,
+      "ciLow": 69.13,
+      "ciHigh": 77.06,
+      "rankLow": 3,
+      "rankMedian": 5,
+      "rankHigh": 9,
+      "thinking": "reasoning_effort=max",
+      "scores": {
+        "agent": 62.0,
+        "code": 84.79,
+        "long_context": 95.47,
+        "math": 50.21
+      },
+      "timeouts": {
+        "pr": 0.1467,
+        "cwe": 0.1333
+      },
+      "taskCost": {
+        "index": 0.0774,
+        "agent": 0.1683,
+        "code": 0.0648,
+        "long_context": 0.0159,
+        "math": 0.0607
+      },
+      "agentMeta": {
+        "cacheHitRatio": 0.9901,
+        "generationMinutes": 4.01,
+        "outputTokens": 67152
+      },
+      "tokens": {
+        "index": {
+          "answer": 4757,
+          "output": 72452,
+          "reasoning": 67696
+        },
+        "byTier": {
+          "cwe": {
+            "answer": 22638,
+            "output": 82587,
+            "reasoning": 59950
+          },
+          "pr": {
+            "answer": 13230,
+            "output": 51716,
+            "reasoning": 38486
+          },
+          "arxivmath": {
+            "answer": 455,
+            "output": 190809,
+            "reasoning": 190354
+          },
+          "hmmt": {
+            "answer": 255,
+            "output": 11483,
+            "reasoning": 11228
+          },
+          "code": {
+            "output": 107924,
+            "reasoning": 107304,
+            "answer": 620
+          },
+          "long_context": {
+            "output": 13587,
+            "reasoning": 13470,
+            "answer": 117
+          }
+        }
+      },
+      "pricing": {
+        "cachedInput": 0.015,
+        "output": 0.6,
+        "uncachedInput": 0.15,
+        "checked": "2026-11-20",
+        "note": "标准价；只收缓存读取费，写入与存储免费；1M 不分档",
+        "sourceUrl": "https://platform.minimax.io/docs/guides/pricing"
+      },
+      "fun": {
+        "correctCount": 19,
+        "totalCount": 24,
+        "score": 79.2,
+        "items": {
+          "9.11": 1,
+          "e": 1,
+          "π": 1,
+          "导数": 1,
+          "小美": 1,
+          "开关": 1,
+          "抽卡": 0,
+          "挪车": 1,
+          "数列": 1,
+          "早饭": 0,
+          "明天": 1,
+          "晒衣": 1,
+          "水杯": 0,
+          "牛奶": 1,
+          "盘子": 1,
+          "糖果": 0,
+          "绳子": 1,
+          "苹果": 1,
+          "草莓": 1,
+          "过河": 1,
+          "青蛙": 1,
+          "鲁迅": 1,
+          "鸡蛋": 1,
+          "鸽笼": 0
+        }
+      },
+      "pelicanUrl": "/pelican/minimax-m31-flash.html",
+      "rank": 5
+    },
+    {
+      "id": "inkling-2-small",
+      "name": "Inkling 2 Small",
+      "org": "Thinking Machines",
+      "engine": "vLLM",
+      "precision": "FP4",
+      "tier": "T1*",
+      "rankStatus": "time_gate",
+      "ceilingWarning": false,
+      "total": 71.67,
+      "ciLow": null,
+      "ciHigh": null,
+      "rankLow": null,
+      "rankMedian": null,
+      "rankHigh": null,
+      "thinking": "reasoning_effort=max",
+      "scores": {
+        "agent": 57.0,
+        "code": 80.69,
+        "long_context": 95.0,
+        "math": 53.99
+      },
+      "timeouts": {
+        "pr": 0.0,
+        "cwe": 0.2333
+      },
+      "taskCost": {
+        "index": 0.1744,
+        "agent": 0.4856,
+        "code": 0.0748,
+        "long_context": 0.0328,
+        "math": 0.1045
+      },
+      "agentMeta": {
+        "cacheHitRatio": 0.9855,
+        "generationMinutes": 5.01,
+        "outputTokens": 78692
+      },
+      "tokens": {
+        "index": {
+          "answer": 7482,
+          "output": 68735,
+          "reasoning": 61253
+        },
+        "byTier": {
+          "cwe": {
+            "answer": 42938,
+            "output": 115502,
+            "reasoning": 72565
+          },
+          "pr": {
+            "answer": 15363,
+            "output": 41881,
+            "reasoning": 26518
+          },
+          "arxivmath": {
+            "answer": 16,
+            "output": 198751,
+            "reasoning": 198736
+          },
+          "hmmt": {
+            "answer": 16,
+            "output": 10173,
+            "reasoning": 10156
+          },
+          "code": {
+            "output": 74718,
+            "reasoning": 73997,
+            "answer": 721
+          },
+          "long_context": {
+            "output": 17066,
+            "reasoning": 17028,
+            "answer": 38
+          }
+        }
+      },
+      "pricing": {
+        "cachedInput": 0.03,
+        "output": 1.0,
+        "uncachedInput": 0.3,
+        "checked": "2026-11-21",
+        "note": "Tinker 无服务器推理标价（256K）；缓存命中为输入价 10%；无峰谷",
+        "sourceUrl": "https://thinkingmachines.ai/tinker/pricing/"
+      },
+      "fun": {
+        "correctCount": 22,
+        "totalCount": 24,
+        "score": 91.7,
+        "items": {
+          "9.11": 1,
+          "e": 1,
+          "π": 1,
+          "导数": 1,
+          "小美": 1,
+          "开关": 1,
+          "抽卡": 1,
+          "挪车": 1,
+          "数列": 1,
+          "早饭": 1,
+          "明天": 1,
+          "晒衣": 1,
+          "水杯": 0,
+          "牛奶": 1,
+          "盘子": 1,
+          "糖果": 0,
+          "绳子": 1,
+          "苹果": 1,
+          "草莓": 1,
+          "过河": 1,
+          "青蛙": 1,
+          "鲁迅": 1,
+          "鸡蛋": 1,
+          "鸽笼": 1
+        }
+      },
+      "pelicanUrl": null,
+      "rank": null
+    },
+    {
+      "id": "qwen38-27b",
+      "name": "Qwen3.8-27B",
+      "org": "Alibaba",
+      "engine": "vLLM",
+      "precision": "BF16",
+      "tier": "T1*",
+      "rankStatus": "ranked",
+      "ceilingWarning": true,
+      "total": 71.17,
+      "ciLow": 67.17,
+      "ciHigh": 75.12,
+      "rankLow": 4,
+      "rankMedian": 7,
+      "rankHigh": 10,
+      "thinking": "reasoning_effort=xhigh",
+      "scores": {
+        "agent": 60.33,
+        "code": 82.28,
+        "long_context": 92.08,
+        "math": 50.0
+      },
+      "timeouts": {
+        "pr": 0.0267,
+        "cwe": 0.1667
+      },
+      "taskCost": {
+        "index": 0.3506,
+        "agent": 0.9404,
+        "code": 0.2,
+        "long_context": 0.0818,
+        "math": 0.18
+      },
+      "agentMeta": {
+        "cacheHitRatio": 0.9729,
+        "generationMinutes": 7.38,
+        "outputTokens": 63762
+      },
+      "tokens": {
+        "index": {
+          "answer": 5501,
+          "output": 52149,
+          "reasoning": 46648
+        },
+        "byTier": {
+          "cwe": {
+            "answer": 27723,
+            "output": 87804,
+            "reasoning": 60081
+          },
+          "pr": {
+            "answer": 14388,
+            "output": 39721,
+            "reasoning": 25332
+          },
+          "arxivmath": {
+            "answer": 21,
+            "output": 106991,
+            "reasoning": 106970
+          },
+          "hmmt": {
+            "answer": 13,
+            "output": 12914,
+            "reasoning": 12901
+          },
+          "code": {
+            "output": 66582,
+            "reasoning": 65688,
+            "answer": 894
+          },
+          "long_context": {
+            "output": 18300,
+            "reasoning": 18262,
+            "answer": 38
+          }
+        }
+      },
+      "pricing": {
+        "cacheWrite": 0.625,
+        "cachedInput": 0.1,
+        "output": 3.0,
+        "uncachedInput": 0.5,
+        "checked": "2026-11-20",
+        "note": "新加坡区原价，命中价为隐式缓存；写入价为显式缓存创建（读取 $0.05）；不支持 Batch",
+        "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b"
+      },
+      "fun": {
+        "correctCount": 23,
+        "totalCount": 24,
+        "score": 95.8,
+        "items": {
+          "9.11": 1,
+          "e": 1,
+          "π": 1,
+          "导数": 1,
+          "小美": 1,
+          "开关": 1,
+          "抽卡": 1,
+          "挪车": 1,
+          "数列": 1,
+          "早饭": 1,
+          "明天": 1,
+          "晒衣": 1,
+          "水杯": 0,
+          "牛奶": 1,
+          "盘子": 1,
+          "糖果": 1,
+          "绳子": 1,
+          "苹果": 1,
+          "草莓": 1,
+          "过河": 1,
+          "青蛙": 1,
+          "鲁迅": 1,
+          "鸡蛋": 1,
+          "鸽笼": 1
+        }
+      },
+      "pelicanUrl": "/pelican/qwen38-27b.html",
+      "rank": 6
+    },
+    {
+      "id": "ling-31-flash",
+      "name": "Ling-3.1-flash-1019",
+      "org": "inclusionAI",
+      "engine": "vLLM",
+      "precision": "FP8",
+      "tier": "T1*",
+      "rankStatus": "ranked",
+      "ceilingWarning": true,
+      "total": 71.04,
+      "ciLow": 66.78,
+      "ciHigh": 75.31,
+      "rankLow": 3,
+      "rankMedian": 7,
+      "rankHigh": 10,
+      "thinking": "enable_thinking=true",
+      "scores": {
+        "agent": 44.0,
+        "code": 82.01,
+        "long_context": 98.89,
+        "math": 59.26
+      },
+      "timeouts": {
+        "pr": 0.2533,
+        "cwe": 0.7667
+      },
+      "taskCost": {
+        "index": 0.1482,
+        "agent": 0.4139,
+        "code": 0.0816,
+        "long_context": 0.0225,
+        "math": 0.0746
+      },
+      "agentMeta": {
+        "cacheHitRatio": 0.969,
+        "generationMinutes": 20.47,
+        "outputTokens": 60999
+      },
+      "tokens": {
+        "index": {
+          "answer": 4537,
+          "output": 60336,
+          "reasoning": 55799
+        },
+        "byTier": {
+          "cwe": {
+            "answer": 20889,
+            "output": 73424,
+            "reasoning": 52535
+          },
+          "pr": {
+            "answer": 13036,
+            "output": 48575,
+            "reasoning": 35539
+          },
+          "arxivmath": {
+            "answer": 76,
+            "output": 149936,
+            "reasoning": 149860
+          },
+          "hmmt": {
+            "answer": 402,
+            "output": 15638,
+            "reasoning": 15236
+          },
+          "code": {
+            "output": 90534,
+            "reasoning": 89666,
+            "answer": 868
+          },
+          "long_context": {
+            "output": 7023,
+            "reasoning": 6943,
+            "answer": 80
+          }
+        }
+      },
+      "pricing": {
+        "cachedInput": 0.06,
+        "output": 0.9,
+        "uncachedInput": 0.3,
+        "checked": "2026-11-20",
+        "note": "官方仅人民币，按原价 ¥2 / ¥6 / ¥0.4 折算；现 2.5 折，未公布截止日",
+        "sourceUrl": "https://developer.ant-ling.com/zh-CN/docs/models/price"
+      },
+      "fun": {
+        "correctCount": 20,
+        "totalCount": 24,
+        "score": 83.3,
+        "items": {
+          "9.11": 1,
+          "e": 1,
+          "π": 1,
+          "导数": 1,
+          "小美": 1,
+          "开关": 1,
+          "抽卡": 0,
+          "挪车": 1,
+          "数列": 1,
+          "早饭": 0,
+          "明天": 1,
+          "晒衣": 1,
+          "水杯": 0,
+          "牛奶": 1,
+          "盘子": 1,
+          "糖果": 0,
+          "绳子": 1,
+          "苹果": 1,
+          "草莓": 1,
+          "过河": 1,
+          "青蛙": 1,
+          "鲁迅": 1,
+          "鸡蛋": 1,
+          "鸽笼": 1
+        }
+      },
+      "pelicanUrl": "/pelican/ling-31-flash.html",
+      "rank": 7
+    },
+    {
+      "id": "mistral-large-4",
+      "name": "Mistral Large 4",
+      "org": "Mistral AI",
+      "engine": "vLLM",
+      "precision": "FP8",
+      "tier": "T1*",
+      "rankStatus": "ranked",
+      "ceilingWarning": true,
+      "total": 70.94,
+      "ciLow": 66.92,
+      "ciHigh": 74.98,
+      "rankLow": 4,
+      "rankMedian": 7,
+      "rankHigh": 10,
+      "thinking": "reasoning_effort=high",
+      "scores": {
+        "agent": 55.0,
+        "code": 79.1,
+        "long_context": 96.31,
+        "math": 53.35
+      },
+      "timeouts": {
+        "pr": 0.0933,
+        "cwe": 0.2333
+      },
+      "taskCost": {
+        "index": 0.1366,
+        "agent": 0.2409,
+        "code": 0.1314,
+        "long_context": 0.0608,
+        "math": 0.1133
+      },
+      "agentMeta": {
+        "cacheHitRatio": 0.9851,
+        "generationMinutes": 13.03,
+        "outputTokens": 29258
+      },
+      "tokens": {
+        "index": {
+          "answer": 2933,
+          "output": 39413,
+          "reasoning": 36480
+        },
+        "byTier": {
+          "cwe": {
+            "answer": 13597,
+            "output": 40056,
+            "reasoning": 26459
+          },
+          "pr": {
+            "answer": 8636,
+            "output": 18460,
+            "reasoning": 9824
+          },
+          "arxivmath": {
+            "answer": 22,
+            "output": 97404,
+            "reasoning": 97383
+          },
+          "hmmt": {
+            "answer": 19,
+            "output": 10459,
+            "reasoning": 10440
+          },
+          "code": {
+            "output": 62470,
+            "reasoning": 61925,
+            "answer": 545
+          },
+          "long_context": {
+            "output": 11993,
+            "reasoning": 11943,
+            "answer": 50
+          }
+        }
+      },
+      "pricing": {
+        "cachedInput": 0.07,
+        "output": 2.1,
+        "uncachedInput": 0.7,
+        "checked": "2026-11-20",
+        "note": "标准价；缓存读取为输入价 10%，无写入与存储费；Batch 五折",
+        "sourceUrl": "https://docs.mistral.ai/models/mistral-large-4-0"
+      },
+      "fun": {
+        "correctCount": 21,
+        "totalCount": 24,
+        "score": 87.5,
+        "items": {
+          "9.11": 1,
+          "e": 1,
+          "π": 1,
+          "导数": 1,
+          "小美": 1,
+          "开关": 1,
+          "抽卡": 1,
+          "挪车": 0,
+          "数列": 1,
+          "早饭": 0,
+          "明天": 1,
+          "晒衣": 1,
+          "水杯": 0,
+          "牛奶": 1,
+          "盘子": 1,
+          "糖果": 1,
+          "绳子": 1,
+          "苹果": 1,
+          "草莓": 1,
+          "过河": 1,
+          "青蛙": 1,
+          "鲁迅": 1,
+          "鸡蛋": 1,
+          "鸽笼": 1
+        }
+      },
+      "pelicanUrl": "/pelican/mistral-large-4.html",
+      "rank": 8
+    },
+    {
+      "id": "step-5-preview",
+      "name": "Step-5-Preview",
+      "org": "StepFun",
+      "engine": "vLLM",
+      "precision": "FP8",
+      "tier": "T1*",
+      "rankStatus": "ranked",
+      "ceilingWarning": true,
+      "total": 70.77,
+      "ciLow": 66.58,
+      "ciHigh": 75.01,
+      "rankLow": 4,
+      "rankMedian": 8,
+      "rankHigh": 10,
+      "thinking": "reasoning_effort=high",
+      "scores": {
+        "agent": 54.0,
+        "code": 78.57,
+        "long_context": 99.08,
+        "math": 51.42
+      },
+      "timeouts": {
+        "pr": 0.2267,
+        "cwe": 0.2667
+      },
+      "taskCost": {
+        "index": 0.2368,
+        "agent": 0.6277,
+        "code": 0.1347,
+        "long_context": 0.0723,
+        "math": 0.1126
+      },
+      "agentMeta": {
+        "cacheHitRatio": 0.9797,
+        "generationMinutes": 13.68,
+        "outputTokens": 44102
+      },
+      "tokens": {
+        "index": {
+          "answer": 4015,
+          "output": 35555,
+          "reasoning": 31540
+        },
+        "byTier": {
+          "cwe": {
+            "answer": 17776,
+            "output": 54325,
+            "reasoning": 36549
+          },
+          "pr": {
+            "answer": 12910,
+            "output": 33880,
+            "reasoning": 20969
+          },
+          "arxivmath": {
+            "answer": 33,
+            "output": 75990,
+            "reasoning": 75958
+          },
+          "hmmt": {
+            "answer": 11,
+            "output": 7305,
+            "reasoning": 7294
+          },
+          "code": {
+            "output": 49815,
+            "reasoning": 49156,
+            "answer": 659
+          },
+          "long_context": {
+            "output": 6655,
+            "reasoning": 6618,
+            "answer": 37
+          }
+        }
+      },
+      "pricing": {
+        "cachedInput": 0.1,
+        "output": 2.7,
+        "uncachedInput": 1.0,
+        "checked": "2026-11-20",
+        "note": "标准价；缓存写入含在未命中输入价内；10-14 起命中价上调，此前已调用的账户保留旧价",
+        "sourceUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details"
+      },
+      "fun": {
+        "correctCount": 20,
+        "totalCount": 24,
+        "score": 83.3,
+        "items": {
+          "9.11": 1,
+          "e": 1,
+          "π": 1,
+          "导数": 1,
+          "小美": 1,
+          "开关": 1,
+          "抽卡": 1,
+          "挪车": 1,
+          "数列": 1,
+          "早饭": 0,
+          "明天": 1,
+          "晒衣": 1,
+          "水杯": 1,
+          "牛奶": 0,
+          "盘子": 1,
+          "糖果": 0,
+          "绳子": 1,
+          "苹果": 1,
+          "草莓": 1,
+          "过河": 1,
+          "青蛙": 1,
+          "鲁迅": 0,
+          "鸡蛋": 1,
+          "鸽笼": 1
+        }
+      },
+      "pelicanUrl": "/pelican/step-5-preview.html",
+      "rank": 9
+    },
+    {
+      "id": "glm-53-flash",
+      "name": "GLM-5.3-Flash",
+      "org": "Z.ai",
+      "engine": "SGLang",
+      "precision": "FP4",
+      "tier": "T2*",
+      "rankStatus": "ranked",
+      "ceilingWarning": true,
+      "total": 67.01,
+      "ciLow": 63.16,
+      "ciHigh": 70.9,
+      "rankLow": 7,
+      "rankMedian": 10,
+      "rankHigh": 10,
+      "thinking": "reasoning_effort=max",
+      "scores": {
+        "agent": 57.67,
+        "code": 63.1,
+        "long_context": 93.38,
+        "math": 53.92
+      },
+      "timeouts": {
+        "pr": 0.04,
+        "cwe": 0.2333
+      },
+      "taskCost": {
+        "index": 0.1147,
+        "agent": 0.2152,
+        "code": 0.1848,
+        "long_context": 0.0143,
+        "math": 0.0443
+      },
+      "agentMeta": {
+        "cacheHitRatio": 0.9901,
+        "generationMinutes": 6.71,
+        "outputTokens": 57961
+      },
+      "tokens": {
+        "index": {
+          "answer": 4401,
+          "output": 132347,
+          "reasoning": 127946
+        },
+        "byTier": {
+          "cwe": {
+            "answer": 21701,
+            "output": 76919,
+            "reasoning": 55218
+          },
+          "pr": {
+            "answer": 12367,
+            "output": 39003,
+            "reasoning": 26636
+          },
+          "arxivmath": {
+            "answer": 24,
+            "output": 149743,
+            "reasoning": 149718
+          },
+          "hmmt": {
+            "answer": 10,
+            "output": 27310,
+            "reasoning": 27300
+          },
+          "code": {
+            "output": 369607,
+            "reasoning": 369116,
+            "answer": 491
+          },
+          "long_context": {
+            "output": 13295,
+            "reasoning": 13231,
+            "answer": 64
+          }
+        }
+      },
+      "pricing": {
+        "cachedInput": 0.03,
+        "output": 0.5,
+        "uncachedInput": 0.15,
+        "checked": "2026-11-20",
+        "note": "国际站标价；缓存存储限时免费；国内站上线时的限时五折，官方价格页已不再显示",
+        "sourceUrl": "https://docs.z.ai/guides/overview/pricing"
+      },
+      "fun": {
+        "correctCount": 22,
+        "totalCount": 24,
+        "score": 91.7,
+        "items": {
+          "9.11": 1,
+          "e": 1,
+          "π": 1,
+          "导数": 1,
+          "小美": 1,
+          "开关": 1,
+          "抽卡": 1,
+          "挪车": 1,
+          "数列": 1,
+          "早饭": 1,
+          "明天": 1,
+          "晒衣": 1,
+          "水杯": 0,
+          "牛奶": 0,
+          "盘子": 1,
+          "糖果": 1,
+          "绳子": 1,
+          "苹果": 1,
+          "草莓": 1,
+          "过河": 1,
+          "青蛙": 1,
+          "鲁迅": 1,
+          "鸡蛋": 1,
+          "鸽笼": 1
+        }
+      },
+      "pelicanUrl": "/pelican/glm-53-flash.html",
+      "rank": 10
+    }
+  ]
+}
