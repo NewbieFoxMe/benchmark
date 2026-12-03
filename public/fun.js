@@ -90,7 +90,7 @@ export function initFun(dataset) {
       const zoomBtn = document.createElement('button');
       zoomBtn.type = 'button';
       zoomBtn.className = 'pelican-zoom-btn';
-      zoomBtn.textContent = '全屏 ↗';
+      zoomBtn.textContent = '播放动画 ↗';
       zoomBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         openPelican(m);
@@ -100,15 +100,20 @@ export function initFun(dataset) {
       const frameWrap = document.createElement('div');
       frameWrap.className = 'pelican-frame-wrap';
       frameWrap.style.cursor = 'pointer';
-      frameWrap.title = `点击全屏查看 ${m.name} 的鹈鹕作品`;
+      frameWrap.title = `点击播放 ${m.name} 的完整 SVG 动画`;
       frameWrap.addEventListener('click', () => openPelican(m));
 
-      const iframe = document.createElement('iframe');
-      iframe.src = m.pelicanUrl;
-      iframe.title = `${m.name} 鹈鹕骑自行车 SVG`;
-      iframe.setAttribute('sandbox', 'allow-scripts');
-      iframe.loading = 'lazy';
-      frameWrap.append(iframe);
+      const img = document.createElement('img');
+      img.src = m.pelicanUrl.replace(/\.html$/, '.webp');
+      img.alt = `${m.name} 鹈鹕骑自行车预览`;
+      img.width = 800;
+      img.height = 500;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      const playTag = document.createElement('span');
+      playTag.className = 'pelican-play-hint';
+      playTag.textContent = '▶ 播放交互动画';
+      frameWrap.append(img, playTag);
 
       card.append(head, frameWrap);
       frag.append(card);
