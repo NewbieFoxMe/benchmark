@@ -1,3 +1,4 @@
+import { CHART_THEME, darkTooltip } from './chart-kit.js';
 import { SWEEP_METRICS, buildSweepView } from './data-model.js';
 import { modelCell, numCell } from './dom.js';
 
@@ -30,7 +31,7 @@ export function initSweep(sweep, Chart) {
     els.lineTitle.textContent = `${meta.title} · 并发扩展趋势`;
     els.unit.textContent = meta.unit;
 
-    const colors = ['#6338d8', '#2268d1', '#d97706'];
+    const colors = ['#8b6eff', '#38bdf8', '#f59e0b'];
     if (Chart && els.barCanvas && els.lineCanvas) {
       const items = view.series
         .map((s, i) => ({ label: s.engine, value: s.values.get(state.concurrency), color: colors[i % colors.length] }))
@@ -41,17 +42,17 @@ export function initSweep(sweep, Chart) {
         type: 'bar',
         data: {
           labels: items.map((x) => x.label),
-          datasets: [{ data: items.map((x) => x.value), backgroundColor: items.map((x) => x.color), borderRadius: 4, barThickness: 28 }],
+          datasets: [{ data: items.map((x) => x.value), backgroundColor: items.map((x) => x.color), borderRadius: 5, barThickness: 28 }],
         },
         options: {
           indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
           animation: false,
-          plugins: { legend: { display: false }, tooltip: { callbacks: { label: (it) => meta.format(it.parsed.x) } } },
+          plugins: { legend: { display: false }, tooltip: darkTooltip({ callbacks: { label: (it) => meta.format(it.parsed.x) } }) },
           scales: {
-            x: { beginAtZero: true, grid: { color: '#eceff5' }, border: { display: false } },
-            y: { grid: { display: false }, border: { display: false } },
+            x: { beginAtZero: true, grid: { color: CHART_THEME.grid }, border: { display: false }, ticks: { color: CHART_THEME.tick } },
+            y: { grid: { display: false }, border: { display: false }, ticks: { color: CHART_THEME.label, font: { weight: '700' } } },
           },
         },
       });
@@ -66,8 +67,8 @@ export function initSweep(sweep, Chart) {
             data: view.levels.map((lv) => s.values.get(lv) ?? null),
             borderColor: colors[i % colors.length],
             backgroundColor: colors[i % colors.length],
-            borderWidth: 2.2,
-            pointRadius: view.levels.map((lv) => (lv === state.concurrency ? 6 : 3)),
+            borderWidth: 2.4,
+            pointRadius: view.levels.map((lv) => (lv === state.concurrency ? 6 : 3.5)),
             tension: 0.2,
           })),
         },
@@ -84,12 +85,12 @@ export function initSweep(sweep, Chart) {
             }
           },
           plugins: {
-            legend: { position: 'bottom' },
-            tooltip: { callbacks: { label: (it) => `${it.dataset.label}: ${meta.format(it.parsed.y)}` } },
+            legend: { position: 'bottom', labels: { color: CHART_THEME.label } },
+            tooltip: darkTooltip({ callbacks: { label: (it) => `${it.dataset.label}: ${meta.format(it.parsed.y)}` } }),
           },
           scales: {
-            y: { beginAtZero: true, grid: { color: '#eceff5' }, border: { display: false } },
-            x: { grid: { color: '#eceff5' }, border: { display: false } },
+            y: { beginAtZero: true, grid: { color: CHART_THEME.grid }, border: { display: false }, ticks: { color: CHART_THEME.tick } },
+            x: { grid: { color: CHART_THEME.grid }, border: { display: false }, ticks: { color: CHART_THEME.tick } },
           },
         },
       });

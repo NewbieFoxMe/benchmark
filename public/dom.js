@@ -30,16 +30,16 @@ export function modelIconUrl(name = '', org = '') {
   return null;
 }
 
-export function iconEl(name, org = '', size = 20) {
+export function iconEl(name, org = '', size = 22) {
   const url = modelIconUrl(name, org);
   if (!url) return null;
   const img = document.createElement('img');
-  img.className = 'model-icon';
+  img.className = size >= 32 ? 'model-icon-lg' : size <= 16 ? 'model-icon-sm' : 'model-icon';
   img.src = url;
   img.alt = '';
   img.width = size;
   img.height = size;
-  img.loading = 'lazy';
+  img.loading = size >= 24 ? 'eager' : 'lazy';
   img.decoding = 'async';
   img.setAttribute('aria-hidden', 'true');
   return img;
@@ -70,7 +70,7 @@ export function modelCell(primary, secondary = '', { icon = false, badge = null 
 
   if (icon) {
     const row = el('div', 'model-with-icon');
-    const ic = iconEl(primary, secondary, 20);
+    const ic = iconEl(primary, secondary, 24);
     if (ic) {
       row.append(ic);
     } else {
@@ -108,7 +108,7 @@ export function barCell(text, ratio, colorClass = '', subText = '') {
   return td;
 }
 
-export function inlineValuePlugin(id, formatter) {
+export function inlineValuePlugin(id, formatter, color = '#e2e8f8') {
   return {
     id,
     afterDatasetsDraw(chart) {
@@ -117,13 +117,13 @@ export function inlineValuePlugin(id, formatter) {
       const ctx = chart.ctx;
       const data = chart.data.datasets[0].data;
       ctx.save();
-      ctx.font = '700 10.5px Inter, system-ui, sans-serif';
-      ctx.fillStyle = '#394152';
+      ctx.font = '700 11px Inter, system-ui, sans-serif';
+      ctx.fillStyle = color;
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
       bars.forEach((bar, i) => {
         if (data[i] == null) return;
-        ctx.fillText(formatter(data[i], i), bar.x + 6, bar.y);
+        ctx.fillText(formatter(data[i], i), bar.x + 8, bar.y);
       });
       ctx.restore();
     },

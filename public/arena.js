@@ -3,13 +3,20 @@ import {
   filterArenaModels,
   isValidArenaDataset,
 } from './arena-data.js';
+import {
+  CHART_THEME,
+  barIconsPlugin,
+  darkTooltip,
+  preloadModelIcons,
+  registerChartIconRedraw,
+} from './chart-kit.js';
 import { fmtDate, fmtInt, fmtNum } from './data-model.js';
 import { badgeEl, modelCell } from './dom.js';
 
 const ACCESS_COLORS = {
-  'open-weight': '#0e9478',
-  proprietary: '#6338d8',
-  unknown: '#9298a3',
+  'open-weight': '#10d9a3',
+  proprietary: '#8b6eff',
+  unknown: '#697796',
 };
 
 function matchesSelfTested(arenaName, tokens) {
@@ -51,7 +58,7 @@ export function initArena(payload, Chart, selfTestedTokens = []) {
     for (const model of rows.slice(0, limit)) {
       const tr = document.createElement('tr');
       const rankTd = document.createElement('td');
-      rankTd.style.color = '#6338d8';
+      rankTd.style.color = '#a78bfa';
       rankTd.style.fontWeight = '800';
       rankTd.textContent = `#${model.rank}`;
 
@@ -89,6 +96,7 @@ export function initArena(payload, Chart, selfTestedTokens = []) {
     els.plot.hidden = !Chart;
     if (!Chart) return;
     const top = rows.slice(0, 15);
+    preloadModelIcons(top.map((m) => ({ name: m.name, org: m.organization })));
     document.querySelectorAll('#arena-plot [data-access]').forEach((el) => {
       el.hidden = !top.some((m) => classifyModelAccess(m) === el.dataset.access);
     });
@@ -98,16 +106,21 @@ export function initArena(payload, Chart, selfTestedTokens = []) {
     const min = Math.floor(Math.min(...top.map((m) => m.ratingLower)) / 10) * 10 - 10;
     const max = Math.ceil(Math.max(...top.map((m) => m.ratingUpper)) / 10) * 10 + 10;
 
+    const iconsPlugin = barIconsPlugin('arenaBarIcons', (i) => {
+      const m = top[i];
+      return m ? { name: m.name, org: m.organization, ring: colors[i] } : null;
+    }, { radius: 8.5, offset: 13 });
+
     chart?.destroy();
-    chart = new Chart(els.chart, {
+    chart = registerChartIconRedraw(new Chart(els.chart, {
       type: 'bar',
       data: {
         labels,
         datasets: [{
           data: top.map((m) => [m.ratingLower, m.ratingUpper]),
           backgroundColor: colors,
-          barThickness: 4,
-          borderRadius: 2,
+          barThickness: 4.5,
+          borderRadius: 3,
         }],
       },
       options: {
@@ -117,7 +130,7 @@ export function initArena(payload, Chart, selfTestedTokens = []) {
         animation: false,
         plugins: {
           legend: { display: false },
-          tooltip: {
+          tooltip: darkTooltip({
             displayColors: false,
             callbacks: {
               title: ([it]) => top[it.dataIndex].name,
@@ -126,14 +139,14 @@ export function initArena(payload, Chart, selfTestedTokens = []) {
                 return `评分 ${fmtNum(m.rating, 1)} · 95% 区间 ${fmtNum(m.ratingLower, 1)}–${fmtNum(m.ratingUpper, 1)} · ${fmtInt(m.votes)} 票`;
               },
             },
-          },
+          }),
         },
         scales: {
-          x: { type: 'linear', min, max, grid: { color: '#eceff5' }, border: { display: false }, ticks: { color: '#7d8597', font: { size: 11 } } },
-          y: { grid: { display: false }, border: { display: false }, ticks: { color: '#1e2230', font: { size: 11 }, autoSkip: false } },
+          x: { type: 'linear', min, max, grid: { color: CHART_THEME.grid }, border: { display: false }, ticks: { color: CHART_THEME.tick, font: { size: 11 } } },
+          y: { grid: { display: false }, border: { display: false }, ticks: { color: CHART_THEME.label, font: { size: 11 }, autoSkip: false, padding: 26 } },
         },
       },
-      plugins: [{
+      plugins: [iconsPlugin, {
         id: 'arenaDots',
         afterDatasetsDraw(inst) {
           const bars = inst.getDatasetMeta(0).data;
@@ -142,17 +155,17 @@ export function initArena(payload, Chart, selfTestedTokens = []) {
           ctx.save();
           top.forEach((m, i) => {
             ctx.beginPath();
-            ctx.arc(xScale.getPixelForValue(m.rating), bars[i].y, 4.5, 0, Math.PI * 2);
+            ctx.arc(xScale.getPixelForValue(m.rating), bars[i].y, 5, 0, Math.PI * 2);
             ctx.fillStyle = colors[i];
             ctx.fill();
-            ctx.lineWidth = 1.8;
-            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#0c101d';
             ctx.stroke();
           });
           ctx.restore();
         },
       }],
-    });
+    }));
   }
 
   function render() {

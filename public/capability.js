@@ -1,4 +1,11 @@
 import {
+  CHART_THEME,
+  barIconsPlugin,
+  darkTooltip,
+  horizontalGradient,
+  registerChartIconRedraw,
+} from './chart-kit.js';
+import {
   CAPABILITY_METRICS,
   MODEL_PALETTE,
   capabilityMetricValue,
@@ -67,12 +74,11 @@ export function initCapability(dataset, Chart) {
     const isTotal = state.dim === 'total';
     const meta = CAPABILITY_METRICS[state.dim];
     els.barTitle.textContent = isTotal ? '综合总分与 95% 置信区间' : `${meta.label} · 专项得分对比`;
-    els.barSub.textContent = isTotal ? '实心紫：正式排名池 · 琥珀：时间门槛参照 · 横须为 95% CI' : meta.desc;
+    els.barSub.textContent = isTotal ? '紫蓝渐变：正式排名池 · 琥珀流金：时间门槛参照 · 横须为 95% CI' : meta.desc;
 
     const chartRows = [...rows].sort((a, b) => (capabilityMetricValue(b, state.dim) ?? 0) - (capabilityMetricValue(a, state.dim) ?? 0));
     const labels = chartRows.map((m) => (m.rank ? `#${m.rank} ${m.name}` : `参照 ${m.name}`));
     const values = chartRows.map((m) => capabilityMetricValue(m, state.dim) ?? 0);
-    const colors = chartRows.map((m) => (m.rankStatus === 'time_gate' ? '#d97706' : '#6338d8'));
 
     const ciPlugin = {
       id: 'capCiWhiskers',
@@ -81,16 +87,16 @@ export function initCapability(dataset, Chart) {
         const xScale = chart.scales.x;
         const ctx = chart.ctx;
         ctx.save();
-        ctx.font = '700 11px Inter, system-ui, sans-serif';
+        ctx.font = '800 11px Inter, system-ui, sans-serif';
         ctx.textBaseline = 'middle';
         chartRows.forEach((m, i) => {
           const bar = bars[i];
           if (!bar) return;
-          ctx.fillStyle = '#394152';
+          ctx.fillStyle = '#f1f5ff';
           if (isTotal && m.ciLow != null && m.ciHigh != null) {
             const x1 = xScale.getPixelForValue(m.ciLow);
             const x2 = xScale.getPixelForValue(m.ciHigh);
-            ctx.strokeStyle = '#161822';
+            ctx.strokeStyle = 'rgba(241, 245, 255, 0.85)';
             ctx.lineWidth = 1.6;
             ctx.beginPath();
             ctx.moveTo(x1, bar.y);
@@ -100,26 +106,35 @@ export function initCapability(dataset, Chart) {
             ctx.moveTo(x2, bar.y - 4);
             ctx.lineTo(x2, bar.y + 4);
             ctx.stroke();
-            ctx.fillText(fmtNum(values[i], 1), x2 + 6, bar.y);
+            ctx.fillText(fmtNum(values[i], 1), x2 + 7, bar.y);
           } else {
-            ctx.fillText(fmtNum(values[i], 1), bar.x + 6, bar.y);
+            ctx.fillText(fmtNum(values[i], 1), bar.x + 7, bar.y);
           }
         });
         ctx.restore();
       },
     };
 
+    const iconsPlugin = barIconsPlugin('capBarIcons', (i) => {
+      const m = chartRows[i];
+      return m ? { name: m.name, org: m.org, ring: m.rankStatus === 'time_gate' ? '#f59e0b' : '#8b6eff' } : null;
+    }, { radius: 9.5, offset: 14 });
+
     barChart?.destroy();
-    barChart = new Chart(els.barCanvas, {
+    barChart = registerChartIconRedraw(new Chart(els.barCanvas, {
       type: 'bar',
       data: {
         labels,
         datasets: [{
           data: values,
-          backgroundColor: colors.map((c) => `${c}cc`),
-          borderColor: colors,
-          borderWidth: 1,
-          borderRadius: 3,
+          backgroundColor: (ctx) => {
+            const m = chartRows[ctx.dataIndex];
+            const area = ctx.chart.chartArea;
+            return m?.rankStatus === 'time_gate'
+              ? horizontalGradient(ctx.chart.ctx, area, 'rgba(217,119,6,0.85)', 'rgba(251,191,36,0.95)')
+              : horizontalGradient(ctx.chart.ctx, area, 'rgba(124,92,255,0.82)', 'rgba(56,189,248,0.92)');
+          },
+          borderRadius: 5,
           barThickness: 18,
         }],
       },
@@ -128,10 +143,10 @@ export function initCapability(dataset, Chart) {
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
-        layout: { padding: { right: 44 } },
+        layout: { padding: { right: 48 } },
         plugins: {
           legend: { display: false },
-          tooltip: {
+          tooltip: darkTooltip({
             displayColors: false,
             callbacks: {
               title: ([item]) => chartRows[item.dataIndex].name,
@@ -143,15 +158,15 @@ export function initCapability(dataset, Chart) {
                 return `${meta.label}：${fmtNum(values[item.dataIndex], 2)}${m.rankStatus === 'time_gate' ? '（时间门槛仅参考）' : ''}`;
               },
             },
-          },
+          }),
         },
         scales: {
-          x: { min: 0, max: 105, grid: { color: '#eceff5' }, border: { display: false }, ticks: { color: '#7d8597', font: { size: 11 }, stepSize: 20 } },
-          y: { grid: { display: false }, border: { display: false }, ticks: { color: '#1e2230', font: { size: 11.5, weight: '600' }, autoSkip: false } },
+          x: { min: 0, max: 105, grid: { color: CHART_THEME.grid }, border: { display: false }, ticks: { color: CHART_THEME.tick, font: { size: 11 }, stepSize: 20 } },
+          y: { grid: { display: false }, border: { display: false }, ticks: { color: CHART_THEME.label, font: { size: 11.5, weight: '600' }, autoSkip: false, padding: 28 } },
         },
       },
-      plugins: [ciPlugin],
-    });
+      plugins: [iconsPlugin, ciPlugin],
+    }));
   }
 
   function renderRadar() {
@@ -159,9 +174,8 @@ export function initCapability(dataset, Chart) {
     for (const m of models) {
       const btn = el('button', `chip-btn${state.compareIds.includes(m.id) ? ' active' : ''}`);
       btn.type = 'button';
-      const ic = iconEl(m.name, m.org, 14);
+      const ic = iconEl(m.name, m.org, 16);
       if (ic) {
-        ic.className = 'model-icon-sm';
         btn.append(ic, document.createTextNode(m.name));
       } else {
         const dot = el('i');
@@ -186,10 +200,12 @@ export function initCapability(dataset, Chart) {
             label: m.name,
             data: dims.map((d) => m.scores[d.id] ?? 0),
             borderColor: c,
-            backgroundColor: `${c}1f`,
-            borderWidth: 2,
-            pointRadius: 3,
+            backgroundColor: `${c}26`,
+            borderWidth: 2.2,
+            pointRadius: 3.5,
             pointBackgroundColor: c,
+            pointBorderColor: '#0c101d',
+            pointBorderWidth: 1.5,
           };
         }),
       },
@@ -197,15 +213,18 @@ export function initCapability(dataset, Chart) {
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
-        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10, font: { size: 11 }, color: '#485063' } } },
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10, font: { size: 11 }, color: CHART_THEME.label } },
+          tooltip: darkTooltip(),
+        },
         scales: {
           r: {
             min: 30,
             max: 100,
-            ticks: { stepSize: 20, backdropColor: 'transparent', color: '#8a91a4', font: { size: 10 } },
-            grid: { color: '#e4e7ef' },
-            angleLines: { color: '#e4e7ef' },
-            pointLabels: { color: '#1e2230', font: { size: 12, weight: '700' } },
+            ticks: { stepSize: 20, backdropColor: 'transparent', color: CHART_THEME.tick, font: { size: 10 } },
+            grid: { color: CHART_THEME.gridStrong },
+            angleLines: { color: CHART_THEME.gridStrong },
+            pointLabels: { color: '#f1f5ff', font: { size: 12, weight: '700' } },
           },
         },
       },
@@ -223,7 +242,7 @@ export function initCapability(dataset, Chart) {
       const rankTd = el('td', 'num');
       if (m.rank != null) {
         const s = el('strong', '', `#${m.rank}`);
-        s.style.color = '#6338d8';
+        s.style.color = m.rank === 1 ? '#fbbf24' : m.rank === 2 ? '#e2e8f0' : m.rank === 3 ? '#fb923c' : '#a78bfa';
         rankTd.append(s, el('span', 'model-secondary', m.rankLow != null ? `区间 ${m.rankLow}–${m.rankHigh}` : ''));
       } else {
         rankTd.append(badgeEl('参照', 'amber'));
@@ -244,7 +263,7 @@ export function initCapability(dataset, Chart) {
         numCell(fmtNum(m.scores.code, 2)),
         numCell(fmtNum(m.scores.long_context, 2)),
         numCell(fmtNum(m.scores.math, 2)),
-        numCell(`${fmtPct(prTo, 0)} / ${fmtPct(cweTo, 0)}`, { color: prTo >= 0.25 || cweTo >= 0.4 ? '#d03f57' : null }),
+        numCell(`${fmtPct(prTo, 0)} / ${fmtPct(cweTo, 0)}`, { color: prTo >= 0.25 || cweTo >= 0.4 ? '#fb7185' : null }),
         stTd,
       );
       frag.append(tr);

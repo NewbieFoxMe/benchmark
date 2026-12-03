@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f4f5f8" />
+    <meta name="theme-color" content="#070911" />
     <meta name="description" content="Benchmark：开放权重模型综合能力、任务 API 成本、Token 效率、自部署卡时费与吞吐实测基准。" />
     <title>开放权重模型评测与自部署基准 | Benchmark</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -41,76 +41,51 @@
         <div class="container">
           <div class="hero-head">
             <div>
-              <p class="eyebrow">OPEN-WEIGHT MODEL BENCHMARK</p>
+              <p class="eyebrow">OPEN-WEIGHT MODEL BENCHMARK · TELEMETRY</p>
               <h1 id="page-title">开放权重模型评测与自部署基准</h1>
-              <p>统一题集能力评估 · 任务 API 成本与 Token 效率 · 多档算力环境自部署吞吐与卡时费 · 外部 Arena 偏好参照</p>
+              <div class="hero-strip" id="hero-strip">
+                <a class="hero-new-tag" href="#serving">12-02 新测 ↗</a>
+                <span class="hero-cov-pill" id="hero-cov-summary">读取评测矩阵…</span>
+              </div>
             </div>
             <div class="hero-actions">
-              <a class="btn-primary" href="#serving">卡时费与吞吐曲线 ↗</a>
-              <a class="btn-ghost" href="#capability">综合能力榜</a>
+              <a class="btn-primary" href="#serving">自部署卡时费曲线 ↗</a>
+              <a class="btn-ghost" href="#pelican">鹈鹕同步画廊</a>
             </div>
           </div>
 
-          <div class="kpi-grid" aria-label="核心评测指标">
-            <article class="kpi-card">
-              <span class="kpi-label"><span>能力榜首</span><span class="badge badge-indigo">自测</span></span>
-              <strong id="kpi-cap-val">—</strong>
-              <p class="kpi-sub" id="kpi-cap-name">读取中…</p>
-              <span class="kpi-note" id="kpi-cap-note">四维等权综合总分</span>
-            </article>
-            <article class="kpi-card">
-              <span class="kpi-label"><span>最佳能效 · 排名池</span><span class="badge badge-emerald">成本</span></span>
-              <strong id="kpi-value-val">—</strong>
-              <p class="kpi-sub" id="kpi-value-name">读取中…</p>
-              <span class="kpi-note" id="kpi-value-note">单题 API 标价折算</span>
-            </article>
-            <article class="kpi-card">
-              <span class="kpi-label"><span>最高卡时产出 · SLO 30</span><span class="badge badge-blue">实测</span></span>
-              <strong id="kpi-cost-val">—</strong>
-              <p class="kpi-sub" id="kpi-cost-name">读取中…</p>
-              <span class="kpi-note" id="kpi-cost-note">旗舰节点 · P90 ≥ 30 tok/s</span>
-            </article>
-            <article class="kpi-card">
-              <span class="kpi-label"><span>最高单卡输出吞吐</span><span class="badge badge-slate">吞吐</span></span>
-              <strong id="kpi-tps-val">—</strong>
-              <p class="kpi-sub" id="kpi-tps-name">读取中…</p>
-              <span class="kpi-note" id="kpi-tps-note">输出 tok/s / 卡</span>
-            </article>
-            <article class="kpi-card">
-              <span class="kpi-label"><span>评测矩阵覆盖</span><span class="badge badge-amber">全景</span></span>
-              <strong id="kpi-cov-val">—</strong>
-              <p class="kpi-sub" id="kpi-cov-name">读取中…</p>
-              <span class="kpi-note" id="kpi-cov-note">能力 · 成本 · 吞吐 · 社区检测</span>
-            </article>
+          <div class="podium-grid" aria-label="核心榜首领奖台">
+            <article class="podium-card podium-violet" id="podium-cap"></article>
+            <article class="podium-card podium-emerald podium-featured" id="podium-srv"></article>
+            <article class="podium-card podium-amber" id="podium-val"></article>
           </div>
 
-          <div class="preview-grid" aria-label="三大维度概览图">
-            <article class="preview-card">
-              <div class="preview-head">
-                <span class="preview-dot" style="background:#0e9478" aria-hidden="true"></span>
-                <h2>能力总分 vs 每题成本</h2>
-                <a href="#economics">详看前沿 ↗</a>
+          <div class="deck-grid" aria-label="核心焦点视图">
+            <article class="deck-card">
+              <div class="deck-head">
+                <div class="deck-title-group">
+                  <span class="preview-dot" id="hero-stage-dot" style="background:#10d9a3;color:#10d9a3" aria-hidden="true"></span>
+                  <h2 id="hero-stage-title">能力总分 vs 每题成本 · 厂商全景图</h2>
+                </div>
+                <div class="pill-group" id="hero-stage-tabs" role="group" aria-label="切换焦点主图">
+                  <button type="button" data-stage="pareto" aria-pressed="true">Pareto 性价比全景</button>
+                  <button type="button" data-stage="serving" aria-pressed="false">旗舰卡时费 Top 6</button>
+                </div>
               </div>
-              <p class="preview-sub">越靠左上性价比越高 · 虚线为 Pareto 前沿</p>
-              <div class="preview-canvas"><canvas id="mini-pareto" role="img" aria-label="能力总分与每题成本前沿概览"></canvas></div>
+              <p class="deck-sub" id="hero-stage-sub">越靠左上性价比越高 · 翡翠虚线为 Pareto 前沿 · 悬停查看分项价格与实测</p>
+              <div class="deck-canvas"><canvas id="hero-stage-chart" role="img" aria-label="核心焦点图表"></canvas></div>
             </article>
-            <article class="preview-card">
-              <div class="preview-head">
-                <span class="preview-dot" style="background:#2268d1" aria-hidden="true"></span>
-                <h2>旗舰节点 · 卡时费 vs 交互速度</h2>
-                <a href="#serving">全部 16 模型 ↗</a>
+
+            <article class="deck-card">
+              <div class="deck-head">
+                <div class="deck-title-group">
+                  <span class="preview-dot" style="background:#8b6eff;color:#8b6eff" aria-hidden="true"></span>
+                  <h2>综合能力榜 · Top 8</h2>
+                </div>
+                <a href="#capability">完整 13 模型 ↗</a>
               </div>
-              <p class="preview-sub">纵轴 $/卡·时 · 横轴 P90 交互 tok/s/用户</p>
-              <div class="preview-canvas"><canvas id="mini-serving" role="img" aria-label="旗舰节点卡时费与交互速度曲线概览"></canvas></div>
-            </article>
-            <article class="preview-card">
-              <div class="preview-head">
-                <span class="preview-dot" style="background:#6338d8" aria-hidden="true"></span>
-                <h2>综合能力榜 · 95% 区间</h2>
-                <a href="#capability">完整四维 ↗</a>
-              </div>
-              <p class="preview-sub">Agent · 代码 · 长上下文 · 数学四维等权</p>
-              <div class="preview-canvas"><canvas id="mini-capability" role="img" aria-label="综合能力榜前十模型与置信区间概览"></canvas></div>
+              <p class="deck-sub">Agent · 代码 · 长上下文 · 数学四维等权 · 点击跳转详情</p>
+              <div class="hero-rank-list" id="hero-rank-list"></div>
             </article>
           </div>
         </div>
@@ -360,7 +335,8 @@
                 <label class="control-select">
                   曲线显示
                   <select id="srv-curve-limit">
-                    <option value="14" selected>前 14 条（含 12-02 新模型）</option>
+                    <option value="top8" selected>精选 8 模型（各模型最优 + 12-02）</option>
+                    <option value="14">前 14 条曲线</option>
                     <option value="all">全部曲线</option>
                   </select>
                 </label>

@@ -75,7 +75,7 @@ export function initFun(dataset) {
 
       const scoreTd = el('td', 'num', `${m.fun.correctCount}/${m.fun.totalCount}`);
       scoreTd.style.fontWeight = '800';
-      scoreTd.style.color = m.fun.correctCount >= 22 ? '#0e9478' : '#485063';
+      scoreTd.style.color = m.fun.correctCount >= 22 ? '#34d399' : '#cbd5ee';
       scoreTd.title = `${fmtNum(m.fun.score, 1)}%`;
 
       tr.append(nameTd, scoreTd);

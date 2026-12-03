@@ -21,8 +21,8 @@ npm test
 | --- | --- |
 | `public/index.html` | 页面结构与 6 个评测分区 |
 | `public/styles.css`、`public/components.css` | 布局、高密度表格、标签与响应式样式 |
-| `public/data-model.js`、`public/dom.js` | 数据校验、Pareto 前沿、SLO 实测选点与通用视图构建 |
-| `public/main.js` | 并行加载数据、总览 KPI 与三幅概览图、滚动导航 |
+| `public/data-model.js`、`public/dom.js`、`public/chart-kit.js` | 数据校验、Pareto 前沿、SLO 选点、暗夜图表主题与画布厂商图标渲染 |
+| `public/main.js`、`public/hero.js` | 并行加载数据、冠军领奖台、焦点双视图与滚动导航 |
 | `public/capability.js`、`public/economics.js` | 综合能力榜、雷达对比、成本前沿与 Token 构成 |
 | `public/serving.js`、`public/sweep.js` | AgentX 曲线、SLO 排行与多引擎并发对比 |
 | `public/fun.js`、`public/pelican/` | 24 题社区检测矩阵与同步 MP4 / 交互 SVG 鹈鹕画廊 |

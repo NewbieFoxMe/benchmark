@@ -1,7 +1,7 @@
 export const MODEL_PALETTE = [
-  '#6338d8', '#0e9478', '#2268d1', '#d97706', '#d9485f',
-  '#0891b2', '#7c3aed', '#4f46e5', '#ea580c', '#059669',
-  '#b45309', '#be185d', '#334155', '#65a30d', '#2563eb', '#9333ea',
+  '#8b6eff', '#10d9a3', '#38bdf8', '#f59e0b', '#fb587a',
+  '#2dd4bf', '#a78bfa', '#60a5fa', '#fb923c', '#34d399',
+  '#facc15', '#f472b6', '#818cf8', '#a3e635', '#e879f9', '#f87171',
 ];
 
 export const CAPABILITY_METRICS = {

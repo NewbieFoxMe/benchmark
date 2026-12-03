@@ -1,4 +1,10 @@
 import {
+  CHART_THEME,
+  barIconsPlugin,
+  darkTooltip,
+  registerChartIconRedraw,
+} from './chart-kit.js';
+import {
   MODEL_PALETTE,
   SERVING_Y_METRICS,
   computeSloRanking,
@@ -25,7 +31,7 @@ export function initServing(dataset, Chart) {
     specGroup: 'all',
     yMetric: 'usdPerGpuHour',
     xScale: 'logarithmic',
-    curveLimit: '14',
+    curveLimit: 'top8',
     query: '',
   };
 
@@ -83,6 +89,33 @@ export function initServing(dataset, Chart) {
     return `${c.model} (${c.engine}·${modeTag}${tierTag})`;
   }
 
+  function selectDisplayCurves(ordered) {
+    if (state.curveLimit === 'all') return ordered;
+    if (state.curveLimit === 'top8') {
+      const seenModels = new Set();
+      const picked = [];
+      for (const c of ordered) {
+        if (seenModels.has(c.model)) continue;
+        seenModels.add(c.model);
+        picked.push(c);
+        if (picked.length >= 8) break;
+      }
+      for (const c of ordered) {
+        if (c.measuredDate >= '2026-12-01' && !seenModels.has(c.model)) {
+          seenModels.add(c.model);
+          picked.push(c);
+        }
+      }
+      return picked;
+    }
+    const shown = ordered.slice(0, Number(state.curveLimit));
+    const shownIds = new Set(shown.map((c) => c.id));
+    for (const c of ordered) {
+      if (c.measuredDate >= '2026-12-01' && !shownIds.has(c.id)) shown.push(c);
+    }
+    return shown;
+  }
+
   function renderCurveChart(curves, ranking) {
     if (!Chart || !els.curveCanvas) return;
     const yMeta = SERVING_Y_METRICS[state.yMetric];
@@ -93,13 +126,7 @@ export function initServing(dataset, Chart) {
       (rankOrder.get(a.id) ?? 999) - (rankOrder.get(b.id) ?? 999)
       || Math.max(...b.points.map((p) => p.usdPerGpuHour)) - Math.max(...a.points.map((p) => p.usdPerGpuHour))
     ));
-    let shown = ordered.slice(0, state.curveLimit === 'all' ? ordered.length : Number(state.curveLimit));
-    if (state.curveLimit !== 'all') {
-      const shownIds = new Set(shown.map((c) => c.id));
-      for (const c of ordered) {
-        if (c.measuredDate >= '2026-12-01' && !shownIds.has(c.id)) shown.push(c);
-      }
-    }
+    const shown = selectDisplayCurves(ordered);
 
     const datasets = shown.map((c) => {
       const col = colorOf(c.model);
@@ -109,16 +136,18 @@ export function initServing(dataset, Chart) {
         .map((p) => ({ x: p.p90Interactivity, y: p[state.yMetric], point: p, curve: c }));
       return {
         label: curveLabel(c),
+        baseColor: col,
+        baseWidth: c.mode === 'formal' ? 2.8 : 2.2,
         data: pts,
         showLine: pts.length > 1,
         borderColor: col,
-        backgroundColor: c.mode === 'formal' ? col : `${col}cc`,
-        borderWidth: c.mode === 'formal' ? 2.6 : 2,
+        backgroundColor: col,
+        borderWidth: c.mode === 'formal' ? 2.8 : 2.2,
         borderDash: c.engine === 'vLLM' ? [] : [5, 3],
         pointRadius: pts.map((pt) => (pt.point.rounds > 1 ? 5.5 : 4)),
         pointStyle: c.mode === 'formal' ? 'rectRot' : 'circle',
         pointHoverRadius: 7,
-        tension: 0.15,
+        tension: 0.16,
       };
     });
 
@@ -130,7 +159,7 @@ export function initServing(dataset, Chart) {
         if (x < left || x > right) return;
         const ctx = chart.ctx;
         ctx.save();
-        ctx.strokeStyle = '#6338d8';
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.78)';
         ctx.lineWidth = 1.6;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -138,14 +167,17 @@ export function initServing(dataset, Chart) {
         ctx.lineTo(x, bottom);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.fillStyle = '#6338d8';
-        ctx.font = '700 10.5px ui-monospace, monospace';
-        ctx.fillText(`SLO ${state.slo}`, x + 5, top + 12);
+        ctx.fillStyle = 'rgba(139, 110, 255, 0.25)';
+        ctx.fillRect(x + 4, top + 3, 56, 18);
+        ctx.fillStyle = '#ddd6fe';
+        ctx.font = '800 10.5px ui-monospace, monospace';
+        ctx.fillText(`SLO ${state.slo}`, x + 9, top + 15);
         ctx.restore();
       },
     };
 
     const isLog = state.xScale === 'logarithmic';
+    let focusedIdx = -1;
     curveChart?.destroy();
     curveChart = new Chart(els.curveCanvas, {
       type: 'scatter',
@@ -154,9 +186,21 @@ export function initServing(dataset, Chart) {
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
+        onHover: (_e, active, chart) => {
+          const next = active.length ? active[0].datasetIndex : -1;
+          if (next === focusedIdx) return;
+          focusedIdx = next;
+          chart.data.datasets.forEach((ds, i) => {
+            const dim = focusedIdx >= 0 && i !== focusedIdx;
+            ds.borderColor = dim ? `${ds.baseColor}33` : ds.baseColor;
+            ds.backgroundColor = dim ? `${ds.baseColor}33` : ds.baseColor;
+            ds.borderWidth = i === focusedIdx ? 3.8 : ds.baseWidth;
+          });
+          chart.update('none');
+        },
         plugins: {
-          legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, padding: 8, font: { size: 10.5 }, color: '#485063' } },
-          tooltip: {
+          legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, padding: 9, font: { size: 10.5 }, color: CHART_THEME.label } },
+          tooltip: darkTooltip({
             callbacks: {
               title: ([item]) => `${item.raw?.curve?.model ?? ''} · ${item.raw?.curve?.engine ?? ''}`,
               label: (item) => {
@@ -171,24 +215,24 @@ export function initServing(dataset, Chart) {
                 ];
               },
             },
-          },
+          }),
         },
         scales: {
           x: {
             type: state.xScale,
             min: isLog ? 14 : 0,
             max: isLog ? 1000 : undefined,
-            title: { display: true, text: `P90 交互速度（tok/s/用户${isLog ? ' · 对数刻度' : ''}）`, color: '#586073', font: { size: 11, weight: '700' } },
-            grid: { color: '#eceff5' },
+            title: { display: true, text: `P90 交互速度（tok/s/用户${isLog ? ' · 对数刻度' : ''}）`, color: CHART_THEME.muted, font: { size: 11, weight: '700' } },
+            grid: { color: CHART_THEME.grid },
             border: { display: false },
-            ticks: { color: '#7d8597', font: { size: 10.5 }, callback: (v) => (isLog ? (X_LOG_TICKS.has(Number(v)) ? String(v) : '') : String(v)) },
+            ticks: { color: CHART_THEME.tick, font: { size: 10.5 }, callback: (v) => (isLog ? (X_LOG_TICKS.has(Number(v)) ? String(v) : '') : String(v)) },
           },
           y: {
             beginAtZero: true,
-            title: { display: true, text: `${yMeta.label}（${yMeta.unit}）`, color: '#586073', font: { size: 11, weight: '700' } },
-            grid: { color: '#eceff5' },
+            title: { display: true, text: `${yMeta.label}（${yMeta.unit}）`, color: CHART_THEME.muted, font: { size: 11, weight: '700' } },
+            grid: { color: CHART_THEME.grid },
             border: { display: false },
-            ticks: { color: '#7d8597', font: { size: 11 }, callback: (v) => (state.yMetric === 'usdPerGpuHour' ? `$${v}` : fmtCompact(v)) },
+            ticks: { color: CHART_THEME.tick, font: { size: 11 }, callback: (v) => (state.yMetric === 'usdPerGpuHour' ? `$${v}` : fmtCompact(v)) },
           },
         },
       },
@@ -200,17 +244,22 @@ export function initServing(dataset, Chart) {
     if (!Chart || !els.rankCanvas) return;
     els.rankTitle.textContent = `SLO ≥ ${state.slo} 实测达标排行（前 14）`;
     const top = ranking.slice(0, 14);
+    const iconsPlugin = barIconsPlugin('srvRankIcons', (i) => {
+      const r = top[i];
+      return r ? { name: r.model, org: r.org, ring: colorOf(r.model) } : null;
+    }, { radius: 9, offset: 13 });
+
     rankChart?.destroy();
-    rankChart = new Chart(els.rankCanvas, {
+    rankChart = registerChartIconRedraw(new Chart(els.rankCanvas, {
       type: 'bar',
       data: {
         labels: top.map((r) => `${r.model} · ${r.engine}${r.mode === 'formal' ? '★' : ''}`),
         datasets: [{
           data: top.map((r) => r.point.usdPerGpuHour),
-          backgroundColor: top.map((r) => `${colorOf(r.model)}cc`),
+          backgroundColor: top.map((r) => `${colorOf(r.model)}dd`),
           borderColor: top.map((r) => colorOf(r.model)),
           borderWidth: 1,
-          borderRadius: 3,
+          borderRadius: 5,
           barThickness: 17,
         }],
       },
@@ -219,10 +268,10 @@ export function initServing(dataset, Chart) {
         responsive: true,
         maintainAspectRatio: false,
         animation: false,
-        layout: { padding: { right: 48 } },
+        layout: { padding: { right: 52 } },
         plugins: {
           legend: { display: false },
-          tooltip: {
+          tooltip: darkTooltip({
             displayColors: false,
             callbacks: {
               label: (item) => {
@@ -230,15 +279,15 @@ export function initServing(dataset, Chart) {
                 return `${fmtUsd(r.point.usdPerGpuHour, 2)}/卡·时 · P90 ${fmtNum(r.point.p90Interactivity, 1)} tok/s · C${r.point.concurrency} · ${r.mode === 'formal' ? '正式测' : '快测'}`;
               },
             },
-          },
+          }),
         },
         scales: {
-          x: { beginAtZero: true, grid: { color: '#eceff5' }, border: { display: false }, ticks: { color: '#7d8597', font: { size: 11 }, callback: (v) => `$${v}` } },
-          y: { grid: { display: false }, border: { display: false }, ticks: { color: '#1e2230', font: { size: 11 }, autoSkip: false } },
+          x: { beginAtZero: true, grid: { color: CHART_THEME.grid }, border: { display: false }, ticks: { color: CHART_THEME.tick, font: { size: 11 }, callback: (v) => `$${v}` } },
+          y: { grid: { display: false }, border: { display: false }, ticks: { color: CHART_THEME.label, font: { size: 11 }, autoSkip: false, padding: 26 } },
         },
       },
-      plugins: [inlineValuePlugin('rankBarValues', (v) => fmtUsd(v, 2))],
-    });
+      plugins: [iconsPlugin, inlineValuePlugin('rankBarValues', (v) => fmtUsd(v, 2))],
+    }));
   }
 
   function renderTable(ranking) {
@@ -256,9 +305,8 @@ export function initServing(dataset, Chart) {
       modeTd.append(badgeEl(mText, r.mode === 'formal' ? 'emerald' : 'slate', mTip));
 
       const newBadge = r.measuredDate >= '2026-12-01' ? badgeEl('12-02 新测', 'emerald') : null;
-      const mCell = modelCell(r.model, `${r.org} · ${r.measuredDate}`, { icon: true, badge: newBadge });
       tr.append(
-        mCell,
+        modelCell(r.model, `${r.org} · ${r.measuredDate}`, { icon: true, badge: newBadge }),
         tierTd,
         modelCell(r.engine, specLabels[r.specGroup] ?? r.specGroup),
         modeTd,
