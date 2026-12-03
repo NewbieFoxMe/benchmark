@@ -88,8 +88,8 @@ function renderOverview(cap, srv) {
   const uniqueModels = new Set([...cap.models.map((m) => m.id), ...srv.curves.map((c) => c.modelId)]);
   const totalPts = srv.curves.reduce((sum, c) => sum + c.points.length, 0);
   document.querySelector('#kpi-cov-val').textContent = `${uniqueModels.size} 模型`;
-  document.querySelector('#kpi-cov-name').textContent = `${cap.models.length} 能力评测 · ${srv.curves.length} 条曲线`;
-  document.querySelector('#kpi-cov-note').textContent = `${totalPts} 个有效测点 · ${srv.hardwareTiers.length} 档算力 · ${cap.funQuestions.length} 道检测题`;
+  document.querySelector('#kpi-cov-name').textContent = `${cap.models.length} 能力与鹈鹕 · ${srv.curves.length} 条曲线`;
+  document.querySelector('#kpi-cov-note').textContent = '含 12-02 新增 ERNIE 5.5 / Qwen3.8-Next / Ergo';
 
   if (!Chart) return;
   renderMiniPareto(cap);

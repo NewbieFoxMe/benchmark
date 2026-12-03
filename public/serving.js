@@ -25,7 +25,7 @@ export function initServing(dataset, Chart) {
     specGroup: 'all',
     yMetric: 'usdPerGpuHour',
     xScale: 'logarithmic',
-    curveLimit: '10',
+    curveLimit: '14',
     query: '',
   };
 
@@ -93,7 +93,13 @@ export function initServing(dataset, Chart) {
       (rankOrder.get(a.id) ?? 999) - (rankOrder.get(b.id) ?? 999)
       || Math.max(...b.points.map((p) => p.usdPerGpuHour)) - Math.max(...a.points.map((p) => p.usdPerGpuHour))
     ));
-    const shown = ordered.slice(0, state.curveLimit === 'all' ? ordered.length : Number(state.curveLimit));
+    let shown = ordered.slice(0, state.curveLimit === 'all' ? ordered.length : Number(state.curveLimit));
+    if (state.curveLimit !== 'all') {
+      const shownIds = new Set(shown.map((c) => c.id));
+      for (const c of ordered) {
+        if (c.measuredDate >= '2026-12-01' && !shownIds.has(c.id)) shown.push(c);
+      }
+    }
 
     const datasets = shown.map((c) => {
       const col = colorOf(c.model);
@@ -249,8 +255,12 @@ export function initServing(dataset, Chart) {
       const mTip = p.usdRange ? `${p.rounds} 轮区间：$${p.usdRange[0]}–$${p.usdRange[1]}/卡·时（取保守值）` : '';
       modeTd.append(badgeEl(mText, r.mode === 'formal' ? 'emerald' : 'slate', mTip));
 
+      const mCell = modelCell(r.model, `${r.org} · ${r.measuredDate}`);
+      if (r.measuredDate >= '2026-12-01') {
+        mCell.firstChild.append(document.createTextNode(' '), badgeEl('12-02 新测', 'emerald'));
+      }
       tr.append(
-        modelCell(r.model, `${r.org} · ${r.measuredDate}`),
+        mCell,
         tierTd,
         modelCell(r.engine, specLabels[r.specGroup] ?? r.specGroup),
         modeTd,
