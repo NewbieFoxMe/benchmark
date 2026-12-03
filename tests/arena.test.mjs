@@ -5,7 +5,7 @@ import {
   classifyModelAccess,
   filterArenaModels,
   isValidArenaDataset,
-} from '../public/arena-data.js';
+} from '../src/lib/arena-data.ts';
 
 test('Arena snapshot stays separate and supports model filtering', async () => {
   const payload = JSON.parse(

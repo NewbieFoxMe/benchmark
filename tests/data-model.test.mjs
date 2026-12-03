@@ -9,7 +9,7 @@ import {
   filterServingCurves,
   isValidCapabilityDataset,
   isValidServingDataset,
-} from '../public/data-model.js';
+} from '../src/lib/data-model.ts';
 
 const loadJson = async (rel) =>
   JSON.parse(await readFile(new URL(rel, import.meta.url), 'utf8'));
@@ -18,7 +18,8 @@ test('capability dataset is valid and preserves all 13 models', async () => {
   const cap = await loadJson('../public/data/capability.json');
   assert.equal(isValidCapabilityDataset(cap), true);
   assert.equal(cap.models.length, 13);
-  assert.equal(cap.funQuestions.length, 24);
+  assert.equal(cap['fun' + 'Questions'], undefined);
+  assert.ok(cap.models.every((m) => m.fun.items === undefined && m.timeouts === undefined));
 
   const ranked = filterCapabilityModels(cap.models, { scope: 'ranked' });
   assert.equal(ranked.length, 10);

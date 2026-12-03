@@ -1,4 +1,44 @@
-import { modelIconUrl } from './dom.js';
+import {
+  BarController,
+  BarElement,
+  CategoryScale,
+  Chart,
+  Filler,
+  Legend,
+  LineController,
+  LineElement,
+  LinearScale,
+  LogarithmicScale,
+  PointElement,
+  RadarController,
+  RadialLinearScale,
+  ScatterController,
+  Tooltip,
+  type ChartArea,
+  type ChartDataset,
+  type ChartType,
+  type Plugin,
+  type TooltipCallbacks,
+  type TooltipOptions,
+} from 'chart.js';
+import { modelIconUrl } from './model-icons';
+
+Chart.register(
+  BarController,
+  BarElement,
+  CategoryScale,
+  Filler,
+  Legend,
+  LineController,
+  LineElement,
+  LinearScale,
+  LogarithmicScale,
+  PointElement,
+  RadarController,
+  RadialLinearScale,
+  ScatterController,
+  Tooltip,
+);
 
 export const CHART_THEME = {
   grid: 'rgba(148, 163, 204, 0.11)',
@@ -10,7 +50,13 @@ export const CHART_THEME = {
   tooltipBorder: 'rgba(139, 110, 255, 0.45)',
 };
 
-export function darkTooltip(extra = {}) {
+export type DarkTooltipExtra<T extends ChartType = ChartType> = Omit<Partial<TooltipOptions<T>>, 'callbacks'> & {
+  callbacks?: Partial<TooltipCallbacks<T>>;
+};
+
+export function darkTooltip<T extends ChartType = ChartType>(
+  extra: DarkTooltipExtra<T> = {},
+): DarkTooltipExtra<T> {
   return {
     backgroundColor: CHART_THEME.tooltipBg,
     borderColor: CHART_THEME.tooltipBorder,
@@ -23,35 +69,31 @@ export function darkTooltip(extra = {}) {
   };
 }
 
-const iconCache = new Map();
-const iconWaiters = new Set();
+const iconCache = new Map<string, HTMLImageElement>();
+const iconWaiters = new Set<() => void>();
 
-export function preloadModelIcons(items = []) {
-  const urls = new Set();
+export function subscribeIconLoad(cb: () => void): () => void {
+  iconWaiters.add(cb);
+  return () => iconWaiters.delete(cb);
+}
+
+export function preloadModelIcons(items: Array<string | { name?: string; model?: string; org?: string }> = []) {
+  const urls = new Set<string>();
   for (const item of items) {
     const url = typeof item === 'string' ? item : modelIconUrl(item?.name ?? item?.model ?? '', item?.org ?? '');
     if (url) urls.add(url);
   }
-  const pending = [];
   for (const url of urls) {
     if (iconCache.has(url)) continue;
     const img = new Image();
     img.decoding = 'async';
-    const done = new Promise((resolve) => {
-      img.onload = () => {
-        iconWaiters.forEach((fn) => fn());
-        resolve();
-      };
-      img.onerror = () => resolve();
-    });
+    img.onload = () => iconWaiters.forEach((fn) => fn());
     img.src = url;
     iconCache.set(url, img);
-    pending.push(done);
   }
-  return Promise.all(pending);
 }
 
-export function getLoadedIcon(name, org = '') {
+export function getLoadedIcon(name: string, org = ''): HTMLImageElement | null {
   const url = modelIconUrl(name, org);
   if (!url) return null;
   let img = iconCache.get(url);
@@ -65,15 +107,18 @@ export function getLoadedIcon(name, org = '') {
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
 
-export function drawIconBadge(ctx, img, cx, cy, radius, ringColor = '#8b6eff', glow = false) {
+export function drawIconBadge(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement | null,
+  cx: number,
+  cy: number,
+  radius: number,
+  ringColor = '#8b6eff',
+  glow = false,
+) {
   ctx.save();
-  if (glow) {
-    ctx.shadowColor = ringColor;
-    ctx.shadowBlur = 12;
-  } else {
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-    ctx.shadowBlur = 6;
-  }
+  ctx.shadowColor = glow ? ringColor : 'rgba(0, 0, 0, 0.45)';
+  ctx.shadowBlur = glow ? 12 : 6;
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
   ctx.fillStyle = '#f8faff';
@@ -95,41 +140,52 @@ export function drawIconBadge(ctx, img, cx, cy, radius, ringColor = '#8b6eff', g
   }
 }
 
-export function barIconsPlugin(id, getItem, { radius = 9, offset = 16 } = {}) {
+export function barIconsPlugin(
+  id: string,
+  getItem: (idx: number) => { name: string; org?: string; ring?: string } | null,
+  { radius = 9, offset = 14 } = {},
+): Plugin {
   return {
     id,
     afterDatasetsDraw(chart) {
       const bars = chart.getDatasetMeta(0)?.data;
       if (!bars) return;
-      const ctx = chart.ctx;
-      const yScale = chart.scales.y;
-      const cx = Math.max(radius + 3, yScale.right - offset);
+      const cx = Math.max(radius + 3, chart.scales.y.right - offset);
       bars.forEach((bar, i) => {
         const item = getItem(i);
         if (!item) return;
-        const img = getLoadedIcon(item.name, item.org);
+        const img = getLoadedIcon(item.name, item.org ?? '');
         if (!img) return;
-        drawIconBadge(ctx, img, cx, bar.y, radius, item.ring ?? 'rgba(148,163,204,0.45)', false);
+        drawIconBadge(chart.ctx, img, cx, bar.y, radius, item.ring ?? 'rgba(148,163,204,0.45)', false);
       });
     },
   };
 }
 
-export function registerChartIconRedraw(chart) {
-  const redraw = () => {
-    if (chart && !chart._destroyed && chart.ctx) chart.draw();
+export function inlineValuePlugin(id: string, formatter: (v: number, i: number) => string, color = '#e2e8f8'): Plugin {
+  return {
+    id,
+    afterDatasetsDraw(chart) {
+      const bars = chart.getDatasetMeta(0)?.data;
+      const data = chart.data.datasets[0]?.data as Array<number | null>;
+      if (!bars || !data) return;
+      const ctx = chart.ctx;
+      ctx.save();
+      ctx.font = '700 11px Inter, system-ui, sans-serif';
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      bars.forEach((bar, i) => {
+        const v = data[i];
+        if (v == null) return;
+        ctx.fillText(formatter(v, i), bar.x + 8, bar.y);
+      });
+      ctx.restore();
+    },
   };
-  iconWaiters.add(redraw);
-  const origDestroy = chart.destroy.bind(chart);
-  chart.destroy = () => {
-    chart._destroyed = true;
-    iconWaiters.delete(redraw);
-    origDestroy();
-  };
-  return chart;
 }
 
-export function horizontalGradient(ctx, area, from, to) {
+export function horizontalGradient(ctx: CanvasRenderingContext2D, area: ChartArea | undefined, from: string, to: string) {
   if (!area) return from;
   const grad = ctx.createLinearGradient(area.left, 0, area.right, 0);
   grad.addColorStop(0, from);
@@ -137,49 +193,49 @@ export function horizontalGradient(ctx, area, from, to) {
   return grad;
 }
 
-export function scatterLogoPlugin(id, getMeta, { radius = 12, frontierRadius = 15 } = {}) {
+export function scatterLogoPlugin(
+  id: string,
+  getMeta: (ds: ChartDataset, dsIdx: number, idx: number) => { name: string; org?: string; frontier: boolean; ring: string } | null,
+  { radius = 12, frontierRadius = 15 } = {},
+): Plugin {
   return {
     id,
     afterDatasetsDraw(chart) {
       const ctx = chart.ctx;
-      const items = [];
+      const items: Array<{ x: number; y: number; name: string; org?: string; frontier: boolean; ring: string }> = [];
       chart.data.datasets.forEach((ds, dsIdx) => {
         const meta = chart.getDatasetMeta(dsIdx);
         if (!meta || meta.hidden) return;
         meta.data.forEach((pt, idx) => {
           const info = getMeta(ds, dsIdx, idx);
-          if (!info) return;
-          items.push({ x: pt.x, y: pt.y, ...info });
+          if (info) items.push({ x: pt.x, y: pt.y, ...info });
         });
       });
 
-      // Draw non-frontier first, frontier on top
       items.sort((a, b) => Number(a.frontier) - Number(b.frontier));
       for (const it of items) {
         const r = it.frontier ? frontierRadius : radius;
-        const img = getLoadedIcon(it.name, it.org);
-        drawIconBadge(ctx, img, it.x, it.y, r, it.ring, it.frontier);
+        drawIconBadge(ctx, getLoadedIcon(it.name, it.org ?? ''), it.x, it.y, r, it.ring, it.frontier);
       }
 
-      // Collision-free crisp labels
       const placed = items.map((it) => {
         const r = (it.frontier ? frontierRadius : radius) + 3;
         return { x1: it.x - r, x2: it.x + r, y1: it.y - r, y2: it.y + r };
       });
-      const overlaps = (box) => placed.some((b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2));
+      const overlaps = (box: { x1: number; x2: number; y1: number; y2: number }) =>
+        placed.some((b) => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2));
       const area = chart.chartArea;
 
       ctx.save();
       ctx.textBaseline = 'middle';
-      const labelOrder = [...items].sort((a, b) => Number(b.frontier) - Number(a.frontier) || a.x - b.x);
-      for (const it of labelOrder) {
+      for (const it of [...items].sort((a, b) => Number(b.frontier) - Number(a.frontier) || a.x - b.x)) {
         const r = it.frontier ? frontierRadius : radius;
         ctx.font = it.frontier ? '800 11.5px Inter, system-ui, sans-serif' : '600 10.5px Inter, system-ui, sans-serif';
         const tw = ctx.measureText(it.name).width;
         const w = tw + 10;
         const h = 16;
         const pad = r + 7;
-        const candidates = [
+        const candidates: Array<{ dx: number; dy: number; align: CanvasTextAlign; leader?: boolean }> = [
           { dx: pad, dy: it.frontier ? -10 : 0, align: 'left' },
           { dx: -pad, dy: 0, align: 'right' },
           { dx: 0, dy: -(r + 12), align: 'center' },

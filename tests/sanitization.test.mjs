@@ -4,10 +4,10 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'vendor']);
-const TEXT_EXT = new Set(['.html', '.js', '.mjs', '.css', '.json', '.md', '.svg']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'vendor']);
+const TEXT_EXT = new Set(['.html', '.js', '.mjs', '.ts', '.tsx', '.css', '.json', '.md', '.svg']);
 
-// Hardware model names, GPU SKUs, architectures, and internal infra identifiers must stay absent.
+// Hardware model names, GPU SKUs, architectures, internal endpoints, and internal whitepaper specifics must stay absent.
 const FORBIDDEN_PATTERNS = [
   /\b(b300|b200|h100|h200|gb200|a100|l40s)\b/i,
   /\brtx\b/i,
@@ -20,6 +20,8 @@ const FORBIDDEN_PATTERNS = [
   /\bgpu00\d\b/i,
   /172\.16\./,
   /gitlab\.dev\.supranett/i,
+  /\b(atcoder|arxivmath|hmmt|ruler|funQuestions)\b/i,
+  /黄金接受率|合成文本实测|配对 Bootstrap|3,600 秒|4,608/,
 ];
 
 async function walk(dir) {
@@ -39,7 +41,7 @@ async function walk(dir) {
 
 test('repository contains zero concrete hardware model names or internal endpoints', async () => {
   const files = (await walk(ROOT)).filter(
-    (f) => !f.endsWith('tests/sanitization.test.mjs') && !f.endsWith('public/data/arena-text.json'),
+    (f) => !f.endsWith('tests/sanitization.test.mjs') && !f.endsWith('public/data/arena-text.json') && !f.endsWith('package-lock.json'),
   );
   assert.ok(files.length >= 20, `expected >= 20 files scanned, got ${files.length}`);
 
@@ -54,12 +56,14 @@ test('repository contains zero concrete hardware model names or internal endpoin
   assert.deepEqual(findings, [], `Unexpected hardware/internal identifiers found:\n${findings.join('\n')}`);
 });
 
-test('public web assets contain zero GitHub repo links', async () => {
-  const pubFiles = (await walk(join(ROOT, 'public'))).filter(
-    (f) => !f.endsWith('public/data/arena-text.json'),
-  );
+test('public web assets and app source contain zero GitHub repo links', async () => {
+  const webFiles = [
+    ...(await walk(join(ROOT, 'public'))),
+    ...(await walk(join(ROOT, 'src'))),
+    join(ROOT, 'index.html'),
+  ].filter((f) => !f.endsWith('public/data/arena-text.json'));
   const hits = [];
-  for (const file of pubFiles) {
+  for (const file of webFiles) {
     const content = await readFile(file, 'utf8');
     const m = content.match(/https?:\/\/github\.com\/[^\s"'<>)]+/i);
     if (m) hits.push(`${file.replace(ROOT, '')}: ${m[0]}`);
