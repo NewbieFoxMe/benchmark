@@ -53,3 +53,16 @@ test('repository contains zero concrete hardware model names or internal endpoin
   }
   assert.deepEqual(findings, [], `Unexpected hardware/internal identifiers found:\n${findings.join('\n')}`);
 });
+
+test('public web assets contain zero GitHub repo links', async () => {
+  const pubFiles = (await walk(join(ROOT, 'public'))).filter(
+    (f) => !f.endsWith('public/data/arena-text.json'),
+  );
+  const hits = [];
+  for (const file of pubFiles) {
+    const content = await readFile(file, 'utf8');
+    const m = content.match(/https?:\/\/github\.com\/[^\s"'<>)]+/i);
+    if (m) hits.push(`${file.replace(ROOT, '')}: ${m[0]}`);
+  }
+  assert.deepEqual(hits, []);
+});

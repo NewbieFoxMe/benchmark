@@ -54,8 +54,6 @@ a { color: inherit; }
 .site-nav a.active { background: #fff; color: var(--accent); box-shadow: 0 1px 2px rgba(22, 24, 34, .08); }
 .header-meta { display: flex; align-items: center; gap: 10px; flex: none; }
 .update-pill { padding: 4px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; white-space: nowrap; }
-.source-link { padding: 6px 10px; border: 1px solid #d4d7e0; border-radius: 6px; background: #fff; text-decoration: none; font-size: 11px; font-weight: 700; white-space: nowrap; }
-.source-link:hover { border-color: var(--accent); color: var(--accent); }
 
 /* Hero overview band */
 .overview { padding: 28px 0 36px; background: var(--bg); border-bottom: 1px solid var(--border); }
