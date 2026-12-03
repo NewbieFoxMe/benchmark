@@ -4,9 +4,6 @@ export function initFun(dataset) {
   const models = dataset.models;
   const questions = dataset.funQuestions;
   const els = {
-    tabs: [...document.querySelectorAll('[data-fun-tab]')],
-    matrixPane: document.querySelector('#fun-matrix-pane'),
-    pelicanPane: document.querySelector('#fun-pelican-pane'),
     matrixTable: document.querySelector('#fun-matrix-table'),
     pelicanGrid: document.querySelector('#pelican-grid'),
     summary: document.querySelector('#fun-summary'),
@@ -16,7 +13,11 @@ export function initFun(dataset) {
     dialogClose: document.querySelector('#pelican-dialog-close'),
   };
 
-  let pelicanLoaded = false;
+  function openPelican(model) {
+    els.dialogTitle.textContent = `${model.name} · 鹈鹕骑自行车 SVG`;
+    els.dialogFrame.src = model.pelicanUrl;
+    els.dialog.showModal();
+  }
 
   function renderMatrix() {
     const sorted = [...models].sort(
@@ -70,8 +71,6 @@ export function initFun(dataset) {
   }
 
   function renderPelican() {
-    if (pelicanLoaded) return;
-    pelicanLoaded = true;
     const withPelican = models.filter((m) => m.pelicanUrl);
     const frag = document.createDocumentFragment();
     for (const m of withPelican) {
@@ -92,15 +91,18 @@ export function initFun(dataset) {
       zoomBtn.type = 'button';
       zoomBtn.className = 'pelican-zoom-btn';
       zoomBtn.textContent = '全屏 ↗';
-      zoomBtn.addEventListener('click', () => {
-        els.dialogTitle.textContent = `${m.name} · 鹈鹕骑自行车 SVG`;
-        els.dialogFrame.src = m.pelicanUrl;
-        els.dialog.showModal();
+      zoomBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openPelican(m);
       });
       head.append(titleWrap, zoomBtn);
 
       const frameWrap = document.createElement('div');
       frameWrap.className = 'pelican-frame-wrap';
+      frameWrap.style.cursor = 'pointer';
+      frameWrap.title = `点击全屏查看 ${m.name} 的鹈鹕作品`;
+      frameWrap.addEventListener('click', () => openPelican(m));
+
       const iframe = document.createElement('iframe');
       iframe.src = m.pelicanUrl;
       iframe.title = `${m.name} 鹈鹕骑自行车 SVG`;
@@ -114,18 +116,6 @@ export function initFun(dataset) {
     els.pelicanGrid.replaceChildren(frag);
   }
 
-  function switchTab(tab) {
-    els.tabs.forEach((btn) => {
-      const sel = btn.dataset.funTab === tab;
-      btn.setAttribute('aria-selected', String(sel));
-      btn.tabIndex = sel ? 0 : -1;
-    });
-    els.matrixPane.hidden = tab !== 'matrix';
-    els.pelicanPane.hidden = tab !== 'pelican';
-    if (tab === 'pelican') renderPelican();
-  }
-
-  els.tabs.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.funTab)));
   els.dialogClose.addEventListener('click', () => {
     els.dialog.close();
     els.dialogFrame.src = 'about:blank';
@@ -138,4 +128,5 @@ export function initFun(dataset) {
   });
 
   renderMatrix();
+  renderPelican();
 }

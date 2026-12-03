@@ -25,7 +25,8 @@
           <a href="#capability">能力榜</a>
           <a href="#economics">成本与效率</a>
           <a href="#serving">自部署卡时费</a>
-          <a href="#fun">趣味与创意</a>
+          <a href="#fun">趣味检测</a>
+          <a href="#pelican">鹈鹕画廊</a>
           <a href="#arena">Arena 参照</a>
           <a href="#methodology">口径</a>
         </nav>
@@ -464,26 +465,33 @@
           <div class="section-head">
             <div>
               <span class="section-index">04 / SANITY &amp; CREATIVE</span>
-              <h2 id="fun-title">社区趣味检测与 SVG 创意画廊</h2>
+              <h2 id="fun-title">社区趣味检测与鹈鹕画廊</h2>
             </div>
             <p>24 道社区常见降智检测题逐题矩阵（独立于能力总分），以及各模型零参考绘制的「鹈鹕骑自行车」交互式 SVG 动画作品。</p>
           </div>
           <div class="panel">
-            <div class="tabs" role="tablist" aria-label="趣味与创意视图">
-              <button type="button" role="tab" id="tab-fun-matrix" aria-controls="fun-matrix-pane" aria-selected="true" data-fun-tab="matrix">24 题社区检测矩阵（13 模型）</button>
-              <button type="button" role="tab" id="tab-fun-pelican" aria-controls="fun-pelican-pane" aria-selected="false" tabindex="-1" data-fun-tab="pelican">鹈鹕骑自行车 · SVG 画廊（11 作品）</button>
+            <div class="panel-bar">
+              <strong style="font-size:13px">24 题社区降智检测矩阵（13 模型）</strong>
+              <span class="count-label" id="fun-summary">—</span>
             </div>
-            <div id="fun-matrix-pane" role="tabpanel" aria-labelledby="tab-fun-matrix">
-              <div class="table-wrap">
-                <table class="matrix-table" id="fun-matrix-table"></table>
-              </div>
-            </div>
-            <div id="fun-pelican-pane" role="tabpanel" aria-labelledby="tab-fun-pelican" hidden>
-              <div class="pelican-grid" id="pelican-grid"></div>
+            <div class="table-wrap">
+              <table class="matrix-table" id="fun-matrix-table"></table>
             </div>
             <div class="panel-footer">
-              <span>检测题涵盖逻辑陷阱、字符计数与中文语境常识；SVG 作品运行于沙箱 iframe 内，点击放大可查看完整动画</span>
-              <span id="fun-summary">—</span>
+              <span>检测题涵盖逻辑陷阱、字符计数与中文语境常识，独立于能力总分计分</span>
+              <a href="#pelican">下方查看 11 件鹈鹕 SVG 作品 ↓</a>
+            </div>
+          </div>
+
+          <div class="panel" id="pelican" style="margin-top:16px; scroll-margin-top:68px">
+            <div class="panel-bar">
+              <strong style="font-size:13px">鹈鹕骑自行车 · SVG 动画画廊（11 模型）</strong>
+              <span class="count-label">点击任意卡片全屏查看完整动画</span>
+            </div>
+            <div class="pelican-grid" id="pelican-grid"></div>
+            <div class="panel-footer">
+              <span>作品由各模型在统一提示下一次性生成，运行于沙箱 iframe 内</span>
+              <a href="#overview">返回顶部 ↑</a>
             </div>
           </div>
         </section>
