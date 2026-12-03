@@ -4,6 +4,7 @@ import {
   isValidArenaDataset,
 } from './arena-data.js';
 import { fmtDate, fmtInt, fmtNum } from './data-model.js';
+import { badgeEl, modelCell } from './dom.js';
 
 const ACCESS_COLORS = {
   'open-weight': '#0e9478',
@@ -54,24 +55,15 @@ export function initArena(payload, Chart, selfTestedTokens = []) {
       rankTd.style.fontWeight = '800';
       rankTd.textContent = `#${model.rank}`;
 
-      const nameTd = document.createElement('td');
-      const titleWrap = document.createElement('span');
-      titleWrap.className = 'model-primary';
-      titleWrap.textContent = `${model.name} `;
-      if (classifyModelAccess(model) === 'open-weight' && matchesSelfTested(model.name, selfTestedTokens)) {
-        const tag = document.createElement('span');
-        tag.className = 'badge badge-emerald';
-        tag.textContent = '已自测族';
-        titleWrap.append(tag);
-      }
-      const sub = document.createElement('span');
-      sub.className = 'model-secondary';
-      sub.textContent = [
+      const selfBadge = classifyModelAccess(model) === 'open-weight' && matchesSelfTested(model.name, selfTestedTokens)
+        ? badgeEl('已自测族', 'emerald')
+        : null;
+      const subText = [
         model.organization,
         model.license,
         classifyModelAccess(model) === 'unknown' ? '许可待确认' : '',
       ].filter(Boolean).join(' · ');
-      nameTd.append(titleWrap, sub);
+      const nameTd = modelCell(model.name, subText, { icon: true, badge: selfBadge });
 
       const ratingTd = document.createElement('td');
       ratingTd.className = 'num';

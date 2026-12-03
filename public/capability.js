@@ -6,7 +6,7 @@ import {
   fmtNum,
   fmtPct,
 } from './data-model.js';
-import { badgeEl, barCell, el, modelCell, numCell } from './dom.js';
+import { badgeEl, barCell, el, iconEl, modelCell, numCell } from './dom.js';
 
 export function initCapability(dataset, Chart) {
   const models = dataset.models;
@@ -159,9 +159,15 @@ export function initCapability(dataset, Chart) {
     for (const m of models) {
       const btn = el('button', `chip-btn${state.compareIds.includes(m.id) ? ' active' : ''}`);
       btn.type = 'button';
-      const dot = el('i');
-      dot.style.background = colorFor(m.id);
-      btn.append(dot, document.createTextNode(m.name));
+      const ic = iconEl(m.name, m.org, 14);
+      if (ic) {
+        ic.className = 'model-icon-sm';
+        btn.append(ic, document.createTextNode(m.name));
+      } else {
+        const dot = el('i');
+        dot.style.background = colorFor(m.id);
+        btn.append(dot, document.createTextNode(m.name));
+      }
       btn.addEventListener('click', () => toggleCompare(m.id));
       els.radarChips.append(btn);
     }
@@ -231,7 +237,7 @@ export function initCapability(dataset, Chart) {
 
       tr.append(
         rankTd,
-        modelCell(m.name, m.org),
+        modelCell(m.name, m.org, { icon: true }),
         modelCell(`${m.engine} · ${m.precision}`, m.thinking || '默认思考'),
         barCell(fmtNum(m.total, 2), m.total / 100, m.rankStatus === 'time_gate' ? 'amber' : '', ciNote),
         numCell(fmtNum(m.scores.agent, 2)),

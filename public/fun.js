@@ -1,4 +1,5 @@
 import { fmtNum } from './data-model.js';
+import { el, iconEl } from './dom.js';
 
 export function initFun(dataset) {
   const models = dataset.models;
@@ -41,9 +42,14 @@ export function initFun(dataset) {
     for (const m of sorted) {
       const tr = document.createElement('tr');
       const nameTd = document.createElement('td');
-      const strong = document.createElement('strong');
-      strong.textContent = m.name;
-      nameTd.append(strong);
+      const row = el('div', 'model-with-icon');
+      const ic = iconEl(m.name, m.org, 16);
+      if (ic) {
+        ic.className = 'model-icon-sm';
+        row.append(ic);
+      }
+      row.append(el('strong', '', m.name));
+      nameTd.append(row);
 
       const scoreTd = document.createElement('td');
       scoreTd.className = 'num';
@@ -79,6 +85,9 @@ export function initFun(dataset) {
 
       const head = document.createElement('div');
       head.className = 'pelican-card-head';
+      const titleRow = el('div', 'model-with-icon');
+      const ic = iconEl(m.name, m.org, 22);
+      if (ic) titleRow.append(ic);
       const titleWrap = document.createElement('div');
       const title = document.createElement('strong');
       title.textContent = m.name;
@@ -86,6 +95,7 @@ export function initFun(dataset) {
       meta.className = 'model-secondary';
       meta.textContent = `${m.org} · 能力总分 ${fmtNum(m.total, 1)}`;
       titleWrap.append(title, meta);
+      titleRow.append(titleWrap);
 
       const zoomBtn = document.createElement('button');
       zoomBtn.type = 'button';
@@ -95,7 +105,7 @@ export function initFun(dataset) {
         e.stopPropagation();
         openPelican(m);
       });
-      head.append(titleWrap, zoomBtn);
+      head.append(titleRow, zoomBtn);
 
       const frameWrap = document.createElement('div');
       frameWrap.className = 'pelican-frame-wrap';

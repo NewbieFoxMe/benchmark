@@ -202,7 +202,7 @@ export function initEconomics(dataset, Chart) {
       const noteTd = el('td', 'note-cell', pr.note || '—');
       noteTd.title = pr.note || '';
       tr.append(
-        modelCell(m.name, m.org),
+        modelCell(m.name, m.org, { icon: true }),
         barCell(fmtUsd(m.taskCost.index, 4), m.taskCost.index / maxCost, 'amber'),
         numCell(fmtNum(m.total, 2), { bold: true }),
         numCell(fmtUsd(m.taskCost.agent, 3)),
@@ -267,7 +267,7 @@ export function initEconomics(dataset, Chart) {
         });
       };
       tr.append(
-        modelCell(m.name),
+        modelCell(m.name, '', { icon: true }),
         numCell(fmtInt(t.output), { bold: true }),
         numCell(fmtPct(t.output > 0 ? t.reasoning / t.output : 0, 1)),
         mkTier('pr'),

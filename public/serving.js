@@ -255,10 +255,8 @@ export function initServing(dataset, Chart) {
       const mTip = p.usdRange ? `${p.rounds} 轮区间：$${p.usdRange[0]}–$${p.usdRange[1]}/卡·时（取保守值）` : '';
       modeTd.append(badgeEl(mText, r.mode === 'formal' ? 'emerald' : 'slate', mTip));
 
-      const mCell = modelCell(r.model, `${r.org} · ${r.measuredDate}`);
-      if (r.measuredDate >= '2026-12-01') {
-        mCell.firstChild.append(document.createTextNode(' '), badgeEl('12-02 新测', 'emerald'));
-      }
+      const newBadge = r.measuredDate >= '2026-12-01' ? badgeEl('12-02 新测', 'emerald') : null;
+      const mCell = modelCell(r.model, `${r.org} · ${r.measuredDate}`, { icon: true, badge: newBadge });
       tr.append(
         mCell,
         tierTd,
