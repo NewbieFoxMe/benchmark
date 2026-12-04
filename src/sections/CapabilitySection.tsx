@@ -41,7 +41,7 @@ export function CapabilitySection({
   const toggleCompare = (modelId: string) => {
     setCompareIds((prev) => {
       if (prev.includes(modelId)) return prev.length > 1 ? prev.filter((id) => id !== modelId) : prev;
-      return [...prev.slice(prev.length >= 4 ? 1 : 0), modelId];
+      return [...prev, modelId];
     });
   };
 
@@ -67,9 +67,9 @@ export function CapabilitySection({
             label: m.name,
             data: dataset.dimensions.map((d) => m.scores[d.id] ?? 0),
             borderColor: c,
-            backgroundColor: `${c}24`,
-            borderWidth: 2.4,
-            pointRadius: 3.5,
+            backgroundColor: `${c}${selectedModels.length > 5 ? '14' : '24'}`,
+            borderWidth: selectedModels.length > 6 ? 1.8 : 2.4,
+            pointRadius: selectedModels.length > 6 ? 2.5 : 3.5,
             pointBackgroundColor: c,
             pointBorderColor: t.pointBorder,
             pointBorderWidth: 1.5,
@@ -104,7 +104,7 @@ export function CapabilitySection({
         index="01 / CAPABILITY MATRIX"
         title="四维能力热力与雷达对比"
         titleId="cap-title"
-        description="色块一眼区分强弱梯队；点击列头排序，点击任意模型行切换右侧雷达对比（最多 4 个）。"
+        description="色块一眼区分强弱梯队；点击列头排序，点击任意模型行增减右侧雷达对比。"
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -216,7 +216,7 @@ export function CapabilitySection({
         <Card className="flex flex-col gap-3 bg-card/95 p-4 shadow-sm lg:col-span-5">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-extrabold text-foreground">雷达对比</h3>
-            <ToneBadge tone="indigo">已选 {selectedModels.length} / 4</ToneBadge>
+            <ToneBadge tone="indigo">已选 {selectedModels.length} 个</ToneBadge>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {selectedModels.map((m) => (
