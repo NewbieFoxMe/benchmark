@@ -1,7 +1,4 @@
 import {
-  BarController,
-  BarElement,
-  CategoryScale,
   Chart,
   Filler,
   Legend,
@@ -10,8 +7,6 @@ import {
   LinearScale,
   LogarithmicScale,
   PointElement,
-  RadarController,
-  RadialLinearScale,
   ScatterController,
   Tooltip,
   type ChartDataset,
@@ -23,9 +18,6 @@ import {
 import { modelIconMeta, modelIconUrl, type IconDarkMode } from './model-icons';
 
 Chart.register(
-  BarController,
-  BarElement,
-  CategoryScale,
   Filler,
   Legend,
   LineController,
@@ -33,8 +25,6 @@ Chart.register(
   LinearScale,
   LogarithmicScale,
   PointElement,
-  RadarController,
-  RadialLinearScale,
   ScatterController,
   Tooltip,
 );

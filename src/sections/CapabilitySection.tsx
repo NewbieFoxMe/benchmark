@@ -1,15 +1,13 @@
 import { useMemo, useState } from 'react';
-import type { ChartConfiguration } from 'chart.js';
 import { Info } from 'lucide-react';
 import { cn } from 'cn';
-import { ChartCanvas } from '@/components/ChartCanvas';
 import { ModelIcon, ToneBadge } from '@/components/ModelIdentity';
+import { NightingaleChart } from '@/components/NightingaleChart';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { CHART_ANIM, chartTooltip, getChartTheme } from '@/lib/chart-kit';
 import { MODEL_PALETTE, filterCapabilityModels, fmtNum } from '@/lib/data-model';
 import { useTheme } from '@/lib/theme';
 import type { CapabilityDataset, CapabilityDim } from '@/lib/types';
@@ -31,6 +29,7 @@ export function CapabilitySection({
   const { isDark } = useTheme();
   const models = dataset.models;
   const [sortBy, setSortBy] = useState<CapabilityDim>('total');
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>(() =>
     models.filter((m) => m.rankStatus === 'ranked').slice(0, 4).map((m) => m.id),
   );
@@ -40,7 +39,11 @@ export function CapabilitySection({
 
   const toggleCompare = (modelId: string) => {
     setCompareIds((prev) => {
-      if (prev.includes(modelId)) return prev.length > 1 ? prev.filter((id) => id !== modelId) : prev;
+      if (prev.includes(modelId)) {
+        if (prev.length <= 1) return prev;
+        if (hoveredId === modelId) setHoveredId(null);
+        return prev.filter((id) => id !== modelId);
+      }
       return [...prev, modelId];
     });
   };
@@ -55,56 +58,13 @@ export function CapabilitySection({
     [compareIds, models],
   );
 
-  const radarConfig = useMemo<ChartConfiguration>(() => {
-    const t = getChartTheme(isDark);
-    return {
-      type: 'radar',
-      data: {
-        labels: dataset.dimensions.map((d) => d.label),
-        datasets: selectedModels.map((m) => {
-          const c = colorFor(m.id);
-          return {
-            label: m.name,
-            data: dataset.dimensions.map((d) => m.scores[d.id] ?? 0),
-            borderColor: c,
-            backgroundColor: `${c}${selectedModels.length > 5 ? '14' : '24'}`,
-            borderWidth: selectedModels.length > 6 ? 1.8 : 2.4,
-            pointRadius: selectedModels.length > 6 ? 2.5 : 3.5,
-            pointBackgroundColor: c,
-            pointBorderColor: t.pointBorder,
-            pointBorderWidth: 1.5,
-          };
-        }),
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: CHART_ANIM,
-        plugins: {
-          legend: { display: false },
-          tooltip: chartTooltip(isDark),
-        },
-        scales: {
-          r: {
-            min: 30,
-            max: 100,
-            ticks: { stepSize: 20, backdropColor: 'transparent', color: t.tick, font: { size: 10 } },
-            grid: { color: t.gridStrong },
-            angleLines: { color: t.gridStrong },
-            pointLabels: { color: t.label, font: { size: 12.5, weight: 'bold' } },
-          },
-        },
-      },
-    };
-  }, [dataset.dimensions, isDark, selectedModels]);
-
   return (
     <section id="capability" aria-labelledby="cap-title" className="mb-14 scroll-mt-[72px]">
       <SectionHeader
         index="01 / CAPABILITY MATRIX"
-        title="四维能力热力与雷达对比"
+        title="四维能力热力与南丁格尔玫瑰图"
         titleId="cap-title"
-        description="色块一眼区分强弱梯队；点击列头排序，点击任意模型行增减右侧雷达对比。"
+        description="色块一眼区分强弱梯队；点击列头排序，点击任意模型行增减右侧玫瑰对比。"
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -144,9 +104,12 @@ export function CapabilitySection({
                     <tr
                       key={m.id}
                       onClick={() => toggleCompare(m.id)}
+                      onMouseEnter={() => { if (selected) setHoveredId(m.id); }}
+                      onMouseLeave={() => { if (hoveredId === m.id) setHoveredId(null); }}
                       className={cn(
                         'cursor-pointer border-b border-border/50 transition-colors hover:bg-primary/6',
                         selected && 'bg-primary/10',
+                        hoveredId === m.id && 'bg-primary/16',
                       )}
                     >
                       <td className="px-3.5 py-2 whitespace-nowrap">
@@ -213,28 +176,46 @@ export function CapabilitySection({
           </ScrollArea>
         </Card>
 
-        <Card className="flex flex-col gap-3 bg-card/95 p-4 shadow-sm lg:col-span-5">
+        <Card className="flex flex-col gap-2.5 bg-card/95 p-4 shadow-sm lg:col-span-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-extrabold text-foreground">雷达对比</h3>
+            <h3 className="text-sm font-extrabold text-foreground">南丁格尔玫瑰对比</h3>
             <ToneBadge tone="indigo">已选 {selectedModels.length} 个</ToneBadge>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {selectedModels.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => toggleCompare(m.id)}
-                title="点击移除对比"
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/60 py-0.5 pr-2.5 pl-1.5 text-[11px] font-bold text-foreground transition hover:border-primary/50"
-              >
-                <span className="size-2 rounded-full" style={{ background: colorFor(m.id) }} />
-                <ModelIcon name={m.name} org={m.org} size="xs" />
-                <span>{m.name}</span>
-              </button>
-            ))}
+            {selectedModels.map((m) => {
+              const active = hoveredId === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => toggleCompare(m.id)}
+                  onMouseEnter={() => setHoveredId(m.id)}
+                  onMouseLeave={() => setHoveredId(null)}
+                  title="悬停聚焦 · 点击移除对比"
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-1.5 text-[11px] font-bold text-foreground transition',
+                    active ? 'border-primary bg-primary/15' : 'border-border bg-muted/60 hover:border-primary/50',
+                  )}
+                >
+                  <span className="size-2 rounded-full" style={{ background: colorFor(m.id) }} />
+                  <ModelIcon name={m.name} org={m.org} size="xs" />
+                  <span>{m.name}</span>
+                </button>
+              );
+            })}
           </div>
-          <ChartCanvas config={radarConfig} className="min-h-[340px] flex-1" ariaLabel="多模型四维能力雷达对比" />
-          <p className="text-center text-[11px] text-muted-foreground">点击左侧任意模型行即可增减对比</p>
+          <NightingaleChart
+            dimensions={dataset.dimensions}
+            models={selectedModels}
+            colorFor={colorFor}
+            hoveredId={hoveredId}
+            onHoverModel={setHoveredId}
+            onSelectModel={onSelectModel}
+            isDark={isDark}
+          />
+          <p className="text-center text-[11px] text-muted-foreground">
+            悬停花瓣聚焦全维 · 点击花瓣看档案 · 点击左侧行增减模型
+          </p>
         </Card>
       </div>
     </section>
