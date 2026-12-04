@@ -70,24 +70,22 @@ export function FunSection({
   return (
     <section id="pelican" aria-labelledby="pelican-title" className="scroll-mt-[84px]">
       <Card className="gap-4 bg-card/95 p-4 shadow-sm">
-        {/* Compact Header */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="font-mono text-[10.5px] font-extrabold tracking-[0.12em] text-primary uppercase">04 / CREATIVE</span>
-            <h2 id="pelican-title" className="text-base font-extrabold text-foreground">鹈鹕同步影院 & 趣味常识</h2>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setGlobalPaused((p) => !p)}
-              aria-pressed={globalPaused}
-              className="h-7 gap-1 rounded-full bg-background/80 px-2.5 text-[11px] font-bold"
-            >
-              {globalPaused ? <Play className="size-3" /> : <Pause className="size-3" />}
-              {globalPaused ? '播放' : '暂停'}
-            </Button>
+            <span className="rounded-md bg-primary/12 px-1.5 py-0.5 font-mono text-[11px] font-black text-primary">04</span>
+            <h2 id="pelican-title" className="text-lg font-black tracking-tight text-foreground">画鹈鹕 & 趣味常识</h2>
           </div>
-          <span className="text-[11px] text-muted-foreground">13 模型同屏流畅播放 · 点击任意画面看原版交互 SVG</span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setGlobalPaused((p) => !p)}
+            aria-pressed={globalPaused}
+            className="h-7 gap-1 rounded-full bg-background/80 px-2.5 text-[11px] font-bold"
+          >
+            {globalPaused ? <Play className="size-3" /> : <Pause className="size-3" />}
+            {globalPaused ? '播放' : '暂停'}
+          </Button>
         </div>
 
         {/* Ultra-Compact 2-Row 7-Col Cinema Grid (~260px total height!) */}

@@ -61,10 +61,10 @@ export function CapabilitySection({
   return (
     <section id="capability" aria-labelledby="cap-title" className="mb-14 scroll-mt-[84px]">
       <SectionHeader
-        index="01 / CAPABILITY MATRIX"
-        title="四维能力矩阵"
+        index="01"
+        title="谁更强"
         titleId="cap-title"
-        description="色块一眼区分强弱梯队；点击列头排序，点击任意模型行增减右侧对比。"
+        description="Agent、代码、长文、数学四项实测"
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -140,7 +140,7 @@ export function CapabilitySection({
                           </TooltipTrigger>
                           <TooltipContent>
                             总分 {fmtNum(m.total, 2)}
-                            {m.ciLow != null ? ` · 95% CI ${fmtNum(m.ciLow, 1)}–${fmtNum(m.ciHigh, 1)}` : ' · 时间门槛参照'}
+                            {m.ciLow != null ? ` · 波动区间 ${fmtNum(m.ciLow, 1)}–${fmtNum(m.ciHigh, 1)}` : ' · 超单题限时，仅作参照'}
                           </TooltipContent>
                         </Tooltip>
                       </td>
@@ -213,9 +213,6 @@ export function CapabilitySection({
             onSelectModel={onSelectModel}
             isDark={isDark}
           />
-          <p className="text-center text-[11px] text-muted-foreground">
-            悬停花瓣聚焦全维 · 点击花瓣看档案 · 点击左侧行增减模型
-          </p>
         </Card>
       </div>
     </section>

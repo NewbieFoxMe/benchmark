@@ -102,7 +102,7 @@ export function EconomicsSection({
             type: 'logarithmic',
             min: 18000,
             max: 165000,
-            title: { display: true, text: '每任务平均输出 Token（越靠左越精炼）', color: t.muted, font: { size: 11, weight: 'bold' } },
+            title: { display: true, text: '每题输出量（越靠左越省字）', color: t.muted, font: { size: 11, weight: 'bold' } },
             grid: { display: false },
             border: { display: false },
             ticks: {
@@ -114,7 +114,7 @@ export function EconomicsSection({
           y: {
             min: 84,
             max: 99,
-            title: { display: true, text: '推理思考 Token 占比（%）', color: t.muted, font: { size: 11, weight: 'bold' } },
+            title: { display: true, text: '思考过程占比（%）', color: t.muted, font: { size: 11, weight: 'bold' } },
             grid: { color: t.grid, tickLength: 0 },
             border: { display: false, dash: [3, 4] },
             ticks: { color: t.tick, font: { size: 10.5 }, stepSize: 3, padding: 8, callback: (v) => `${v}%` },
@@ -122,7 +122,7 @@ export function EconomicsSection({
         },
       },
       plugins: [
-        sweetSpotZonePlugin('tokenSweetZone', isDark, '高思考密度 / 精简输出'),
+        sweetSpotZonePlugin('tokenSweetZone', isDark, '字少省钱'),
         crosshairPlugin('tokenCrosshair', isDark, (v) => fmtCompact(v), (v) => `${v.toFixed(0)}%`),
         scatterLogoPlugin('tokenLogoBubbles', isDark, (ds, _dsIdx, idx) => {
           const m = (ds.data[idx] as { model?: CapabilityModel })?.model;
@@ -142,26 +142,20 @@ export function EconomicsSection({
   return (
     <section id="economics" aria-labelledby="econ-title" className="mb-14 scroll-mt-[84px]">
       <SectionHeader
-        index="03 / COST & REASONING"
-        title="思考效率与单题成本"
+        index="03"
+        title="谁更省钱"
         titleId="econ-title"
-        description="左侧气泡大小映射单题 API 成本；右侧按单题总价升序排列，点击任意模型查看四维成本明细与标价。"
+        description="跑完一道题的平均花费与输出字数，图标越小越便宜"
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <Card className="flex flex-col gap-2 bg-card/95 p-4 shadow-sm lg:col-span-7">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-sm font-extrabold text-foreground">思考占比 vs 输出总量 · 厂商气泡图</h3>
-            <span className="text-[11px] text-muted-foreground">图标越大越贵 · 绿光为低成本梯队</span>
-          </div>
+          <h3 className="text-sm font-extrabold text-foreground">输出量 vs 思考占比</h3>
           <ChartCanvas config={bubbleConfig} className="min-h-[385px] flex-1" ariaLabel="推理思考占比与输出总量气泡图" />
         </Card>
 
         <Card className="flex flex-col gap-2 bg-card/95 p-4 shadow-sm lg:col-span-5">
-          <div className="flex items-baseline justify-between gap-2">
-            <h3 className="text-sm font-extrabold text-foreground">单题 API 成本榜（USD）</h3>
-            <span className="text-[11px] text-muted-foreground">悬停看标价 · 点击看四维拆解</span>
-          </div>
+          <h3 className="text-sm font-extrabold text-foreground">单题花费排行</h3>
           <div className="grid grid-cols-1 gap-1.5">
             {costSorted.map((m) => (
               <Tooltip key={m.id}>

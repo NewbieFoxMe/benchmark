@@ -49,8 +49,8 @@ export function ModelDossierSheet({
               <SheetDescription className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
                 <span>{org}</span>
                 {capModel?.rank != null ? <ToneBadge tone="indigo">能力 #{capModel.rank}</ToneBadge> : null}
-                {capModel?.rankStatus === 'time_gate' ? <ToneBadge tone="amber">时间门槛参照</ToneBadge> : null}
-                {servingCurves.some((c) => c.measuredDate >= '2026-12-01') ? <ToneBadge tone="emerald">12-02 新测</ToneBadge> : null}
+                {capModel?.rankStatus === 'time_gate' ? <ToneBadge tone="amber">超时参照</ToneBadge> : null}
+                {servingCurves.some((c) => c.measuredDate >= '2026-12-01') ? <ToneBadge tone="emerald">新入榜</ToneBadge> : null}
               </SheetDescription>
             </div>
           </div>
@@ -65,7 +65,7 @@ export function ModelDossierSheet({
                     <span className="text-[11px] font-semibold text-muted-foreground">综合能力总分</span>
                     <div className="mt-1 text-2xl font-black tabular-nums text-foreground">{fmtNum(capModel.total, 2)}</div>
                     <span className="text-[10.5px] text-muted-foreground">
-                      {capModel.ciLow != null ? `95% CI ${fmtNum(capModel.ciLow, 1)}–${fmtNum(capModel.ciHigh, 1)}` : '时间门槛参照'}
+                      {capModel.ciLow != null ? `波动 ${fmtNum(capModel.ciLow, 1)}–${fmtNum(capModel.ciHigh, 1)}` : '超时参照'}
                     </span>
                   </div>
                   <div className="rounded-xl border border-border bg-card p-3.5">
@@ -129,22 +129,22 @@ export function ModelDossierSheet({
             {slo30 ? (
               <div className="rounded-xl border border-border bg-card p-3.5">
                 <div className="mb-2 flex items-center justify-between text-xs font-bold text-foreground">
-                  <span className="inline-flex items-center gap-1.5"><Zap className="size-3.5 text-emerald-500" />自部署吞吐实测</span>
+                  <span className="inline-flex items-center gap-1.5"><Zap className="size-3.5 text-emerald-500" />自部署实测</span>
                   <span className="text-[11px] text-muted-foreground">{slo30.measuredDate}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-lg bg-muted/40 py-2">
-                    <div className="text-[10px] text-muted-foreground">SLO 30 卡时费</div>
+                    <div className="text-[10px] text-muted-foreground">单卡产值</div>
                     <div className="text-sm font-black tabular-nums text-emerald-600 dark:text-emerald-400">
                       {fmtUsd(slo30.point.usdPerGpuHour, 2)}
                     </div>
                   </div>
                   <div className="rounded-lg bg-muted/40 py-2">
-                    <div className="text-[10px] text-muted-foreground">峰值单卡吞吐</div>
+                    <div className="text-[10px] text-muted-foreground">单卡峰值</div>
                     <div className="text-sm font-black tabular-nums text-foreground">{fmtInt(peakTps)}</div>
                   </div>
                   <div className="rounded-lg bg-muted/40 py-2">
-                    <div className="text-[10px] text-muted-foreground">TTFT P90</div>
+                    <div className="text-[10px] text-muted-foreground">首字等待</div>
                     <div className="text-sm font-black tabular-nums text-foreground">{fmtNum(slo30.point.ttftP90, 2)} s</div>
                   </div>
                 </div>
@@ -156,7 +156,7 @@ export function ModelDossierSheet({
                 <Separator />
                 <div className="overflow-hidden rounded-xl border border-border bg-card">
                   <div className="flex items-center justify-between border-b border-border/70 px-3.5 py-2">
-                    <span className="text-xs font-bold text-foreground">鹈鹕骑自行车 · 实录预览</span>
+                    <span className="text-xs font-bold text-foreground">画鹈鹕骑车</span>
                     {onOpenPelican ? (
                       <Button type="button" size="sm" variant="ghost" className="h-7 gap-1 px-2 text-[11px]" onClick={() => onOpenPelican(capModel)}>
                         <Maximize2 className="size-3" />交互全屏

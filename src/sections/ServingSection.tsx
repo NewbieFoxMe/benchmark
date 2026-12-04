@@ -21,7 +21,6 @@ import {
   MODEL_PALETTE,
   computeSloRanking,
   fmtNum,
-  fmtPct,
   fmtUsd,
 } from '@/lib/data-model';
 import { useTheme } from '@/lib/theme';
@@ -138,8 +137,8 @@ export function ServingSection({
                 const p = (it.raw as { point?: ServingPoint })?.point;
                 if (!p) return '';
                 return [
-                  `卡时费 ${fmtUsd(p.usdPerGpuHour, 2)}/卡·时 · P90 交互 ${fmtNum(p.p90Interactivity, 1)} tok/s`,
-                  `单卡输出 ${fmtNum(p.outputTpsPerGpu, 0)} tok/s · TTFT ${fmtNum(p.ttftP90, 2)}s · 缓存 ${fmtPct(p.cacheHitRatio, 0)}`,
+                  `单卡产值 ${fmtUsd(p.usdPerGpuHour, 2)}/卡·时 · 流畅度 ${fmtNum(p.p90Interactivity, 1)} tok/s`,
+                  `单卡吞吐 ${fmtNum(p.outputTpsPerGpu, 0)} tok/s · 首字等待 ${fmtNum(p.ttftP90, 2)}s`,
                 ];
               },
             },
@@ -150,14 +149,14 @@ export function ServingSection({
             type: 'logarithmic',
             min: 14,
             max: 1000,
-            title: { display: true, text: 'P90 交互速度（tok/s/用户）', color: t.muted, font: { size: 11, weight: 'bold' } },
+            title: { display: true, text: '单用户速度（tok/s，越右越快）', color: t.muted, font: { size: 11, weight: 'bold' } },
             grid: { display: false },
             border: { display: false },
             ticks: { color: t.tick, font: { size: 10.5 }, callback: (v) => (X_LOG_TICKS.has(Number(v)) ? String(v) : '') },
           },
           y: {
             beginAtZero: true,
-            title: { display: true, text: '卡时费（$/卡·时）', color: t.muted, font: { size: 11, weight: 'bold' } },
+            title: { display: true, text: '单卡每小时产值（$/卡·时，越高越能赚）', color: t.muted, font: { size: 11, weight: 'bold' } },
             grid: { color: t.grid, tickLength: 0 },
             border: { display: false, dash: [3, 4] },
             ticks: { color: t.tick, font: { size: 11 }, padding: 8, callback: (v) => `$${v}` },
@@ -184,13 +183,13 @@ export function ServingSection({
             ctx.stroke();
             ctx.setLineDash([]);
             ctx.beginPath();
-            ctx.roundRect(x + 6, top + 6, 78, 20, 99);
+            ctx.roundRect(x + 6, top + 6, 98, 20, 99);
             ctx.fillStyle = isDark ? 'rgba(139, 110, 255, 0.24)' : 'rgba(109, 74, 255, 0.12)';
             ctx.fill();
             ctx.fillStyle = isDark ? '#e9ddff' : '#5b21b6';
-            ctx.font = '800 10px ui-monospace, monospace';
+            ctx.font = '800 10px Inter, system-ui, sans-serif';
             ctx.textBaseline = 'middle';
-            ctx.fillText('P90 ≥ 30', x + 16, top + 16);
+            ctx.fillText('流畅线 ≥ 30 t/s', x + 15, top + 16);
             ctx.restore();
           },
         },
@@ -207,15 +206,15 @@ export function ServingSection({
   return (
     <section id="serving" aria-labelledby="serving-title" className="mb-14 scroll-mt-[84px]">
       <SectionHeader
-        index="02 / SELF-HOSTED TELEMETRY"
-        title="自部署吞吐与卡时费实测"
+        index="02"
+        title="自部署谁最能赚"
         titleId="serving-title"
-        description="同口径单机 8 卡实测；按交互速度呈现各模型单卡卡时产出曲线，下方排行取 P90 ≥ 30 tok/s 达标最优测点，点卡片看详情。"
+        description="同为单机 8 卡，满足流畅输出（≥ 30 tok/s）时的单卡每小时等值产值，越高越回本"
       />
 
       <Card className="gap-0 overflow-hidden bg-card/95 py-0 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3.5">
-          <h3 className="text-sm font-extrabold text-foreground">卡时费 vs P90 交互速度</h3>
+          <h3 className="text-sm font-extrabold text-foreground">单卡产值 vs 输出速度</h3>
           <Button
             type="button"
             size="sm"
@@ -223,7 +222,7 @@ export function ServingSection({
             onClick={() => setShowAllCurves((v) => !v)}
             className="h-8 rounded-full bg-background/80 px-3 text-[11px] font-bold"
           >
-            {showAllCurves ? '仅看精选' : `全部 ${curves.length} 条`}
+            {showAllCurves ? '只看前 9 款' : `全部 ${curves.length} 款`}
           </Button>
         </div>
 
@@ -278,7 +277,7 @@ export function ServingSection({
                           <span className="truncate text-xs font-extrabold text-foreground">{r.model}</span>
                           {isNew ? <ToneBadge tone="emerald" className="px-1.5 py-0 text-[9.5px]">新测</ToneBadge> : null}
                         </div>
-                        <div className="text-[10.5px] text-muted-foreground">P90 {Math.round(p.p90Interactivity)} t/s</div>
+                        <div className="text-[10.5px] text-muted-foreground">{Math.round(p.p90Interactivity)} tok/s</div>
                       </div>
                       <div className="shrink-0 text-right">
                         <div className="text-base font-black tabular-nums text-foreground">{fmtUsd(p.usdPerGpuHour, 2)}</div>
@@ -299,9 +298,9 @@ export function ServingSection({
                     className="h-7 gap-1 text-xs font-semibold text-muted-foreground hover:text-primary"
                   >
                     {showAllTiles ? (
-                      <>收起其余模型<ChevronUp className="size-3.5" /></>
+                      <>收起<ChevronUp className="size-3.5" /></>
                     ) : (
-                      <>展开全部 {ranking.length} 个达标模型<ChevronDown className="size-3.5" /></>
+                      <>展开全部 {ranking.length} 款<ChevronDown className="size-3.5" /></>
                     )}
                   </Button>
                 </div>

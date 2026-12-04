@@ -5,11 +5,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTheme } from '@/lib/theme';
 
 const NAV_ITEMS = [
-  { href: '#overview', code: '00', label: '全景' },
-  { href: '#capability', code: '01', label: '能力' },
-  { href: '#serving', code: '02', label: '自部署' },
-  { href: '#economics', code: '03', label: '成本' },
-  { href: '#pelican', code: '04', label: '鹈鹕' },
+  { href: '#overview', code: '00', label: '概览' },
+  { href: '#capability', code: '01', label: '谁更强' },
+  { href: '#serving', code: '02', label: '谁能赚' },
+  { href: '#economics', code: '03', label: '谁更省' },
+  { href: '#pelican', code: '04', label: '趣味' },
 ];
 
 function BrandPrismMark() {

@@ -10,14 +10,16 @@ export function SectionHeader({
   titleId: string;
 }) {
   return (
-    <div className="mb-4 flex flex-col items-start justify-between gap-2 md:flex-row md:items-end md:gap-6">
-      <div>
-        <p className="font-mono text-[10.5px] font-extrabold tracking-[0.12em] text-primary uppercase">{index}</p>
-        <h2 id={titleId} className="mt-1 text-2xl font-extrabold tracking-tight text-foreground md:text-[27px]">
+    <div className="mb-3.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <div className="flex items-center gap-2">
+        <span className="rounded-md bg-primary/12 px-1.5 py-0.5 font-mono text-[11px] font-black text-primary">
+          {index}
+        </span>
+        <h2 id={titleId} className="text-xl font-black tracking-tight text-foreground md:text-2xl">
           {title}
         </h2>
       </div>
-      <p className="max-w-[540px] text-xs leading-relaxed text-muted-foreground">{description}</p>
+      <p className="text-xs text-muted-foreground">{description}</p>
     </div>
   );
 }

@@ -87,7 +87,7 @@ function BenchmarkApp() {
 
       <footer className="border-t border-border bg-muted/35">
         <div className="mx-auto flex w-[min(100%-32px,1480px)] flex-wrap items-center justify-between gap-3 py-5 text-[11.5px] text-muted-foreground">
-          <span>Benchmark · 开放权重模型评测与自部署基准</span>
+          <span>Benchmark · 开源模型实测榜单</span>
           <a href="#overview" className="font-bold text-primary hover:underline">返回顶部 ↑</a>
         </div>
       </footer>
@@ -108,7 +108,7 @@ function BenchmarkApp() {
           <DialogHeader className="border-b border-border bg-muted/50 px-4 py-3 text-left">
             <DialogTitle className="flex items-center gap-2 text-sm font-extrabold text-foreground">
               {activePelican ? <ModelIcon name={activePelican.name} org={activePelican.org} size="sm" /> : null}
-              <span>{activePelican ? `${activePelican.name} · 鹈鹕骑自行车（原版交互 SVG）` : ''}</span>
+              <span>{activePelican ? `${activePelican.name} · 画鹈鹕骑车` : ''}</span>
             </DialogTitle>
           </DialogHeader>
           <div className="h-[min(76vh,650px)] bg-[#eef4f7]">

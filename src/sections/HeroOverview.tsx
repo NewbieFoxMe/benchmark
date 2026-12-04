@@ -142,7 +142,7 @@ export function HeroOverview({
                 title: ([it]) => (it.raw as { m?: CapabilityModel })?.m?.name ?? '',
                 label: (it) => {
                   const m = (it.raw as { m?: CapabilityModel })?.m;
-                  return m ? [`能力总分 ${fmtNum(m.total, 2)} · 每题 ${fmtUsd(m.taskCost.index, 4)}`, '点击打开模型档案 ↗'] : '';
+                  return m ? `综合 ${fmtNum(m.total, 1)} 分 · 每题 ${fmtUsd(m.taskCost.index, 4)}` : '';
                 },
               },
             }),
@@ -152,7 +152,7 @@ export function HeroOverview({
               type: 'logarithmic',
               min: 0.0075,
               max: 1.35,
-              title: { display: true, text: '单题 API 成本（USD · 越靠左越便宜）', color: t.muted, font: { size: 11, weight: 'bold' } },
+              title: { display: true, text: '每题花费（越靠左越便宜）', color: t.muted, font: { size: 11, weight: 'bold' } },
               grid: { display: false },
               border: { display: false },
               ticks: { color: t.tick, font: { size: 10.5 }, callback: (v) => (LOG_TICKS.has(Number(v)) ? `$${v}` : '') },
@@ -160,7 +160,7 @@ export function HeroOverview({
             y: {
               min: 65,
               max: 82.5,
-              title: { display: true, text: '综合能力总分', color: t.muted, font: { size: 11, weight: 'bold' } },
+              title: { display: true, text: '综合能力分（越高越强）', color: t.muted, font: { size: 11, weight: 'bold' } },
               grid: { color: t.grid, tickLength: 0 },
               border: { display: false, dash: [3, 4] },
               ticks: { color: t.tick, font: { size: 10.5 }, stepSize: 5, padding: 8 },
@@ -168,7 +168,7 @@ export function HeroOverview({
           },
         },
         plugins: [
-          sweetSpotZonePlugin('heroSweetSpot', isDark),
+          sweetSpotZonePlugin('heroSweetSpot', isDark, '又强又便宜'),
           frontierGlowPlugin('heroFrontierGlow', isDark, 0),
           crosshairPlugin('heroParetoCrosshair', isDark, (v) => `$${v < 0.1 ? v.toFixed(3) : v.toFixed(2)}`, (v) => v.toFixed(1)),
           scatterLogoPlugin('heroParetoIcons', isDark, (ds, dsIdx, idx) => {
@@ -232,14 +232,14 @@ export function HeroOverview({
             type: 'logarithmic',
             min: 15,
             max: 900,
-            title: { display: true, text: 'P90 交互速度（tok/s/用户）', color: t.muted, font: { size: 11, weight: 'bold' } },
+            title: { display: true, text: '单用户速度（tok/s，越右越快）', color: t.muted, font: { size: 11, weight: 'bold' } },
             grid: { display: false },
             border: { display: false },
             ticks: { color: t.tick, font: { size: 10.5 }, callback: (v) => ([20, 30, 50, 100, 200, 500].includes(Number(v)) ? String(v) : '') },
           },
           y: {
             beginAtZero: true,
-            title: { display: true, text: '卡时费（$/卡·时）', color: t.muted, font: { size: 11, weight: 'bold' } },
+            title: { display: true, text: '单卡每小时产值（$/卡·时，越高越能赚）', color: t.muted, font: { size: 11, weight: 'bold' } },
             grid: { color: t.grid, tickLength: 0 },
             border: { display: false, dash: [3, 4] },
             ticks: { color: t.tick, font: { size: 10.5 }, padding: 8, callback: (v) => `$${v}` },
@@ -260,19 +260,18 @@ export function HeroOverview({
   return (
     <section id="overview" aria-labelledby="page-title" className="scroll-mt-[84px] pt-5 pb-6">
       <div className="mx-auto w-[min(100%-32px,1480px)]">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="font-mono text-[10.5px] font-extrabold tracking-[0.12em] text-primary uppercase">
-              OPEN-WEIGHT BENCHMARK · {uniqueCount} MODELS
-            </p>
+        <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h1
               id="page-title"
-              className="mt-0.5 bg-gradient-to-r from-foreground via-violet-600 to-emerald-600 bg-clip-text text-[clamp(24px,2.4vw,33px)] leading-tight font-extrabold tracking-tight text-transparent dark:from-white dark:via-violet-200 dark:to-emerald-300"
+              className="bg-gradient-to-r from-foreground via-violet-600 to-emerald-600 bg-clip-text text-[clamp(24px,2.3vw,30px)] leading-tight font-black tracking-tight text-transparent dark:from-white dark:via-violet-200 dark:to-emerald-300"
             >
-              开放权重模型评测与自部署基准
+              开源模型横评
             </h1>
+            <p className="text-xs font-medium text-muted-foreground">
+              {uniqueCount} 款模型实测 · 谁更强、谁最能赚、谁更省钱
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground">点击任意厂商图标或卡片查看完整档案</p>
         </div>
 
         <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
@@ -282,21 +281,21 @@ export function HeroOverview({
               <div className="flex items-center gap-2">
                 <span
                   className={cn(
-                    'size-2.5 rounded-full',
-                    stage === 'pareto' ? 'bg-emerald-500 shadow-[0_0_10px_#10d9a3]' : 'bg-sky-500 shadow-[0_0_10px_#38bdf8]',
+                    'size-2 rounded-full',
+                    stage === 'pareto' ? 'bg-emerald-500 shadow-[0_0_8px_#10d9a3]' : 'bg-sky-500 shadow-[0_0_8px_#38bdf8]',
                   )}
                 />
                 <h2 className="text-[15px] font-extrabold text-foreground">
-                  {stage === 'pareto' ? '能力 × 成本 · 厂商星图' : '自部署 · 卡时费前沿 Top 6'}
+                  {stage === 'pareto' ? '性价比全景' : '单卡产值 Top 6'}
                 </h2>
               </div>
               <SegmentedToggle
                 value={stage}
                 onValueChange={setStage}
-                ariaLabel="切换全景主图"
+                ariaLabel="切换主图"
                 options={[
-                  { value: 'pareto', label: 'Pareto 性价比' },
-                  { value: 'serving', label: '自部署卡时费' },
+                  { value: 'pareto', label: '性价比' },
+                  { value: 'serving', label: '单卡产值' },
                 ]}
               />
             </div>
@@ -325,7 +324,7 @@ export function HeroOverview({
               <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-emerald-400 to-sky-400" />
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
-                  <Zap className="size-3.5" />自部署产出王 · 排名池能效 #1
+                  <Zap className="size-3.5" />单卡最能赚
                 </span>
                 <ArrowUpRight className="size-4 text-muted-foreground transition group-hover:text-emerald-500" />
               </div>
@@ -334,14 +333,14 @@ export function HeroOverview({
                   <ModelIcon name={topCost.model} org={topCost.org} size="lg" />
                   <div className="min-w-0">
                     <h2 className="truncate text-lg font-extrabold text-foreground">{topCost.model}</h2>
-                    <p className="text-xs text-muted-foreground">能力 #2 · 峰值 {fmtInt(peakTps)} tok/s</p>
+                    <p className="text-xs text-muted-foreground">综合 #2 · 峰值 {fmtInt(peakTps)} tok/s</p>
                   </div>
                 </div>
                 <div className="shrink-0 text-right">
                   <div className="text-3xl leading-none font-black tracking-tight tabular-nums text-emerald-600 dark:text-emerald-300">
                     {fmtUsd(topCost.point.usdPerGpuHour, 2)}
                   </div>
-                  <div className="mt-0.5 text-[10.5px] font-semibold text-muted-foreground">/ 卡·时 · SLO 30</div>
+                  <div className="mt-0.5 text-[10.5px] font-semibold text-muted-foreground">/ 卡·时</div>
                 </div>
               </div>
             </Card>
@@ -354,7 +353,7 @@ export function HeroOverview({
                 <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-violet-500 to-fuchsia-400" />
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-violet-700 dark:text-violet-300">
-                    <Trophy className="size-3" />能力榜首
+                    <Trophy className="size-3" />综合最强
                   </span>
                   <ToneBadge tone="indigo">#1</ToneBadge>
                 </div>
@@ -362,7 +361,10 @@ export function HeroOverview({
                   <ModelIcon name={topCap.name} org={topCap.org} size="md" />
                   <strong className="truncate text-sm font-extrabold text-foreground">{topCap.name}</strong>
                 </div>
-                <div className="text-2xl font-black tabular-nums text-foreground">{fmtNum(topCap.total, 1)}</div>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-2xl font-black tabular-nums text-foreground">{fmtNum(topCap.total, 1)}</span>
+                  <span className="text-[11px] font-semibold text-muted-foreground">分</span>
+                </div>
               </Card>
 
               <Card
@@ -372,7 +374,7 @@ export function HeroOverview({
                 <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-amber-500 to-orange-400" />
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-amber-700 dark:text-amber-300">
-                    <Gem className="size-3" />极致低价
+                    <Gem className="size-3" />单题最省
                   </span>
                   <ToneBadge tone="amber">参照</ToneBadge>
                 </div>
@@ -380,21 +382,24 @@ export function HeroOverview({
                   <ModelIcon name={cheapest.name} org={cheapest.org} size="md" />
                   <strong className="truncate text-sm font-extrabold text-foreground">{cheapest.name}</strong>
                 </div>
-                <div className="text-2xl font-black tabular-nums text-amber-600 dark:text-amber-300">
-                  {fmtUsd(cheapest.taskCost.index, 4)}
+                <div className="flex items-baseline gap-1">
+                  <span className="text-2xl font-black tabular-nums text-amber-600 dark:text-amber-300">
+                    {fmtUsd(cheapest.taskCost.index, 4)}
+                  </span>
+                  <span className="text-[11px] font-semibold text-muted-foreground">/ 题</span>
                 </div>
               </Card>
             </div>
           </div>
 
-          {/* Right 5 Cols, Row 2: 12-02 New + Mini Live Pelican */}
+          {/* Right 5 Cols, Row 2: New arrivals + Mini Live Pelican */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5">
             <Card className="gap-2 bg-card/95 p-3.5">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1 text-[11.5px] font-extrabold text-emerald-700 dark:text-emerald-300">
-                  <Sparkles className="size-3.5" />12-02 新测
+                  <Sparkles className="size-3.5" />最新入榜
                 </span>
-                <a href="#serving" className="text-[11px] font-bold text-primary hover:underline">卡时费 ↗</a>
+                <a href="#serving" className="text-[11px] font-bold text-primary hover:underline">看全部 ↗</a>
               </div>
               <div className="flex flex-1 flex-col justify-between gap-1.5">
                 {newDec2.map((r) => (
@@ -407,7 +412,7 @@ export function HeroOverview({
                     <ModelIcon name={r.model} org={r.org} size="sm" />
                     <span className="min-w-0 flex-1 truncate text-xs font-bold text-foreground">{r.model}</span>
                     <span className="shrink-0 font-mono text-xs font-extrabold tabular-nums text-emerald-600 dark:text-emerald-300">
-                      {fmtUsd(r.point.usdPerGpuHour, 1)}
+                      {fmtUsd(r.point.usdPerGpuHour, 1)}<span className="text-[9.5px] font-semibold opacity-75">/时</span>
                     </span>
                   </button>
                 ))}
@@ -430,8 +435,8 @@ export function HeroOverview({
               <div className="relative mt-auto bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-transparent p-3 pt-7 text-white">
                 <div className="flex items-center justify-between gap-2">
                   <div>
-                    <div className="text-xs font-extrabold">鹈鹕同步影院</div>
-                    <div className="text-[10.5px] text-slate-300">13 模型同屏播放</div>
+                    <div className="text-xs font-extrabold">画鹈鹕骑车</div>
+                    <div className="text-[10.5px] text-slate-300">13 款同屏对比</div>
                   </div>
                   <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur-xs">
                     <ArrowDownRight className="size-3.5" />
