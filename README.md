@@ -20,10 +20,10 @@ npm test         # 数据模型、Pareto/SLO 选点与脱敏审计
 
 | 路径 | 职责 |
 | --- | --- |
-| `src/components/ui/` | shadcn/ui 标准基础组件（`Button`、`Card`、`Badge`、`Tabs`、`Select`、`Input`、`Table`、`Dialog`、`ScrollArea`、`ToggleGroup`、`Tooltip`） |
-| `src/components/` | 复用业务组件（`ChartCanvas`、`ModelIdentity`、`MetricBar`、`FilterSelect`、`SearchInput`、`SegmentedToggle`、`SectionHeader`） |
-| `src/lib/` | 强类型数据模型、厂商图标规则与 Chart.js 暗夜画布插件 |
-| `src/sections/` | 顶栏、首屏领奖台与指挥面板、4 大评测分区模块 |
+| `src/components/ui/` | shadcn/ui 标准基础组件（`Button`、`Card`、`Badge`、`Select`、`Input`、`Table`、`Dialog`、`Sheet`、`ScrollArea`、`ToggleGroup`、`Tooltip`、`Separator`） |
+| `src/components/` | 复用业务组件（`ChartCanvas`、`ModelDossierSheet`、`ModelIdentity`、`FilterSelect`、`SearchInput`、`SegmentedToggle`、`SectionHeader`） |
+| `src/lib/` | 强类型数据模型、亮暗双色主题管理、厂商图标规则与 Chart.js 交互画布插件 |
+| `src/sections/` | 顶栏、非对称 Bento 首屏、能力热力与雷达、自部署遥测、成本气泡矩阵与鹈鹕同步影院 |
 | `public/data/` | 静态数据快照（`capability.json`、`serving.json`） |
 | `public/icons/`、`public/pelican/` | 模型厂商 SVG 图标（MIT 许可）与鹈鹕 WebP/MP4/交互 SVG 作品 |
 

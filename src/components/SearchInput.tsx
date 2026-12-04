@@ -14,7 +14,7 @@ export function SearchInput({
 }) {
   return (
     <div className="relative min-w-[180px] flex-1 max-w-[260px]">
-      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-slate-400" />
+      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
       <Input
         type="search"
         value={value}
@@ -22,7 +22,7 @@ export function SearchInput({
         placeholder={placeholder}
         aria-label={ariaLabel}
         autoComplete="off"
-        className="h-8 bg-background/75 pl-8 text-xs placeholder:text-slate-500"
+        className="h-8 bg-background/85 pl-8 text-xs placeholder:text-muted-foreground/70"
       />
     </div>
   );

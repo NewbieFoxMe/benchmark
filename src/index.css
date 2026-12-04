@@ -29,10 +29,35 @@
   --color-ring: var(--ring);
 }
 
-:root,
+:root {
+  color-scheme: light;
+  --radius: 0.85rem;
+  --background: #f5f7fc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #6d4aff;
+  --primary-foreground: #ffffff;
+  --secondary: #eef1f8;
+  --secondary-foreground: #1e293b;
+  --muted: #eef1f8;
+  --muted-foreground: #64748b;
+  --accent: #ede9fe;
+  --accent-foreground: #4c1d95;
+  --destructive: #e11d48;
+  --destructive-foreground: #ffffff;
+  --border: rgba(15, 23, 42, 0.1);
+  --input: rgba(15, 23, 42, 0.14);
+  --ring: #6d4aff;
+  --scroll-track: #eef1f8;
+  --scroll-thumb: rgba(100, 116, 139, 0.3);
+  --scroll-thumb-hover: rgba(109, 74, 255, 0.62);
+}
+
 .dark {
   color-scheme: dark;
-  --radius: 0.75rem;
   --background: #070911;
   --foreground: #f1f5ff;
   --card: #101524;
@@ -52,6 +77,9 @@
   --border: rgba(148, 163, 208, 0.16);
   --input: rgba(148, 163, 208, 0.22);
   --ring: #8b6eff;
+  --scroll-track: #070911;
+  --scroll-thumb: rgba(148, 163, 208, 0.26);
+  --scroll-thumb-hover: rgba(139, 110, 255, 0.62);
 }
 
 @layer base {
@@ -62,36 +90,41 @@
   html {
     scroll-behavior: smooth;
     scrollbar-width: thin;
-    scrollbar-color: rgba(139, 110, 255, 0.42) #070911;
+    scrollbar-color: var(--scroll-thumb) var(--scroll-track);
   }
 
   body {
-    @apply bg-background text-foreground antialiased selection:bg-violet-500/35 selection:text-white;
+    @apply bg-background text-foreground antialiased selection:bg-violet-500/25 selection:text-foreground;
     font-family: Inter, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
     background-image:
-      radial-gradient(ellipse 85% 42% at 50% -8%, rgba(139, 110, 255, 0.2), transparent 62%),
-      radial-gradient(ellipse 46% 34% at 88% 4%, rgba(16, 217, 163, 0.12), transparent 58%);
+      radial-gradient(ellipse 85% 42% at 50% -8%, rgba(109, 74, 255, 0.1), transparent 62%),
+      radial-gradient(ellipse 46% 34% at 88% 4%, rgba(16, 185, 129, 0.08), transparent 58%);
     background-attachment: fixed;
   }
 
-  /* Custom sleek obsidian scrollbars across Chrome/Edge/Safari */
+  .dark body {
+    background-image:
+      radial-gradient(ellipse 85% 42% at 50% -8%, rgba(139, 110, 255, 0.22), transparent 62%),
+      radial-gradient(ellipse 46% 34% at 88% 4%, rgba(16, 217, 163, 0.13), transparent 58%);
+  }
+
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #070911;
+    background: var(--scroll-track);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 208, 0.24);
+    background: var(--scroll-thumb);
     border-radius: 9999px;
-    border: 2px solid #070911;
+    border: 2px solid var(--scroll-track);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(139, 110, 255, 0.58);
+    background: var(--scroll-thumb-hover);
   }
 
   ::-webkit-scrollbar-corner {
@@ -101,7 +134,13 @@
 
 .hero-grid-bg {
   background-image:
+    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.dark .hero-grid-bg {
+  background-image:
     linear-gradient(rgba(148, 163, 208, 0.045) 1px, transparent 1px),
     linear-gradient(90deg, rgba(148, 163, 208, 0.045) 1px, transparent 1px);
-  background-size: 32px 32px;
 }

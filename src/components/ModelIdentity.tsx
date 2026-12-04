@@ -7,7 +7,7 @@ const ICON_SIZES = {
   xs: 'size-4 rounded-[4px] p-[2px]',
   sm: 'size-[18px] rounded-[5px] p-[2px]',
   md: 'size-6 rounded-[7px] p-[3px]',
-  lg: 'size-[42px] rounded-xl p-1.5 shadow-lg',
+  lg: 'size-[42px] rounded-xl p-1.5',
 };
 
 export function ModelIcon({
@@ -26,7 +26,7 @@ export function ModelIcon({
     return (
       <span
         className={cn(
-          'grid shrink-0 place-items-center bg-violet-500/20 text-[11px] font-extrabold text-violet-200',
+          'grid shrink-0 place-items-center bg-violet-500/15 text-[11px] font-extrabold text-violet-700 dark:text-violet-200',
           ICON_SIZES[size],
           className,
         )}
@@ -44,7 +44,7 @@ export function ModelIcon({
       loading={size === 'lg' ? 'eager' : 'lazy'}
       decoding="async"
       className={cn(
-        'shrink-0 bg-[#f8faff] object-contain shadow-[0_2px_8px_rgba(0,0,0,0.45),0_0_0_1px_rgba(255,255,255,0.28)]',
+        'shrink-0 bg-white object-contain ring-1 ring-slate-900/10 shadow-xs dark:ring-white/25 dark:shadow-[0_2px_8px_rgba(0,0,0,0.45)]',
         ICON_SIZES[size],
         className,
       )}
@@ -69,23 +69,23 @@ export function ModelIdentity({
     <div className="inline-flex min-w-0 items-center gap-2.5">
       <ModelIcon name={name} org={org || secondary} size={size} />
       <div className="min-w-0">
-        <div className="flex items-center gap-1.5 font-bold leading-tight text-slate-100">
+        <div className="flex items-center gap-1.5 font-bold leading-tight text-foreground">
           <span className="truncate">{name}</span>
           {badge}
         </div>
-        {secondary ? <div className="truncate text-[10.5px] leading-tight text-slate-400">{secondary}</div> : null}
+        {secondary ? <div className="truncate text-[10.5px] leading-tight text-muted-foreground">{secondary}</div> : null}
       </div>
     </div>
   );
 }
 
 const TONE_CLASSES = {
-  indigo: 'border-violet-400/35 bg-violet-500/15 text-violet-200',
-  emerald: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-300',
-  blue: 'border-sky-400/35 bg-sky-500/15 text-sky-300',
-  amber: 'border-amber-400/35 bg-amber-500/15 text-amber-300',
-  rose: 'border-rose-400/35 bg-rose-500/15 text-rose-300',
-  slate: 'border-slate-500/25 bg-slate-500/15 text-slate-300',
+  indigo: 'border-violet-500/30 bg-violet-500/10 text-violet-700 dark:border-violet-400/35 dark:bg-violet-500/15 dark:text-violet-200',
+  emerald: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-300',
+  blue: 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:border-sky-400/35 dark:bg-sky-500/15 dark:text-sky-300',
+  amber: 'border-amber-500/35 bg-amber-500/12 text-amber-800 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-300',
+  rose: 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:border-rose-400/35 dark:bg-rose-500/15 dark:text-rose-300',
+  slate: 'border-border bg-muted/70 text-muted-foreground',
 };
 
 export function ToneBadge({

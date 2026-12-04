@@ -1,13 +1,22 @@
 import { useMemo, useState } from 'react';
 import type { ChartConfiguration } from 'chart.js';
-import { ArrowDownRight, ArrowUpRight, Gem, Trophy, Zap } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Film, Gem, Sparkles, Trophy, Zap } from 'lucide-react';
 import { cn } from 'cn';
 import { ChartCanvas } from '@/components/ChartCanvas';
 import { ModelIcon, ToneBadge } from '@/components/ModelIdentity';
 import { SegmentedToggle } from '@/components/SegmentedToggle';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { CHART_THEME, darkTooltip, scatterLogoPlugin } from '@/lib/chart-kit';
+import {
+  CHART_ANIM,
+  chartTooltip,
+  crosshairPlugin,
+  curvePeakIconsPlugin,
+  frontierGlowPlugin,
+  getChartTheme,
+  scatterLogoPlugin,
+  sweetSpotZonePlugin,
+} from '@/lib/chart-kit';
 import {
   MODEL_PALETTE,
   computeCostPareto,
@@ -15,138 +24,49 @@ import {
   filterServingCurves,
   fmtInt,
   fmtNum,
-  fmtPct,
   fmtUsd,
 } from '@/lib/data-model';
-import type { CapabilityDataset, ServingDataset } from '@/lib/types';
+import { useTheme } from '@/lib/theme';
+import type { CapabilityDataset, CapabilityModel, ServingDataset } from '@/lib/types';
 
 const LOG_TICKS = new Set([0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1]);
 
-interface PodiumItem {
-  id: string;
-  role: string;
-  icon: typeof Trophy;
-  badge: string;
-  tone: 'indigo' | 'emerald' | 'amber';
-  featured?: boolean;
-  model: string;
-  org: string;
-  sub: string;
-  value: string;
-  unit: string;
-  pills: Array<[string, string]>;
-  href: string;
-  linkText: string;
-}
-
-const PODIUM_STYLES = {
-  indigo: {
-    bar: 'from-violet-500 to-fuchsia-400',
-    val: 'from-white to-violet-300',
-    border: 'hover:border-violet-400/55',
-  },
-  emerald: {
-    bar: 'from-emerald-400 to-sky-400',
-    val: 'from-white to-emerald-300',
-    border: 'border-emerald-400/35 shadow-[0_0_36px_rgba(16,217,163,0.12)] hover:border-emerald-400/60',
-  },
-  amber: {
-    bar: 'from-amber-500 to-orange-400',
-    val: 'from-white to-amber-300',
-    border: 'hover:border-amber-400/55',
-  },
-};
-
-export function HeroOverview({ cap, srv }: { cap: CapabilityDataset; srv: ServingDataset }) {
+export function HeroOverview({
+  cap,
+  srv,
+  onSelectModel,
+}: {
+  cap: CapabilityDataset;
+  srv: ServingDataset;
+  onSelectModel: (modelId: string) => void;
+}) {
+  const { isDark } = useTheme();
   const [stage, setStage] = useState<'pareto' | 'serving'>('pareto');
 
   const flagshipCurves = useMemo(() => filterServingCurves(srv.curves, { hardwareTier: 'flagship' }), [srv.curves]);
   const slo30 = useMemo(() => computeSloRanking(flagshipCurves, 30), [flagshipCurves]);
 
-  const newModels = useMemo(
-    () => [...new Map(srv.curves.filter((c) => c.measuredDate >= '2026-12-01').map((c) => [c.model, c])).values()],
-    [srv.curves],
+  const topCap = useMemo(() => cap.models.find((m) => m.rank === 1) ?? cap.models[0], [cap.models]);
+  const topCost = slo30[0];
+  const dsCap = useMemo(() => cap.models.find((m) => m.id === topCost?.modelId) ?? cap.models[1], [cap.models, topCost]);
+  const cheapest = useMemo(() => cap.models.reduce((a, b) => (a.taskCost.index < b.taskCost.index ? a : b)), [cap.models]);
+  const peakTps = useMemo(() => {
+    let best = 0;
+    for (const c of flagshipCurves) for (const p of c.points) best = Math.max(best, p.outputTpsPerGpu ?? 0);
+    return best;
+  }, [flagshipCurves]);
+
+  const newDec2 = useMemo(
+    () => slo30.filter((r) => r.measuredDate >= '2026-12-01'),
+    [slo30],
   );
-  const uniqueModelCount = useMemo(
+  const uniqueCount = useMemo(
     () => new Set([...cap.models.map((m) => m.id), ...srv.curves.map((c) => c.modelId)]).size,
     [cap.models, srv.curves],
   );
 
-  const podiumItems = useMemo<PodiumItem[]>(() => {
-    const topCap = cap.models.find((m) => m.rank === 1) ?? cap.models[0];
-    const topCost = slo30[0];
-    const dsCap = cap.models.find((m) => m.id === topCost?.modelId) ?? cap.models[1];
-    let peakTps = 0;
-    for (const c of flagshipCurves) {
-      for (const p of c.points) peakTps = Math.max(peakTps, p.outputTpsPerGpu ?? 0);
-    }
-    const cheapest = cap.models.reduce((a, b) => (a.taskCost.index < b.taskCost.index ? a : b));
-    const costRatio = Math.round(topCap.taskCost.index / cheapest.taskCost.index);
-
-    return [
-      {
-        id: 'cap',
-        role: '综合能力榜首',
-        icon: Trophy,
-        badge: 'T1* · 排名池 #1',
-        tone: 'indigo',
-        model: topCap.name,
-        org: topCap.org,
-        sub: `${topCap.org} · ${topCap.engine} ${topCap.precision}`,
-        value: fmtNum(topCap.total, 2),
-        unit: `95% CI ${fmtNum(topCap.ciLow, 1)}–${fmtNum(topCap.ciHigh, 1)}`,
-        pills: [
-          ['代码', fmtNum(topCap.scores.code, 1)],
-          ['长文', fmtNum(topCap.scores.long_context, 1)],
-          ['Agent', fmtNum(topCap.scores.agent, 1)],
-          ['数学', fmtNum(topCap.scores.math, 1)],
-        ],
-        href: '#capability',
-        linkText: '能力榜',
-      },
-      {
-        id: 'srv',
-        role: '自部署产出王 · 排名池最佳能效',
-        icon: Zap,
-        badge: 'SLO ≥ 30 #1',
-        tone: 'emerald',
-        featured: true,
-        model: topCost.model,
-        org: topCost.org,
-        sub: `${topCost.org} · 旗舰级 8 卡节点 · C${topCost.point.concurrency}`,
-        value: fmtUsd(topCost.point.usdPerGpuHour, 2),
-        unit: '/ 卡·时 · 实测',
-        pills: [
-          ['能力', `#2 · ${fmtNum(dsCap?.total, 1)}`],
-          ['每题成本', fmtUsd(dsCap?.taskCost.index, 4)],
-          ['单卡峰值', `${fmtInt(peakTps)} tok/s`],
-        ],
-        href: '#serving',
-        linkText: '卡时费',
-      },
-      {
-        id: 'val',
-        role: '极致成本前沿起点',
-        icon: Gem,
-        badge: '时间门槛参照',
-        tone: 'amber',
-        model: cheapest.name,
-        org: cheapest.org,
-        sub: `${cheapest.org} · 仅为榜首单题成本 1/${costRatio}`,
-        value: fmtUsd(cheapest.taskCost.index, 4),
-        unit: '/ 题 · 官方 API 折算',
-        pills: [
-          ['总分', fmtNum(cheapest.total, 2)],
-          ['缓存命中', fmtPct(cheapest.agentMeta.cacheHitRatio, 1)],
-          ['代码', fmtNum(cheapest.scores.code, 1)],
-        ],
-        href: '#economics',
-        linkText: '成本前沿',
-      },
-    ];
-  }, [cap.models, flagshipCurves, slo30]);
-
   const stageConfig = useMemo<ChartConfiguration>(() => {
+    const t = getChartTheme(isDark);
     if (stage === 'pareto') {
       const frontier = computeCostPareto(cap.models, { includeTimeGate: true });
       const fIds = new Set(frontier.map((m) => m.id));
@@ -158,9 +78,10 @@ export function HeroOverview({ cap, srv }: { cap: CapabilityDataset; srv: Servin
               label: 'Pareto 前沿',
               data: frontier.map((m) => ({ x: m.taskCost.index, y: m.total })),
               showLine: true,
-              borderColor: '#10d9a3',
-              borderWidth: 2.2,
-              borderDash: [6, 4],
+              borderColor: isDark ? '#10d9a3' : '#059669',
+              borderWidth: 2.6,
+              borderDash: [7, 4],
+              tension: 0.25,
               pointRadius: 0,
             },
             {
@@ -169,24 +90,35 @@ export function HeroOverview({ cap, srv }: { cap: CapabilityDataset; srv: Servin
               backgroundColor: 'transparent',
               borderColor: 'transparent',
               pointRadius: cap.models.map((m) => (fIds.has(m.id) ? 15 : 12)),
-              pointHoverRadius: 17,
+              pointHoverRadius: 19,
             },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          animation: false,
-          layout: { padding: { top: 22, right: 28, bottom: 4, left: 6 } },
+          animation: CHART_ANIM,
+          layout: { padding: { top: 24, right: 28, bottom: 8, left: 8 } },
+          onClick: (_e, active, chart) => {
+            if (!active.length) return;
+            const pt = active[0];
+            if (pt.datasetIndex !== 1) return;
+            const m = (chart.data.datasets[1].data[pt.index] as { m?: CapabilityModel })?.m;
+            if (m) onSelectModel(m.id);
+          },
+          onHover: (e, active) => {
+            const el = e.native?.target as HTMLElement | null;
+            if (el) el.style.cursor = active.some((a) => a.datasetIndex === 1) ? 'pointer' : 'default';
+          },
           plugins: {
             legend: { display: false },
-            tooltip: darkTooltip({
+            tooltip: chartTooltip(isDark, {
               displayColors: false,
               callbacks: {
-                title: ([it]) => (it.raw as { m?: CapabilityDataset['models'][number] })?.m?.name ?? '',
+                title: ([it]) => (it.raw as { m?: CapabilityModel })?.m?.name ?? '',
                 label: (it) => {
-                  const m = (it.raw as { m?: CapabilityDataset['models'][number] })?.m;
-                  return m ? [`能力总分：${fmtNum(m.total, 2)}`, `每题成本：${fmtUsd(m.taskCost.index, 4)}`, `机构：${m.org}`] : '';
+                  const m = (it.raw as { m?: CapabilityModel })?.m;
+                  return m ? [`能力总分：${fmtNum(m.total, 2)}`, `每题成本：${fmtUsd(m.taskCost.index, 4)}`, '点击图标打开完整档案 ↗'] : '';
                 },
               },
             }),
@@ -196,46 +128,46 @@ export function HeroOverview({ cap, srv }: { cap: CapabilityDataset; srv: Servin
               type: 'logarithmic',
               min: 0.0075,
               max: 1.35,
-              grid: { color: CHART_THEME.grid },
+              title: { display: true, text: '每题 API 成本（USD · 越靠左越便宜）', color: t.muted, font: { size: 11, weight: 'bold' } },
+              grid: { display: false },
               border: { display: false },
-              ticks: { color: CHART_THEME.tick, font: { size: 10.5 }, callback: (v) => (LOG_TICKS.has(Number(v)) ? `$${v}` : '') },
+              ticks: { color: t.tick, font: { size: 10.5 }, callback: (v) => (LOG_TICKS.has(Number(v)) ? `$${v}` : '') },
             },
             y: {
               min: 65,
               max: 82.5,
-              grid: { color: CHART_THEME.grid },
-              border: { display: false },
-              ticks: { color: CHART_THEME.tick, font: { size: 10.5 }, stepSize: 5 },
+              title: { display: true, text: '综合能力总分', color: t.muted, font: { size: 11, weight: 'bold' } },
+              grid: { color: t.grid, tickLength: 0 },
+              border: { display: false, dash: [3, 4] },
+              ticks: { color: t.tick, font: { size: 10.5 }, stepSize: 5, padding: 8 },
             },
           },
         },
         plugins: [
-          scatterLogoPlugin('heroParetoIcons', (ds, dsIdx, idx) => {
+          sweetSpotZonePlugin('heroSweetSpot', isDark),
+          frontierGlowPlugin('heroFrontierGlow', isDark, 0),
+          crosshairPlugin('heroParetoCrosshair', isDark, (v) => `$${v < 0.1 ? v.toFixed(3) : v.toFixed(2)}`, (v) => v.toFixed(1)),
+          scatterLogoPlugin('heroParetoIcons', isDark, (ds, dsIdx, idx) => {
             if (dsIdx !== 1) return null;
-            const m = (ds.data[idx] as { m?: CapabilityDataset['models'][number] })?.m;
+            const m = (ds.data[idx] as { m?: CapabilityModel })?.m;
             if (!m) return null;
+            const isF = fIds.has(m.id);
             return {
               name: m.name,
               org: m.org,
-              frontier: fIds.has(m.id),
-              ring: fIds.has(m.id) ? '#10d9a3' : m.rankStatus === 'time_gate' ? '#f59e0b' : '#8b6eff',
+              tag: isF ? fmtNum(m.total, 1) : undefined,
+              frontier: isF,
+              ring: isF ? '#10d9a3' : m.rankStatus === 'time_gate' ? '#f59e0b' : '#8b6eff',
             };
           }),
         ],
       };
     }
 
-    const seen = new Set<string>();
-    const topCurves = [];
-    for (const r of slo30) {
-      if (seen.has(r.model)) continue;
-      const c = flagshipCurves.find((x) => x.id === r.curveId);
-      if (c && c.points.length >= 2) {
-        seen.add(r.model);
-        topCurves.push(c);
-      }
-      if (topCurves.length >= 6) break;
-    }
+    const topCurves = slo30
+      .slice(0, 6)
+      .map((r) => flagshipCurves.find((c) => c.id === r.curveId))
+      .filter((c): c is NonNullable<typeof c> => Boolean(c && c.points.length >= 2));
 
     let focusedIdx = -1;
     return {
@@ -252,17 +184,18 @@ export function HeroOverview({ cap, srv }: { cap: CapabilityDataset; srv: Servin
             showLine: true,
             borderColor: col,
             backgroundColor: col,
-            borderWidth: 2.6,
+            borderWidth: 2.8,
             pointRadius: 4,
-            pointHoverRadius: 6,
-            tension: 0.2,
+            pointHoverRadius: 7.5,
+            tension: 0.32,
           };
         }),
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: false,
+        animation: CHART_ANIM,
+        layout: { padding: { top: 14, right: 16, bottom: 8, left: 6 } },
         onHover: (_e, active, chart) => {
           const next = active.length ? active[0].datasetIndex : -1;
           if (next === focusedIdx) return;
@@ -270,15 +203,15 @@ export function HeroOverview({ cap, srv }: { cap: CapabilityDataset; srv: Servin
           chart.data.datasets.forEach((ds, idx) => {
             const base = MODEL_PALETTE[idx % MODEL_PALETTE.length];
             const dim = focusedIdx >= 0 && idx !== focusedIdx;
-            ds.borderColor = dim ? `${base}33` : base;
-            ds.backgroundColor = dim ? `${base}33` : base;
-            ds.borderWidth = idx === focusedIdx ? 3.8 : 2.6;
+            ds.borderColor = dim ? `${base}2e` : base;
+            ds.backgroundColor = dim ? `${base}2e` : base;
+            ds.borderWidth = idx === focusedIdx ? 4.2 : 2.8;
           });
           chart.update('none');
         },
         plugins: {
-          legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 9, padding: 12, font: { size: 11 }, color: CHART_THEME.label } },
-          tooltip: darkTooltip({
+          legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 9, padding: 12, font: { size: 11 }, color: t.label } },
+          tooltip: chartTooltip(isDark, {
             callbacks: { label: (it) => `${it.dataset.label}: $${fmtNum(it.parsed.y, 2)}/卡·时 @ ${fmtNum(it.parsed.x, 1)} tok/s` },
           }),
         },
@@ -287,212 +220,244 @@ export function HeroOverview({ cap, srv }: { cap: CapabilityDataset; srv: Servin
             type: 'logarithmic',
             min: 15,
             max: 900,
-            grid: { color: CHART_THEME.grid },
+            title: { display: true, text: 'P90 交互速度（tok/s/用户 · 对数刻度）', color: t.muted, font: { size: 11, weight: 'bold' } },
+            grid: { display: false },
             border: { display: false },
-            ticks: { color: CHART_THEME.tick, font: { size: 10.5 }, callback: (v) => ([20, 30, 50, 100, 200, 500].includes(Number(v)) ? String(v) : '') },
+            ticks: { color: t.tick, font: { size: 10.5 }, callback: (v) => ([20, 30, 50, 100, 200, 500].includes(Number(v)) ? String(v) : '') },
           },
           y: {
             beginAtZero: true,
-            grid: { color: CHART_THEME.grid },
-            border: { display: false },
-            ticks: { color: CHART_THEME.tick, font: { size: 10.5 }, callback: (v) => `$${v}` },
+            title: { display: true, text: '卡时费（$/卡·时）', color: t.muted, font: { size: 11, weight: 'bold' } },
+            grid: { color: t.grid, tickLength: 0 },
+            border: { display: false, dash: [3, 4] },
+            ticks: { color: t.tick, font: { size: 10.5 }, padding: 8, callback: (v) => `$${v}` },
           },
         },
       },
+      plugins: [
+        frontierGlowPlugin('heroSrvLeaderGlow', isDark, 0),
+        crosshairPlugin('heroSrvCrosshair', isDark, (v) => `${Math.round(v)} t/s`, (v) => `$${v.toFixed(1)}`),
+        curvePeakIconsPlugin('heroSrvPeakIcons', (idx) => {
+          const c = topCurves[idx];
+          return c ? { name: c.model, org: c.org, color: MODEL_PALETTE[idx % MODEL_PALETTE.length] } : null;
+        }),
+      ],
     };
-  }, [cap.models, flagshipCurves, slo30, stage]);
+  }, [cap.models, flagshipCurves, isDark, onSelectModel, slo30, stage]);
 
   return (
     <section id="overview" aria-labelledby="page-title" className="hero-grid-bg border-b border-border py-5">
       <div className="mx-auto w-[min(100%-32px,1480px)]">
-        <div className="mb-3.5 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[10.5px] font-extrabold tracking-[0.12em] text-violet-400 uppercase">
-              OPEN-WEIGHT MODEL BENCHMARK · TELEMETRY
+            <p className="font-mono text-[10.5px] font-extrabold tracking-[0.12em] text-primary uppercase">
+              OPEN-WEIGHT BENCHMARK STUDIO · {uniqueCount} MODELS
             </p>
             <h1
               id="page-title"
-              className="mt-1 mb-1.5 bg-gradient-to-r from-white via-violet-200 to-emerald-300 bg-clip-text text-[clamp(24px,2.4vw,33px)] leading-tight font-extrabold tracking-tight text-transparent"
+              className="mt-1 bg-gradient-to-r from-foreground via-violet-600 to-emerald-600 bg-clip-text text-[clamp(24px,2.5vw,34px)] leading-tight font-extrabold tracking-tight text-transparent dark:from-white dark:via-violet-200 dark:to-emerald-300"
             >
               开放权重模型评测与自部署基准
             </h1>
-            <div className="flex flex-wrap items-center gap-2">
-              <a
-                href="#serving"
-                className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2.5 py-1 text-[11px] font-extrabold text-emerald-300 hover:border-emerald-400"
-              >
-                12-02 新测
-                <ArrowUpRight className="size-3" />
-              </a>
-              {newModels.map((c) => (
-                <a
-                  key={c.model}
-                  href="#serving"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-400/25 bg-[#101524]/90 py-0.5 pr-2.5 pl-1 text-[11.5px] font-bold text-slate-100 transition hover:-translate-y-px hover:border-emerald-400/60"
-                >
-                  <ModelIcon name={c.model} org={c.org} size="xs" />
-                  <span>{c.model}</span>
-                </a>
-              ))}
-              <span className="pl-1 text-[11.5px] font-semibold text-slate-400">
-                {uniqueModelCount} 模型 · {cap.models.length} 能力与鹈鹕 · {srv.curves.length} 条曲线
-              </span>
-            </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="hidden text-xs text-muted-foreground sm:inline">点击任意模型图标或卡片打开完整档案</span>
             <Button
               asChild
               size="sm"
-              className="h-9 bg-gradient-to-r from-violet-500 to-emerald-400 px-3.5 text-xs font-extrabold text-[#060912] shadow-[0_4px_20px_rgba(124,92,255,0.35)] hover:opacity-95"
+              className="h-8 bg-gradient-to-r from-violet-600 to-emerald-500 px-3.5 text-xs font-extrabold text-white shadow-sm hover:opacity-95"
             >
               <a href="#serving">
-                自部署卡时费曲线
+                自部署遥测
                 <ArrowUpRight className="size-3.5" />
               </a>
             </Button>
-            <Button asChild size="sm" variant="outline" className="h-9 border-slate-400/25 bg-[#101524]/85 text-xs font-bold">
-              <a href="#pelican">鹈鹕同步画廊</a>
+            <Button asChild size="sm" variant="outline" className="h-8 bg-card/85 text-xs font-bold">
+              <a href="#pelican">
+                <Film className="size-3.5 text-violet-500" />
+                鹈鹕影院
+              </a>
             </Button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3" aria-label="核心榜首领奖台">
-          {podiumItems.map((item) => {
-            const Icon = item.icon;
-            const st = PODIUM_STYLES[item.tone];
-            return (
-              <Card
-                key={item.id}
-                className={cn(
-                  'relative gap-2 overflow-hidden bg-gradient-to-b from-[#141b2e]/95 to-[#0d121f]/95 px-4 pt-3.5 pb-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:-translate-y-0.5',
-                  st.border,
-                )}
-              >
-                <span className={cn('absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r', st.bar)} />
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wide text-slate-300">
-                    <Icon className="size-3.5 text-violet-300" />
-                    {item.role}
-                  </span>
-                  <ToneBadge tone={item.tone}>{item.badge}</ToneBadge>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <ModelIcon name={item.model} org={item.org} size="lg" />
-                  <div className="min-w-0 flex-1">
-                    <h2 className="truncate text-[17px] font-extrabold tracking-tight text-white">{item.model}</h2>
-                    <span className="block truncate text-[11.5px] text-slate-400">{item.sub}</span>
-                  </div>
-                  <a href={item.href} className="inline-flex shrink-0 items-center gap-0.5 text-[11.5px] font-bold text-violet-300 hover:underline">
-                    {item.linkText}
-                    <ArrowDownRight className="size-3.5" />
-                  </a>
-                </div>
-
-                <div className="flex flex-wrap items-baseline gap-2.5">
-                  <strong className={cn('bg-gradient-to-r bg-clip-text text-[clamp(26px,2.2vw,32px)] leading-none font-black tracking-tight tabular-nums text-transparent', st.val)}>
-                    {item.value}
-                  </strong>
-                  <small className="text-[11.5px] font-semibold text-slate-400">{item.unit}</small>
-                </div>
-
-                <div className="mt-auto flex flex-wrap gap-1.5 pt-0.5">
-                  {item.pills.map(([k, v]) => (
-                    <span key={k} className="rounded-md border border-border bg-[#070911]/55 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-400">
-                      {k} <b className="font-extrabold text-slate-100">{v}</b>
-                    </span>
-                  ))}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-
-        <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]" aria-label="核心焦点视图">
-          <Card className="gap-1.5 bg-gradient-to-b from-[#111727]/95 to-[#0b0f1b]/95 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
+        {/* Asymmetric 12-Col Bento Hero */}
+        <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+          {/* Left 7 cols, 2 rows: Giant Interactive Galaxy Stage */}
+          <Card className="flex flex-col gap-2 bg-card/95 p-4 shadow-sm lg:col-span-7 lg:row-span-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span
                   className={cn(
                     'size-2.5 rounded-full',
-                    stage === 'pareto' ? 'bg-emerald-400 shadow-[0_0_10px_#10d9a3]' : 'bg-sky-400 shadow-[0_0_10px_#38bdf8]',
+                    stage === 'pareto' ? 'bg-emerald-500 shadow-[0_0_10px_#10d9a3]' : 'bg-sky-500 shadow-[0_0_10px_#38bdf8]',
                   )}
                 />
-                <h2 className="text-[14.5px] font-extrabold text-white">
-                  {stage === 'pareto' ? '能力总分 vs 每题成本 · 厂商全景图' : '旗舰节点 · 卡时费 vs 交互速度 Top 6'}
+                <h2 className="text-[15px] font-extrabold text-foreground">
+                  {stage === 'pareto' ? '能力 × 成本 · 厂商星图' : '旗舰节点 · 卡时费前沿 Top 6'}
                 </h2>
               </div>
               <SegmentedToggle
                 value={stage}
                 onValueChange={setStage}
-                ariaLabel="切换焦点主图"
+                ariaLabel="切换全景主图"
                 options={[
-                  { value: 'pareto', label: 'Pareto 性价比全景' },
+                  { value: 'pareto', label: 'Pareto 性价比星图' },
                   { value: 'serving', label: '旗舰卡时费 Top 6' },
                 ]}
               />
             </div>
-            <p className="text-[11.5px] text-slate-400">
+            <p className="text-[11.5px] text-muted-foreground">
               {stage === 'pareto'
-                ? '越靠左上性价比越高 · 翡翠虚线为 Pareto 前沿 · 节点直接展示模型厂商图标'
-                : '纵轴 $/卡·时 · 横轴 P90 交互速度（对数刻度）· 悬停单条曲线自动高亮'}
+                ? '翡翠虚线为 Pareto 最优前沿 · 点击任意厂商徽标打开该模型完整档案'
+                : '悬停单条曲线自动压暗其余线 · 越靠右上代表高速交互下卡时产出越高'}
             </p>
-            <ChartCanvas config={stageConfig} className="h-[352px] flex-1" ariaLabel="核心焦点图表" />
+            <ChartCanvas config={stageConfig} className="min-h-[380px] flex-1 lg:min-h-[455px]" ariaLabel="全景核心交互图" />
           </Card>
 
-          <Card className="gap-1.5 bg-gradient-to-b from-[#111727]/95 to-[#0b0f1b]/95 px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="size-2.5 rounded-full bg-violet-400 shadow-[0_0_10px_#8b6eff]" />
-                <h2 className="text-[14.5px] font-extrabold text-white">综合能力榜 · Top 8</h2>
+          {/* Right 5 cols, Row 1: Featured Dual-Crown Champion + Mini Duo */}
+          <div className="flex flex-col gap-3 lg:col-span-5">
+            <Card
+              onClick={() => topCost && onSelectModel(topCost.modelId)}
+              className="group relative cursor-pointer gap-2.5 overflow-hidden border-emerald-500/35 bg-gradient-to-br from-emerald-500/12 via-card to-sky-500/8 p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-500/60"
+            >
+              <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-emerald-400 to-sky-400" />
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                  <Zap className="size-3.5" />
+                  自部署产出王 · 排名池最佳能效
+                </span>
+                <ToneBadge tone="emerald">SLO 30 #1</ToneBadge>
               </div>
-              <a href="#capability" className="inline-flex items-center gap-0.5 text-[11.5px] font-bold text-violet-300 hover:underline">
-                完整 {cap.models.length} 模型
-                <ArrowUpRight className="size-3.5" />
-              </a>
-            </div>
-            <p className="text-[11.5px] text-slate-400">Agent · 代码 · 长上下文 · 数学四维等权 · 点击跳转详情</p>
-            <div className="mt-1 flex flex-col gap-1.5">
-              {cap.models.slice(0, 8).map((m) => (
-                <a
-                  key={m.id}
-                  href="#capability"
-                  className="grid grid-cols-[32px_24px_minmax(0,1fr)_74px_50px] items-center gap-2 rounded-lg border border-slate-400/10 bg-[#070911]/50 px-2.5 py-1.5 transition hover:translate-x-0.5 hover:border-violet-400/50 hover:bg-violet-500/10"
-                >
-                  <span
-                    className={cn(
-                      'rounded py-0.5 text-center text-[11px] font-black tabular-nums',
-                      m.rank === 1 && 'bg-gradient-to-br from-amber-400 to-amber-500 text-[#090b12]',
-                      m.rank === 2 && 'bg-gradient-to-br from-slate-200 to-slate-400 text-[#090b12]',
-                      m.rank === 3 && 'bg-gradient-to-br from-orange-400 to-orange-700 text-white',
-                      m.rank == null && 'bg-amber-500/15 text-[10px] text-amber-300',
-                      m.rank != null && m.rank > 3 && 'bg-slate-400/12 text-slate-300',
-                    )}
-                  >
-                    {m.rank != null ? `#${m.rank}` : '参照'}
-                  </span>
-                  <ModelIcon name={m.name} org={m.org} size="md" />
-                  <div className="min-w-0">
-                    <strong className="block truncate text-xs font-bold text-white">{m.name}</strong>
-                    <small className="block truncate text-[10px] text-slate-400">
-                      {m.org} · {fmtUsd(m.taskCost.index, 4)}/题
-                    </small>
+              <div className="flex items-center gap-3">
+                <ModelIcon name={topCost.model} org={topCost.org} size="lg" />
+                <div className="min-w-0 flex-1">
+                  <h2 className="truncate text-lg font-extrabold tracking-tight text-foreground">{topCost.model}</h2>
+                  <p className="text-[11.5px] text-muted-foreground">{topCost.org} · 旗舰级 8 卡节点 · C{topCost.point.concurrency}</p>
+                </div>
+                <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-500" />
+              </div>
+              <div className="grid grid-cols-3 gap-2 pt-0.5">
+                <div className="rounded-lg border border-border/70 bg-background/65 px-2.5 py-2">
+                  <div className="text-[10px] font-semibold text-muted-foreground">卡时产出</div>
+                  <div className="text-lg font-black tabular-nums text-emerald-600 dark:text-emerald-300">
+                    {fmtUsd(topCost.point.usdPerGpuHour, 2)}
                   </div>
-                  <span className="h-1.5 overflow-hidden rounded-full bg-slate-400/15">
-                    <span
-                      className={cn(
-                        'block h-full rounded-full bg-gradient-to-r',
-                        m.rankStatus === 'time_gate' ? 'from-amber-600 to-amber-400' : 'from-violet-500 to-sky-400',
-                      )}
-                      style={{ width: `${Math.max(12, Math.min(100, ((m.total - 60) / 22) * 100))}%` }}
-                    />
+                </div>
+                <div className="rounded-lg border border-border/70 bg-background/65 px-2.5 py-2">
+                  <div className="text-[10px] font-semibold text-muted-foreground">能力 #2 / 单题</div>
+                  <div className="text-base font-extrabold tabular-nums text-foreground">
+                    {fmtNum(dsCap?.total, 1)} <small className="text-[10.5px] font-semibold text-muted-foreground">{fmtUsd(dsCap?.taskCost.index, 3)}</small>
+                  </div>
+                </div>
+                <div className="rounded-lg border border-border/70 bg-background/65 px-2.5 py-2">
+                  <div className="text-[10px] font-semibold text-muted-foreground">单卡输出峰值</div>
+                  <div className="text-base font-extrabold tabular-nums text-sky-600 dark:text-sky-300">
+                    {fmtInt(peakTps)} <small className="text-[10px] font-semibold text-muted-foreground">t/s</small>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            <div className="grid grid-cols-2 gap-3">
+              <Card
+                onClick={() => onSelectModel(topCap.id)}
+                className="group relative cursor-pointer gap-2 overflow-hidden bg-card/95 p-3.5 transition hover:-translate-y-0.5 hover:border-violet-500/50"
+              >
+                <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-violet-500 to-fuchsia-400" />
+                <div className="flex items-center justify-between gap-1">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-violet-700 dark:text-violet-300">
+                    <Trophy className="size-3" />能力榜首
                   </span>
-                  <span className="text-right text-[13px] font-black tabular-nums text-white">{fmtNum(m.total, 2)}</span>
-                </a>
-              ))}
+                  <ToneBadge tone="indigo">#1</ToneBadge>
+                </div>
+                <div className="flex items-center gap-2">
+                  <ModelIcon name={topCap.name} org={topCap.org} size="md" />
+                  <strong className="truncate text-sm font-extrabold text-foreground">{topCap.name}</strong>
+                </div>
+                <div className="flex items-baseline justify-between gap-1">
+                  <span className="text-2xl font-black tabular-nums text-foreground">{fmtNum(topCap.total, 2)}</span>
+                  <span className="text-[10.5px] font-semibold text-muted-foreground">代码 {fmtNum(topCap.scores.code, 1)}</span>
+                </div>
+              </Card>
+
+              <Card
+                onClick={() => onSelectModel(cheapest.id)}
+                className="group relative cursor-pointer gap-2 overflow-hidden bg-card/95 p-3.5 transition hover:-translate-y-0.5 hover:border-amber-500/50"
+              >
+                <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-amber-500 to-orange-400" />
+                <div className="flex items-center justify-between gap-1">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-amber-700 dark:text-amber-300">
+                    <Gem className="size-3" />极致低价
+                  </span>
+                  <ToneBadge tone="amber">参照</ToneBadge>
+                </div>
+                <div className="flex items-center gap-2">
+                  <ModelIcon name={cheapest.name} org={cheapest.org} size="md" />
+                  <strong className="truncate text-sm font-extrabold text-foreground">{cheapest.name}</strong>
+                </div>
+                <div className="flex items-baseline justify-between gap-1">
+                  <span className="text-2xl font-black tabular-nums text-amber-600 dark:text-amber-300">{fmtUsd(cheapest.taskCost.index, 4)}</span>
+                  <span className="text-[10.5px] font-semibold text-muted-foreground">{fmtNum(cheapest.total, 1)} 分</span>
+                </div>
+              </Card>
             </div>
-          </Card>
+          </div>
+
+          {/* Right 5 cols, Row 2: 12-02 New Radar + Live Pelican Mini Portal */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-5">
+            <Card className="gap-2 bg-card/95 p-3.5">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1 text-[11.5px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                  <Sparkles className="size-3.5" />12-02 新测实测
+                </span>
+                <a href="#serving" className="text-[11px] font-bold text-primary hover:underline">SLO 30 ↗</a>
+              </div>
+              <div className="flex flex-1 flex-col justify-between gap-1.5">
+                {newDec2.map((r) => (
+                  <button
+                    key={r.curveId}
+                    type="button"
+                    onClick={() => onSelectModel(r.modelId)}
+                    className="flex items-center gap-2 rounded-lg border border-border/70 bg-muted/45 px-2.5 py-1.5 text-left transition hover:border-emerald-500/50 hover:bg-emerald-500/8"
+                  >
+                    <ModelIcon name={r.model} org={r.org} size="sm" />
+                    <span className="min-w-0 flex-1 truncate text-xs font-bold text-foreground">{r.model}</span>
+                    <span className="shrink-0 font-mono text-xs font-extrabold tabular-nums text-emerald-600 dark:text-emerald-300">
+                      {fmtUsd(r.point.usdPerGpuHour, 2)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </Card>
+
+            <a
+              href="#pelican"
+              className="group relative flex min-h-[168px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs transition hover:-translate-y-0.5 hover:border-primary/60"
+            >
+              <video
+                src="/pelican/kimi-k31-pro.mp4"
+                poster="/pelican/kimi-k31-pro.webp"
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+              <div className="relative mt-auto bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-transparent p-3 pt-8 text-white">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-extrabold">鹈鹕骑自行车 · 同步影院</div>
+                    <div className="text-[10.5px] text-slate-300">13 模型硬解 MP4 同屏播放</div>
+                  </div>
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white/15 backdrop-blur-xs">
+                    <ArrowDownRight className="size-4" />
+                  </span>
+                </div>
+              </div>
+            </a>
+          </div>
         </div>
       </div>
     </section>

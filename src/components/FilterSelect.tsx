@@ -19,15 +19,15 @@ export function FilterSelect({
   widthClass?: string;
 }) {
   return (
-    <div className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold whitespace-nowrap text-slate-400">
+    <div className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold whitespace-nowrap text-muted-foreground">
       <span>{label}</span>
       <Select value={value} onValueChange={onValueChange}>
-        <SelectTrigger size="sm" className={`h-8 bg-background/80 text-xs text-slate-100 ${widthClass}`}>
+        <SelectTrigger size="sm" className={`h-8 bg-background/85 text-xs text-foreground ${widthClass}`}>
           <SelectValue />
         </SelectTrigger>
-        <SelectContent className="border-slate-700/60 bg-[#0d1221] text-slate-100">
+        <SelectContent className="border-border bg-popover text-popover-foreground">
           {options.map((opt) => (
-            <SelectItem key={opt.value} value={opt.value} className="text-xs focus:bg-violet-500/20 focus:text-white">
+            <SelectItem key={opt.value} value={opt.value} className="text-xs">
               {opt.label}
             </SelectItem>
           ))}

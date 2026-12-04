@@ -1,21 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Maximize2, Pause, Play } from 'lucide-react';
+import { Maximize2, Pause, Play, Sparkles } from 'lucide-react';
 import { cn } from 'cn';
-import { ModelIcon, ModelIdentity } from '@/components/ModelIdentity';
+import { ModelIcon, ModelIdentity, ToneBadge } from '@/components/ModelIdentity';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { fmtNum } from '@/lib/data-model';
 import type { CapabilityDataset, CapabilityModel } from '@/lib/types';
 
-export function FunSection({ dataset }: { dataset: CapabilityDataset }) {
+export function FunSection({
+  dataset,
+  activePelican,
+  onOpenPelican,
+  onSelectModel,
+}: {
+  dataset: CapabilityDataset;
+  activePelican: CapabilityModel | null;
+  onOpenPelican: (m: CapabilityModel) => void;
+  onSelectModel: (modelId: string) => void;
+}) {
   const models = dataset.models;
-
   const [globalPaused, setGlobalPaused] = useState(
     () => typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false),
   );
-  const [activePelican, setActivePelican] = useState<CapabilityModel | null>(null);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const visibleSet = useRef<Set<HTMLVideoElement>>(new Set());
 
@@ -24,11 +31,8 @@ export function FunSection({ dataset }: { dataset: CapabilityDataset }) {
     [models],
   );
   const withPelican = useMemo(() => models.filter((m) => m.pelicanUrl), [models]);
-  const funSummary = useMemo(() => {
-    const best = sortedFun[0];
-    const avg = sortedFun.reduce((s, m) => s + m.fun.score, 0) / sortedFun.length;
-    return `最高 ${best.name} (${best.fun.correctCount}/${best.fun.totalCount}) · 均值 ${fmtNum(avg, 1)}%`;
-  }, [sortedFun]);
+  const featured = useMemo(() => withPelican.slice(0, 2), [withPelican]);
+  const gallery = useMemo(() => withPelican.slice(2), [withPelican]);
 
   const syncVideo = (video: HTMLVideoElement, paused: boolean, dialogOpen: boolean) => {
     if (!paused && !dialogOpen && visibleSet.current.has(video)) {
@@ -67,157 +71,147 @@ export function FunSection({ dataset }: { dataset: CapabilityDataset }) {
     videoRefs.current.forEach((v) => syncVideo(v, globalPaused, activePelican != null));
   }, [activePelican, globalPaused]);
 
+  const renderCinemaCard = (m: CapabilityModel, isFeatured = false) => (
+    <article
+      key={m.id}
+      className={cn(
+        'group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs transition hover:-translate-y-0.5 hover:border-primary/55 hover:shadow-md',
+        isFeatured && 'ring-1 ring-primary/20',
+      )}
+    >
+      <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-muted/45 px-3 py-2">
+        <button type="button" onClick={() => onSelectModel(m.id)} className="min-w-0 text-left hover:opacity-85">
+          <ModelIdentity
+            name={m.name}
+            org={m.org}
+            size={isFeatured ? 'md' : 'sm'}
+            secondary={`${m.org} · 总分 ${fmtNum(m.total, 1)}`}
+            badge={isFeatured && m.rank != null ? <ToneBadge tone="indigo">#{m.rank}</ToneBadge> : null}
+          />
+        </button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => onOpenPelican(m)}
+          className="h-7 shrink-0 gap-1 bg-background/75 px-2 text-[11px] font-bold"
+        >
+          <Maximize2 className="size-3" />
+          交互全屏
+        </Button>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onOpenPelican(m)}
+        title={`点击全屏查看 ${m.name} 的原版交互 SVG`}
+        className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950 text-left"
+      >
+        <video
+          ref={(node) => {
+            if (node) videoRefs.current.set(m.id, node);
+            else videoRefs.current.delete(m.id);
+          }}
+          loop
+          muted
+          playsInline
+          preload="none"
+          poster={m.pelicanUrl!.replace(/\.html$/, '.webp')}
+          data-src={m.pelicanUrl!.replace(/\.html$/, '.mp4')}
+          width={640}
+          height={400}
+          aria-label={`${m.name} 鹈鹕骑自行车动画`}
+          className="block size-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+        />
+        <span className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full border border-white/20 bg-slate-950/80 px-2.5 py-0.5 text-[10.5px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100">
+          ↗ 交互全屏
+        </span>
+      </button>
+    </article>
+  );
+
   return (
-    <section id="fun" aria-labelledby="fun-title" className="scroll-mt-[72px]">
+    <section id="pelican" aria-labelledby="pelican-title" className="scroll-mt-[72px]">
       <SectionHeader
-        index="04 / SANITY & CREATIVE"
-        title="社区趣味检测与鹈鹕画廊"
-        titleId="fun-title"
-        description="社区趣味常识检测总通过率概览（独立于能力总分），以及各模型绘制的「鹈鹕骑自行车」同步动画画廊。"
+        index="04 / CREATIVE CINEMA & SANITY"
+        title="鹈鹕同步影院与趣味常识徽章墙"
+        titleId="pelican-title"
+        description="13 件「鹈鹕骑自行车」硬件解码 MP4 同屏同步播放，点击任意画面开启原版交互 SVG；顶部紧凑呈现社区趣味常识总通过率。"
       />
 
-      <Card className="gap-0 overflow-hidden bg-gradient-to-b from-[#111727]/95 to-[#0d121f]/95 py-0">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-[#141b2d]/75 px-4 py-2.5">
-          <strong className="text-[13px] text-white">社区趣味检测 · 通过率总览（{models.length} 模型）</strong>
-          <span className="text-[11.5px] font-semibold tabular-nums text-slate-400">{funSummary}</span>
+      {/* Compact Fun Sanity Medal Wall (ZERO progress bars!) */}
+      <Card className="mb-4 gap-2.5 bg-card/95 p-3.5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-foreground">
+            <Sparkles className="size-3.5 text-emerald-500" />
+            社区趣味常识通过率（独立于能力总分）
+          </span>
+          <span className="text-[11px] font-semibold text-muted-foreground">
+            最高 {sortedFun[0].name} {sortedFun[0].fun.correctCount}/{sortedFun[0].fun.totalCount} · 绿标 ≥ 22 题
+          </span>
         </div>
-
-        <div className="grid grid-cols-1 gap-2 p-4 sm:grid-cols-2 lg:grid-cols-3">
-          {sortedFun.map((m, idx) => {
-            const pct = m.fun.totalCount > 0 ? (m.fun.correctCount / m.fun.totalCount) * 100 : m.fun.score;
+        <div className="flex flex-wrap gap-2">
+          {sortedFun.map((m) => {
+            const top = m.fun.correctCount >= 22;
+            const mid = m.fun.correctCount >= 20 && !top;
             return (
-              <div
+              <button
                 key={m.id}
-                className="flex items-center gap-2.5 rounded-lg border border-border/60 bg-[#070911]/55 px-3 py-2"
+                type="button"
+                onClick={() => onSelectModel(m.id)}
+                className={cn(
+                  'inline-flex items-center gap-2 rounded-full border py-1 pr-2.5 pl-1.5 text-xs font-bold transition hover:-translate-y-px',
+                  top && 'border-emerald-500/35 bg-emerald-500/10 text-foreground hover:border-emerald-500/65',
+                  mid && 'border-violet-500/25 bg-violet-500/8 text-foreground hover:border-violet-500/55',
+                  !top && !mid && 'border-border bg-muted/50 text-muted-foreground hover:border-primary/40 hover:text-foreground',
+                )}
               >
-                <span className="w-5 shrink-0 text-center font-mono text-[11px] font-extrabold text-slate-500">
-                  {idx + 1}
+                <ModelIcon name={m.name} org={m.org} size="xs" />
+                <span>{m.name}</span>
+                <span
+                  className={cn(
+                    'rounded-full px-1.5 py-0.5 font-mono text-[10.5px] font-black tabular-nums',
+                    top && 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300',
+                    mid && 'bg-violet-500/15 text-violet-700 dark:text-violet-300',
+                    !top && !mid && 'bg-muted text-muted-foreground',
+                  )}
+                >
+                  {m.fun.correctCount}/{m.fun.totalCount}
                 </span>
-                <ModelIcon name={m.name} org={m.org} size="sm" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <strong className="truncate text-xs font-bold text-slate-100">{m.name}</strong>
-                    <span className={cn('shrink-0 text-xs font-extrabold tabular-nums', m.fun.correctCount >= 22 ? 'text-emerald-400' : 'text-slate-300')}>
-                      {m.fun.correctCount}/{m.fun.totalCount}
-                      <small className="ml-1 font-semibold text-slate-400">{fmtNum(pct, 1)}%</small>
-                    </span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-400/15">
-                    <div
-                      className={cn(
-                        'h-full rounded-full bg-gradient-to-r',
-                        m.fun.correctCount >= 22 ? 'from-emerald-500 to-teal-300' : 'from-violet-500 to-sky-400',
-                      )}
-                      style={{ width: `${Math.max(8, Math.min(100, pct))}%` }}
-                    />
-                  </div>
-                </div>
-              </div>
+              </button>
             );
           })}
         </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 bg-[#0a0e18]/75 px-4 py-2.5 text-[11.5px] text-slate-400">
-          <span>趣味检测结果独立展示，单独衡量模型常识与指令遵循稳健度</span>
-          <a href="#pelican" className="font-bold text-violet-300 hover:underline">下方查看 {withPelican.length} 件鹈鹕作品 ↓</a>
-        </div>
       </Card>
 
-      <Card id="pelican" className="mt-4 scroll-mt-[72px] gap-0 overflow-hidden bg-gradient-to-b from-[#111727]/95 to-[#0d121f]/95 py-0">
-        <div className="flex flex-wrap items-center gap-2.5 border-b border-border/70 bg-[#141b2d]/75 px-4 py-2.5">
-          <strong className="text-[13px] text-white">鹈鹕骑自行车 · 同步动画画廊（{withPelican.length} 模型全覆盖）</strong>
+      {/* Asymmetric Pelican Cinema */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <h3 className="text-sm font-extrabold text-foreground">鹈鹕骑自行车 · 13 模型同步影院</h3>
           <Button
             type="button"
             size="sm"
             variant="outline"
             onClick={() => setGlobalPaused((p) => !p)}
             aria-pressed={globalPaused}
-            className="h-7 gap-1.5 border-slate-400/25 bg-[#070911]/75 px-2.5 text-[11px] font-bold"
+            className="h-7 gap-1.5 bg-card/85 px-2.5 text-[11px] font-bold"
           >
             {globalPaused ? <Play className="size-3" /> : <Pause className="size-3" />}
             {globalPaused ? '全部播放' : '暂停全部'}
           </Button>
-          <span className="ml-auto text-[11.5px] font-semibold text-slate-400">
-            硬解 MP4 同屏流畅播放 · 点击任意卡片打开原版交互 SVG
-          </span>
         </div>
+        <span className="text-[11px] text-muted-foreground">视口内自动硬解同步播放 · 屏外自动暂停零开销</span>
+      </div>
 
-        <div className="grid grid-cols-1 gap-3.5 p-4 sm:grid-cols-2 lg:grid-cols-3">
-          {withPelican.map((m) => (
-            <article
-              key={m.id}
-              className="group flex flex-col overflow-hidden rounded-xl border border-border bg-[#0c101d] transition hover:-translate-y-0.5 hover:border-violet-400/55 hover:shadow-[0_12px_30px_rgba(0,0,0,0.4)]"
-            >
-              <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-[#141b2d]/85 px-3 py-2.5">
-                <ModelIdentity name={m.name} org={m.org} secondary={`${m.org} · 能力总分 ${fmtNum(m.total, 1)}`} />
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setActivePelican(m)}
-                  className="h-7 shrink-0 gap-1 border-slate-400/25 bg-[#070911]/75 px-2 text-[11px] font-bold"
-                >
-                  <Maximize2 className="size-3" />
-                  交互全屏
-                </Button>
-              </div>
+      {/* Featured Top-2 Wide Spotlight Row */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {featured.map((m) => renderCinemaCard(m, true))}
+      </div>
 
-              <button
-                type="button"
-                onClick={() => setActivePelican(m)}
-                title={`点击全屏查看 ${m.name} 的原版交互 SVG`}
-                className="relative aspect-[16/10] w-full overflow-hidden bg-[#090d18] text-left"
-              >
-                <video
-                  ref={(node) => {
-                    if (node) videoRefs.current.set(m.id, node);
-                    else videoRefs.current.delete(m.id);
-                  }}
-                  loop
-                  muted
-                  playsInline
-                  preload="none"
-                  poster={m.pelicanUrl!.replace(/\.html$/, '.webp')}
-                  data-src={m.pelicanUrl!.replace(/\.html$/, '.mp4')}
-                  width={640}
-                  height={400}
-                  aria-label={`${m.name} 鹈鹕骑自行车动画`}
-                  className="block size-full object-cover transition-transform duration-200 group-hover:scale-[1.025]"
-                />
-                <span className="pointer-events-none absolute right-2 bottom-2 rounded-full border border-white/20 bg-[#070911]/82 px-2.5 py-0.5 text-[10.5px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100">
-                  ↗ 交互全屏
-                </span>
-              </button>
-            </article>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 bg-[#0a0e18]/75 px-4 py-2.5 text-[11.5px] text-slate-400">
-          <span>画廊自动播放视口内卡片并暂停屏外卡片（H.264 硬件解码，低占用），点击卡片可交互全屏查看原版 SVG</span>
-          <a href="#overview" className="font-bold text-violet-300 hover:underline">返回顶部 ↑</a>
-        </div>
-      </Card>
-
-      <Dialog open={activePelican != null} onOpenChange={(open) => { if (!open) setActivePelican(null); }}>
-        <DialogContent className="max-w-[min(94vw,1040px)] gap-0 overflow-hidden border-slate-500/35 bg-[#0c101d] p-0 sm:max-w-[min(94vw,1040px)]">
-          <DialogHeader className="border-b border-border bg-[#141a2d] px-4 py-3 text-left">
-            <DialogTitle className="flex items-center gap-2 text-sm font-extrabold text-white">
-              {activePelican ? <ModelIcon name={activePelican.name} org={activePelican.org} size="sm" /> : null}
-              <span>{activePelican ? `${activePelican.name} · 鹈鹕骑自行车（原版交互 SVG）` : ''}</span>
-            </DialogTitle>
-          </DialogHeader>
-          <div className="h-[min(76vh,650px)] bg-[#eef4f7]">
-            {activePelican?.pelicanUrl ? (
-              <iframe
-                src={activePelican.pelicanUrl}
-                title={`${activePelican.name} 鹈鹕骑自行车全屏预览`}
-                sandbox="allow-scripts"
-                className="block size-full border-0"
-              />
-            ) : null}
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Remaining 11 Models Compact Cinema Grid */}
+      <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {gallery.map((m) => renderCinemaCard(m, false))}
+      </div>
     </section>
   );
 }

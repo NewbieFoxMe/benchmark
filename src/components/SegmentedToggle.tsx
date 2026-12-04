@@ -28,7 +28,7 @@ export function SegmentedToggle<T extends string>({
       }}
       aria-label={ariaLabel}
       className={cn(
-        'inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-slate-400/20 bg-background/75 p-0.5',
+        'inline-flex flex-wrap items-center gap-1 rounded-full border border-border bg-muted/75 p-0.5',
         className,
       )}
     >
@@ -36,7 +36,7 @@ export function SegmentedToggle<T extends string>({
         <ToggleGroupItem
           key={opt.value}
           value={opt.value}
-          className="h-7 rounded-md px-2.5 text-[11.5px] font-bold tabular-nums text-slate-400 hover:bg-white/5 hover:text-white data-[state=on]:bg-gradient-to-r data-[state=on]:from-violet-600 data-[state=on]:to-blue-500 data-[state=on]:text-white data-[state=on]:shadow-[0_2px_10px_rgba(124,92,255,0.35)]"
+          className="h-7 rounded-full! px-3 text-[11.5px] font-bold tabular-nums text-muted-foreground hover:bg-background/60 hover:text-foreground data-[state=on]:bg-gradient-to-r data-[state=on]:from-violet-600 data-[state=on]:to-blue-500 data-[state=on]:text-white data-[state=on]:shadow-sm"
         >
           {opt.label}
         </ToggleGroupItem>

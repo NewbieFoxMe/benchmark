@@ -1,37 +1,55 @@
 import { useMemo, useState } from 'react';
 import type { ChartConfiguration } from 'chart.js';
+import { LayoutGrid, Table2 } from 'lucide-react';
+import { cn } from 'cn';
 import { ChartCanvas } from '@/components/ChartCanvas';
 import { FilterSelect } from '@/components/FilterSelect';
-import { MetricBar } from '@/components/MetricBar';
-import { ModelIdentity, ToneBadge } from '@/components/ModelIdentity';
+import { ModelIcon, ModelIdentity, ToneBadge } from '@/components/ModelIdentity';
 import { SearchInput } from '@/components/SearchInput';
 import { SectionHeader } from '@/components/SectionHeader';
 import { SegmentedToggle } from '@/components/SegmentedToggle';
 import { Card } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { CHART_THEME, barIconsPlugin, darkTooltip, inlineValuePlugin } from '@/lib/chart-kit';
+import {
+  CHART_ANIM,
+  chartTooltip,
+  crosshairPlugin,
+  curvePeakIconsPlugin,
+  frontierGlowPlugin,
+  getChartTheme,
+} from '@/lib/chart-kit';
 import {
   MODEL_PALETTE,
   SERVING_Y_METRICS,
   computeSloRanking,
   filterServingCurves,
   fmtCompact,
+  fmtInt,
   fmtNum,
   fmtPct,
   fmtUsd,
 } from '@/lib/data-model';
+import { useTheme } from '@/lib/theme';
 import type { ServingCurve, ServingDataset, ServingPoint, ServingYMetric } from '@/lib/types';
 
 const X_LOG_TICKS = new Set([20, 30, 50, 75, 100, 150, 200, 300, 500, 800]);
 
-export function ServingSection({ dataset }: { dataset: ServingDataset }) {
+export function ServingSection({
+  dataset,
+  onSelectModel,
+}: {
+  dataset: ServingDataset;
+  onSelectModel: (modelId: string) => void;
+}) {
+  const { isDark } = useTheme();
   const [slo, setSlo] = useState(30);
   const [hardwareTier, setHardwareTier] = useState('flagship');
   const [specGroup, setSpecGroup] = useState('all');
   const [yMetric, setYMetric] = useState<ServingYMetric>('usdPerGpuHour');
   const [xScale, setXScale] = useState<'logarithmic' | 'linear'>('logarithmic');
   const [curveLimit, setCurveLimit] = useState('top8');
+  const [viewMode, setViewMode] = useState<'tiles' | 'table'>('tiles');
   const [query, setQuery] = useState('');
 
   const tiersById = useMemo(() => new Map(dataset.hardwareTiers.map((t) => [t.id, t])), [dataset.hardwareTiers]);
@@ -47,9 +65,9 @@ export function ServingSection({ dataset }: { dataset: ServingDataset }) {
     [dataset.curves, hardwareTier, specGroup, query],
   );
   const ranking = useMemo(() => computeSloRanking(curves, slo), [curves, slo]);
-  const maxUsd = useMemo(() => (ranking.length ? Math.max(...ranking.map((r) => r.point.usdPerGpuHour)) : 1), [ranking]);
 
   const curveConfig = useMemo<ChartConfiguration>(() => {
+    const t = getChartTheme(isDark);
     const yMeta = SERVING_Y_METRICS[yMetric];
     const rankOrder = new Map(ranking.map((r, i) => [r.curveId, i]));
     const ordered = [...curves].sort(
@@ -89,32 +107,33 @@ export function ServingSection({ dataset }: { dataset: ServingDataset }) {
             showLine: pts.length > 1,
             borderColor: col,
             backgroundColor: col,
-            borderWidth: 2.4,
-            pointRadius: 4,
-            pointHoverRadius: 7,
-            tension: 0.16,
+            borderWidth: 2.6,
+            pointRadius: 3.8,
+            pointHoverRadius: 7.5,
+            tension: 0.3,
           };
         }),
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: false,
+        animation: CHART_ANIM,
+        layout: { padding: { top: 14, right: 16, bottom: 8, left: 6 } },
         onHover: (_e, active, chart) => {
           const next = active.length ? active[0].datasetIndex : -1;
           if (next === focusedIdx) return;
           focusedIdx = next;
           chart.data.datasets.forEach((ds, i) => {
             const dim = focusedIdx >= 0 && i !== focusedIdx;
-            ds.borderColor = dim ? `${baseColors[i]}33` : baseColors[i];
-            ds.backgroundColor = dim ? `${baseColors[i]}33` : baseColors[i];
-            ds.borderWidth = i === focusedIdx ? 3.8 : 2.4;
+            ds.borderColor = dim ? `${baseColors[i]}2b` : baseColors[i];
+            ds.backgroundColor = dim ? `${baseColors[i]}2b` : baseColors[i];
+            ds.borderWidth = i === focusedIdx ? 4.2 : 2.6;
           });
           chart.update('none');
         },
         plugins: {
-          legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, padding: 10, font: { size: 11 }, color: CHART_THEME.label } },
-          tooltip: darkTooltip({
+          legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, padding: 12, font: { size: 11 }, color: t.label } },
+          tooltip: chartTooltip(isDark, {
             callbacks: {
               title: ([it]) => (it.raw as { curve?: ServingCurve })?.curve?.model ?? '',
               label: (it) => {
@@ -136,17 +155,17 @@ export function ServingSection({ dataset }: { dataset: ServingDataset }) {
             type: xScale,
             min: isLog ? 14 : 0,
             max: isLog ? 1000 : undefined,
-            title: { display: true, text: `P90 交互速度（tok/s/用户${isLog ? ' · 对数刻度' : ''}）`, color: CHART_THEME.muted, font: { size: 11, weight: 'bold' } },
-            grid: { color: CHART_THEME.grid },
+            title: { display: true, text: `P90 交互速度（tok/s/用户${isLog ? ' · 对数刻度' : ''}）`, color: t.muted, font: { size: 11, weight: 'bold' } },
+            grid: { display: false },
             border: { display: false },
-            ticks: { color: CHART_THEME.tick, font: { size: 10.5 }, callback: (v) => (isLog ? (X_LOG_TICKS.has(Number(v)) ? String(v) : '') : String(v)) },
+            ticks: { color: t.tick, font: { size: 10.5 }, callback: (v) => (isLog ? (X_LOG_TICKS.has(Number(v)) ? String(v) : '') : String(v)) },
           },
           y: {
             beginAtZero: true,
-            title: { display: true, text: `${yMeta.label}（${yMeta.unit}）`, color: CHART_THEME.muted, font: { size: 11, weight: 'bold' } },
-            grid: { color: CHART_THEME.grid },
-            border: { display: false },
-            ticks: { color: CHART_THEME.tick, font: { size: 11 }, callback: (v) => (yMetric === 'usdPerGpuHour' ? `$${v}` : fmtCompact(Number(v))) },
+            title: { display: true, text: `${yMeta.label}（${yMeta.unit}）`, color: t.muted, font: { size: 11, weight: 'bold' } },
+            grid: { color: t.grid, tickLength: 0 },
+            border: { display: false, dash: [3, 4] },
+            ticks: { color: t.tick, font: { size: 11 }, padding: 8, callback: (v) => (yMetric === 'usdPerGpuHour' ? `$${v}` : fmtCompact(Number(v))) },
           },
         },
       },
@@ -159,7 +178,11 @@ export function ServingSection({ dataset }: { dataset: ServingDataset }) {
             if (x < left || x > right) return;
             const ctx = chart.ctx;
             ctx.save();
-            ctx.strokeStyle = 'rgba(167, 139, 250, 0.78)';
+            // Softly shade the below-SLO region on the left so compliant curves stand out
+            ctx.fillStyle = t.sloDim;
+            ctx.fillRect(left, top, Math.max(0, x - left), bottom - top);
+
+            ctx.strokeStyle = isDark ? 'rgba(167, 139, 250, 0.8)' : 'rgba(109, 74, 255, 0.7)';
             ctx.lineWidth = 1.6;
             ctx.setLineDash([4, 4]);
             ctx.beginPath();
@@ -167,90 +190,56 @@ export function ServingSection({ dataset }: { dataset: ServingDataset }) {
             ctx.lineTo(x, bottom);
             ctx.stroke();
             ctx.setLineDash([]);
-            ctx.fillStyle = 'rgba(139, 110, 255, 0.25)';
-            ctx.fillRect(x + 4, top + 3, 56, 18);
-            ctx.fillStyle = '#ddd6fe';
+            ctx.beginPath();
+            ctx.roundRect(x + 6, top + 6, 62, 20, 99);
+            ctx.fillStyle = isDark ? 'rgba(139, 110, 255, 0.28)' : 'rgba(109, 74, 255, 0.14)';
+            ctx.fill();
+            ctx.fillStyle = isDark ? '#e9ddff' : '#5b21b6';
             ctx.font = '800 10.5px ui-monospace, monospace';
-            ctx.fillText(`SLO ${slo}`, x + 9, top + 15);
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`SLO ≥ ${slo}`, x + 13, top + 16);
             ctx.restore();
           },
         },
+        frontierGlowPlugin('srvLeaderGlow', isDark, 0),
+        crosshairPlugin(
+          'srvCrosshair',
+          isDark,
+          (v) => `${Math.round(v)} t/s`,
+          (v) => (yMetric === 'usdPerGpuHour' ? `$${v.toFixed(1)}` : yMetric === 'ttftP90' ? `${v.toFixed(1)}s` : fmtCompact(v)),
+        ),
+        curvePeakIconsPlugin('srvPeakIcons', (idx) => {
+          const c = shown[idx];
+          return c ? { name: c.model, org: c.org, color: baseColors[idx] } : null;
+        }),
       ],
     };
-  }, [curveLimit, curves, hardwareTier, ranking, slo, tiersById, xScale, yMetric]);
-
-  const rankConfig = useMemo<ChartConfiguration>(() => {
-    const top = ranking.slice(0, 14);
-    return {
-      type: 'bar',
-      data: {
-        labels: top.map((r) => r.model),
-        datasets: [
-          {
-            data: top.map((r) => r.point.usdPerGpuHour),
-            backgroundColor: top.map((r) => `${colorOf(r.model)}dd`),
-            borderColor: top.map((r) => colorOf(r.model)),
-            borderWidth: 1,
-            borderRadius: 5,
-            barThickness: 17,
-          },
-        ],
-      },
-      options: {
-        indexAxis: 'y',
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: false,
-        layout: { padding: { right: 52 } },
-        plugins: {
-          legend: { display: false },
-          tooltip: darkTooltip({
-            displayColors: false,
-            callbacks: {
-              label: (it) => {
-                const r = top[it.dataIndex];
-                return `${fmtUsd(r.point.usdPerGpuHour, 2)}/卡·时 · P90 ${fmtNum(r.point.p90Interactivity, 1)} tok/s · C${r.point.concurrency}`;
-              },
-            },
-          }),
-        },
-        scales: {
-          x: { beginAtZero: true, grid: { color: CHART_THEME.grid }, border: { display: false }, ticks: { color: CHART_THEME.tick, font: { size: 11 }, callback: (v) => `$${v}` } },
-          y: { grid: { display: false }, border: { display: false }, ticks: { color: CHART_THEME.label, font: { size: 11 }, autoSkip: false, padding: 26 } },
-        },
-      },
-      plugins: [
-        barIconsPlugin('srvRankIcons', (i) => {
-          const r = top[i];
-          return r ? { name: r.model, org: r.org, ring: colorOf(r.model) } : null;
-        }, { radius: 9, offset: 13 }),
-        inlineValuePlugin('rankBarValues', (v) => fmtUsd(v, 2)),
-      ],
-    };
-  }, [ranking]);
+  }, [curveLimit, curves, hardwareTier, isDark, ranking, slo, tiersById, xScale, yMetric]);
 
   return (
     <section id="serving" aria-labelledby="serving-title" className="mb-14 scroll-mt-[72px]">
       <SectionHeader
-        index="03 / SELF-HOSTED SERVING"
-        title="自部署吞吐与卡时费实测"
+        index="02 / SELF-HOSTED TELEMETRY"
+        title="自部署吞吐与卡时费遥测"
         titleId="serving-title"
-        description="16 个开放权重模型在多档自部署算力环境下的实测吞吐与卡时费曲线，按 P90 交互速度 SLO 门槛筛选实测达标测点。"
+        description="全宽交互式吞吐曲线 + 高密度硬件遥测卡片矩阵，按 P90 交互速度 SLO 门槛动态筛选实测达标测点。"
       />
 
-      <Card className="gap-0 overflow-hidden bg-gradient-to-b from-[#111727]/95 to-[#0d121f]/95 py-0">
-        <div className="flex flex-wrap items-center gap-2.5 border-b border-border/60 bg-violet-500/8 px-4 py-2.5">
-          <span className="text-xs font-extrabold whitespace-nowrap text-violet-300">SLO 门槛 · P90 交互速度 ≥</span>
+      <Card className="gap-0 overflow-hidden bg-card/95 py-0 shadow-sm">
+        {/* SLO Strip */}
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-border bg-primary/6 px-4 py-2.5">
+          <span className="text-xs font-extrabold whitespace-nowrap text-primary">SLO 门槛 · P90 交互速度 ≥</span>
           <SegmentedToggle
             value={String(slo)}
             onValueChange={(v) => setSlo(Number(v))}
             ariaLabel="选择 P90 交互速度 SLO"
             options={dataset.sloLevels.map((lv) => ({ value: String(lv), label: String(lv) }))}
           />
-          <span className="ml-auto text-[11px] text-slate-400">tok/s/用户（按实测达标测点排行）</span>
+          <span className="ml-auto text-[11px] text-muted-foreground">tok/s/用户 · 按实测达标点排序</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 border-b border-border/70 bg-[#141b2d]/75 px-4 py-2.5">
+        {/* Filter Bar */}
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-border bg-muted/40 px-4 py-2.5">
           <SearchInput value={query} onChange={setQuery} placeholder="搜索模型或机构…" ariaLabel="搜索模型或机构" />
           <FilterSelect
             label="算力档位"
@@ -260,7 +249,7 @@ export function ServingSection({ dataset }: { dataset: ServingDataset }) {
             options={[...dataset.hardwareTiers.map((t) => ({ value: t.id, label: t.label })), { value: 'all', label: '全部算力档位' }]}
           />
           <FilterSelect
-            label="投机"
+            label="解码"
             value={specGroup}
             onValueChange={setSpecGroup}
             widthClass="min-w-[110px]"
@@ -286,7 +275,7 @@ export function ServingSection({ dataset }: { dataset: ServingDataset }) {
             label="横轴"
             value={xScale}
             onValueChange={(v) => setXScale(v as 'logarithmic' | 'linear')}
-            widthClass="min-w-[98px]"
+            widthClass="min-w-[96px]"
             options={[
               { value: 'logarithmic', label: '对数刻度' },
               { value: 'linear', label: '线性刻度' },
@@ -296,48 +285,132 @@ export function ServingSection({ dataset }: { dataset: ServingDataset }) {
             label="曲线"
             value={curveLimit}
             onValueChange={setCurveLimit}
-            widthClass="min-w-[172px]"
+            widthClass="min-w-[164px]"
             options={[
-              { value: 'top8', label: '精选 Top 8 + 12-02 新测' },
+              { value: 'top8', label: '精选 Top 8 + 12-02' },
               { value: 'all', label: '全部模型曲线' },
             ]}
           />
-          <span className="ml-auto text-[11.5px] font-semibold tabular-nums text-slate-400">
-            {ranking.length} 模型达标 / {curves.length} 条曲线
+        </div>
+
+        {/* Full-Width Luminous Curve Canvas */}
+        <div className="p-4 pb-3">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-sm font-extrabold text-foreground">{SERVING_Y_METRICS[yMetric].label} vs P90 交互速度曲线</h3>
+            <span className="text-[11px] text-muted-foreground">悬停单条曲线自动高亮 · 垂直虚线为当前 SLO {slo} 门槛</span>
+          </div>
+          <ChartCanvas config={curveConfig} className="h-[390px]" ariaLabel="自部署卡时费与交互速度曲线" />
+        </div>
+
+        {/* Telemetry Tile Grid OR Table Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-y border-border bg-muted/35 px-4 py-2">
+          <span className="text-xs font-extrabold text-foreground">
+            SLO ≥ {slo} 实测达标榜（{ranking.length} / {curves.length} 模型）
           </span>
+          <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-background/70 p-0.5 text-[11px] font-bold">
+            <button
+              type="button"
+              onClick={() => setViewMode('tiles')}
+              className={cn(
+                'inline-flex items-center gap-1 rounded-md px-2 py-1 transition',
+                viewMode === 'tiles' ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <LayoutGrid className="size-3" />遥测卡片
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={cn(
+                'inline-flex items-center gap-1 rounded-md px-2 py-1 transition',
+                viewMode === 'table' ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              <Table2 className="size-3" />明细表
+            </button>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 divide-y divide-border/60 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:divide-x lg:divide-y-0">
-          <div className="p-4">
-            <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-sm font-extrabold text-white">{SERVING_Y_METRICS[yMetric].label} vs P90 交互速度曲线</h3>
-              <span className="text-[11px] text-slate-400">悬停单条曲线自动高亮 · 垂直虚线为当前 SLO 门槛</span>
-            </div>
-            <ChartCanvas config={curveConfig} className="h-[430px]" ariaLabel="自部署卡时费与交互速度曲线" />
-          </div>
-          <div className="p-4">
-            <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="text-sm font-extrabold text-white">SLO ≥ {slo} 实测达标排行</h3>
-              <span className="text-[11px] text-slate-400">按最高实测 $/卡·时 降序</span>
-            </div>
-            <ChartCanvas config={rankConfig} className="h-[430px]" ariaLabel="SLO 达标实测卡时费条形图" />
-          </div>
-        </div>
+        {ranking.length === 0 ? (
+          <p className="py-10 text-center text-xs text-muted-foreground">当前筛选与 SLO 条件下没有实测达标点，请调低 SLO 门槛或放宽筛选。</p>
+        ) : viewMode === 'tiles' ? (
+          <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
+            {ranking.map((r, idx) => {
+              const p = r.point;
+              const accent = colorOf(r.model);
+              const isNew = r.measuredDate >= '2026-12-01';
+              return (
+                <button
+                  key={r.curveId}
+                  type="button"
+                  onClick={() => onSelectModel(r.modelId)}
+                  className="group relative flex flex-col gap-2.5 overflow-hidden rounded-xl border border-border bg-background/60 p-3.5 text-left transition hover:-translate-y-0.5 hover:border-primary/55 hover:bg-card hover:shadow-sm"
+                >
+                  <span className="absolute inset-x-0 top-0 h-[2.5px]" style={{ background: accent }} />
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={cn(
+                        'grid size-6 shrink-0 place-items-center rounded-md text-[11px] font-black tabular-nums',
+                        idx === 0 && 'bg-amber-400 text-slate-950',
+                        idx === 1 && 'bg-slate-300 text-slate-950',
+                        idx === 2 && 'bg-orange-500 text-white',
+                        idx > 2 && 'bg-muted text-muted-foreground',
+                      )}
+                    >
+                      {idx + 1}
+                    </span>
+                    <ModelIcon name={r.model} org={r.org} size="sm" />
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-xs font-extrabold text-foreground">{r.model}</div>
+                      <div className="truncate text-[10px] text-muted-foreground">{r.org} · {tiersById.get(r.hardwareTier)?.shortLabel}</div>
+                    </div>
+                    {isNew ? <ToneBadge tone="emerald">12-02</ToneBadge> : null}
+                  </div>
 
-        {ranking.length > 0 ? (
-          <ScrollArea className="h-[440px] w-full border-t border-border/60">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div>
+                      <span className="text-2xl font-black tracking-tight tabular-nums text-foreground">
+                        {fmtUsd(p.usdPerGpuHour, 2)}
+                      </span>
+                      <span className="ml-1 text-[10.5px] font-semibold text-muted-foreground">/卡·时</span>
+                    </div>
+                    <span className="rounded-md bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] font-bold text-muted-foreground">
+                      C{p.concurrency}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-1.5 border-t border-border/60 pt-2 text-center text-[10.5px]">
+                    <div>
+                      <div className="text-[9.5px] text-muted-foreground">单卡输出</div>
+                      <div className="font-bold tabular-nums text-foreground">{fmtInt(p.outputTpsPerGpu)}</div>
+                    </div>
+                    <div>
+                      <div className="text-[9.5px] text-muted-foreground">P90 交互</div>
+                      <div className="font-bold tabular-nums text-sky-600 dark:text-sky-400">{fmtNum(p.p90Interactivity, 1)}</div>
+                    </div>
+                    <div>
+                      <div className="text-[9.5px] text-muted-foreground">TTFT P90</div>
+                      <div className="font-bold tabular-nums text-foreground">{fmtNum(p.ttftP90, 2)}s</div>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <ScrollArea className="h-[420px] w-full">
             <Table>
-              <TableHeader className="sticky top-0 z-10 bg-[#131a2c]">
+              <TableHeader className="sticky top-0 z-10 bg-muted/90 backdrop-blur-xs">
                 <TableRow className="border-border hover:bg-transparent">
-                  <TableHead className="text-[11px] font-bold text-slate-400">模型 / 机构</TableHead>
-                  <TableHead className="text-[11px] font-bold text-slate-400">算力档位</TableHead>
-                  <TableHead className="text-[11px] font-bold text-slate-400">解码配置</TableHead>
-                  <TableHead className="text-right text-[11px] font-bold text-slate-400">实测 $/卡·时</TableHead>
-                  <TableHead className="text-right text-[11px] font-bold text-slate-400">单卡输出</TableHead>
-                  <TableHead className="text-right text-[11px] font-bold text-slate-400">P90 交互</TableHead>
-                  <TableHead className="text-right text-[11px] font-bold text-slate-400">TTFT P90</TableHead>
-                  <TableHead className="text-right text-[11px] font-bold text-slate-400">缓存命中</TableHead>
-                  <TableHead className="text-[11px] font-bold text-slate-400">并发 · 并行配置</TableHead>
+                  <TableHead className="text-[11px] font-bold text-muted-foreground">模型 / 机构</TableHead>
+                  <TableHead className="text-[11px] font-bold text-muted-foreground">算力档位</TableHead>
+                  <TableHead className="text-[11px] font-bold text-muted-foreground">解码配置</TableHead>
+                  <TableHead className="text-right text-[11px] font-bold text-muted-foreground">实测 $/卡·时</TableHead>
+                  <TableHead className="text-right text-[11px] font-bold text-muted-foreground">单卡输出</TableHead>
+                  <TableHead className="text-right text-[11px] font-bold text-muted-foreground">P90 交互</TableHead>
+                  <TableHead className="text-right text-[11px] font-bold text-muted-foreground">TTFT P90</TableHead>
+                  <TableHead className="text-right text-[11px] font-bold text-muted-foreground">缓存命中</TableHead>
+                  <TableHead className="text-[11px] font-bold text-muted-foreground">并发 · 配置</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -345,7 +418,11 @@ export function ServingSection({ dataset }: { dataset: ServingDataset }) {
                   const p = r.point;
                   const tierTone = r.hardwareTier === 'flagship' ? 'indigo' : r.hardwareTier === 'standard' ? 'blue' : 'slate';
                   return (
-                    <TableRow key={r.curveId} className="border-border/50 hover:bg-violet-500/8">
+                    <TableRow
+                      key={r.curveId}
+                      onClick={() => onSelectModel(r.modelId)}
+                      className="cursor-pointer border-border/50 hover:bg-primary/6"
+                    >
                       <TableCell>
                         <ModelIdentity
                           name={r.model}
@@ -355,15 +432,15 @@ export function ServingSection({ dataset }: { dataset: ServingDataset }) {
                         />
                       </TableCell>
                       <TableCell><ToneBadge tone={tierTone}>{tiersById.get(r.hardwareTier)?.shortLabel ?? r.hardwareTier}</ToneBadge></TableCell>
-                      <TableCell className="text-xs font-medium text-slate-300">{dataset.specLabels[r.specGroup] ?? r.specGroup}</TableCell>
-                      <TableCell className="text-right"><MetricBar value={fmtUsd(p.usdPerGpuHour, 2)} ratio={p.usdPerGpuHour / maxUsd} tone="blue" /></TableCell>
+                      <TableCell className="text-xs text-muted-foreground">{dataset.specLabels[r.specGroup] ?? r.specGroup}</TableCell>
+                      <TableCell className="text-right font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">{fmtUsd(p.usdPerGpuHour, 2)}</TableCell>
                       <TableCell className="text-right tabular-nums">{fmtNum(p.outputTpsPerGpu, 1)}</TableCell>
                       <TableCell className="text-right tabular-nums">{fmtNum(p.p90Interactivity, 1)}</TableCell>
                       <TableCell className="text-right tabular-nums">{fmtNum(p.ttftP90, 2)} s</TableCell>
                       <TableCell className="text-right tabular-nums">{fmtPct(p.cacheHitRatio, 1)}</TableCell>
                       <TableCell>
-                        <div className="font-semibold text-slate-200">C{p.concurrency} · {p.layout}</div>
-                        <div className="text-[10.5px] text-slate-400">{p.shape}</div>
+                        <div className="font-semibold text-foreground">C{p.concurrency} · {p.layout}</div>
+                        <div className="text-[10.5px] text-muted-foreground">{p.shape}</div>
                       </TableCell>
                     </TableRow>
                   );
@@ -371,14 +448,7 @@ export function ServingSection({ dataset }: { dataset: ServingDataset }) {
               </TableBody>
             </Table>
           </ScrollArea>
-        ) : (
-          <p className="py-8 text-center text-xs text-slate-400">当前筛选与 SLO 条件下没有实测达标点，请调低 SLO 门槛或放宽筛选条件。</p>
         )}
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 bg-[#0a0e18]/75 px-4 py-2.5 text-[11.5px] text-slate-400">
-          <span>卡时费按各模型官方 API 标价折算单卡每小时 Token 产出价值</span>
-          <a href="#pelican" className="font-bold text-violet-300 hover:underline">查看鹈鹕画廊 ↓</a>
-        </div>
       </Card>
     </section>
   );
