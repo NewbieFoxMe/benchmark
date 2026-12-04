@@ -8,7 +8,6 @@ const NAV_ITEMS = [
   { href: '#serving', label: '自部署卡时费' },
   { href: '#fun', label: '趣味检测' },
   { href: '#pelican', label: '鹈鹕画廊' },
-  { href: '#arena', label: 'Arena 参照' },
 ];
 
 export function SiteHeader({ updatedLabel, ready }: { updatedLabel: string; ready: boolean }) {

@@ -68,7 +68,7 @@ export function FunSection({ dataset }: { dataset: CapabilityDataset }) {
   }, [activePelican, globalPaused]);
 
   return (
-    <section id="fun" aria-labelledby="fun-title" className="mb-14 scroll-mt-[72px]">
+    <section id="fun" aria-labelledby="fun-title" className="scroll-mt-[72px]">
       <SectionHeader
         index="04 / SANITY & CREATIVE"
         title="社区趣味检测与鹈鹕画廊"

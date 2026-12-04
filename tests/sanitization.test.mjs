@@ -41,7 +41,7 @@ async function walk(dir) {
 
 test('repository contains zero concrete hardware model names or internal endpoints', async () => {
   const files = (await walk(ROOT)).filter(
-    (f) => !f.endsWith('tests/sanitization.test.mjs') && !f.endsWith('public/data/arena-text.json') && !f.endsWith('package-lock.json'),
+    (f) => !f.endsWith('tests/sanitization.test.mjs') && !f.endsWith('package-lock.json'),
   );
   assert.ok(files.length >= 20, `expected >= 20 files scanned, got ${files.length}`);
 
@@ -61,7 +61,7 @@ test('public web assets and app source contain zero GitHub repo links', async ()
     ...(await walk(join(ROOT, 'public'))),
     ...(await walk(join(ROOT, 'src'))),
     join(ROOT, 'index.html'),
-  ].filter((f) => !f.endsWith('public/data/arena-text.json'));
+  ];
   const hits = [];
   for (const file of webFiles) {
     const content = await readFile(file, 'utf8');

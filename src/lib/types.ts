@@ -1,7 +1,6 @@
 export type CapabilityDim = 'total' | 'agent' | 'code' | 'long_context' | 'math';
 export type ServingYMetric = 'usdPerGpuHour' | 'outputTpsPerGpu' | 'ttftP90';
 export type SweepMetric = 'throughput' | 'ttft' | 'decode' | 'e2e';
-export type AccessType = 'open-weight' | 'proprietary' | 'unknown';
 
 export interface CapabilityModel {
   id: string;
@@ -120,28 +119,4 @@ export interface ServingDataset {
   specLabels: Record<string, string>;
   curves: ServingCurve[];
   engineSweep: EngineSweep;
-}
-
-export interface ArenaModel {
-  rank: number;
-  name: string;
-  organization: string;
-  license: string;
-  rating: number;
-  ratingLower: number;
-  ratingUpper: number;
-  votes: number;
-}
-
-export interface ArenaDataset {
-  source: {
-    name: string;
-    url: string;
-    datasetUrl: string;
-    license: string;
-    revision: string;
-    publishedAt: string;
-    retrievedAt: string;
-  };
-  models: ArenaModel[];
 }

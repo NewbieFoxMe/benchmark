@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { isValidArenaDataset } from '@/lib/arena-data';
 import { preloadModelIcons } from '@/lib/chart-kit';
 import { fmtDate, isValidCapabilityDataset, isValidServingDataset } from '@/lib/data-model';
-import type { ArenaDataset, CapabilityDataset, ServingDataset } from '@/lib/types';
-import { ArenaSection } from '@/sections/ArenaSection';
+import type { CapabilityDataset, ServingDataset } from '@/lib/types';
 import { CapabilitySection } from '@/sections/CapabilitySection';
 import { EconomicsSection } from '@/sections/EconomicsSection';
 import { FunSection } from '@/sections/FunSection';
@@ -21,7 +19,6 @@ async function fetchJson(url: string) {
 export function App() {
   const [cap, setCap] = useState<CapabilityDataset | null>(null);
   const [srv, setSrv] = useState<ServingDataset | null>(null);
-  const [arena, setArena] = useState<ArenaDataset | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -29,16 +26,13 @@ export function App() {
     Promise.allSettled([
       fetchJson('/data/capability.json'),
       fetchJson('/data/serving.json'),
-      fetchJson('/data/arena-text.json'),
-    ]).then(([capRes, srvRes, arenaRes]) => {
+    ]).then(([capRes, srvRes]) => {
       if (!active) return;
       const c = capRes.status === 'fulfilled' && isValidCapabilityDataset(capRes.value) ? capRes.value : null;
       const s = srvRes.status === 'fulfilled' && isValidServingDataset(srvRes.value) ? srvRes.value : null;
-      const a = arenaRes.status === 'fulfilled' && isValidArenaDataset(arenaRes.value) ? arenaRes.value : null;
       preloadModelIcons([...(c?.models ?? []), ...(s?.curves ?? [])]);
       setCap(c);
       setSrv(s);
-      setArena(a);
       setLoading(false);
     });
     return () => {
@@ -66,7 +60,6 @@ export function App() {
           {cap ? <EconomicsSection dataset={cap} /> : null}
           {srv ? <ServingSection dataset={srv} /> : null}
           {cap ? <FunSection dataset={cap} /> : null}
-          {!loading ? <ArenaSection payload={arena} /> : null}
         </div>
       </main>
 
