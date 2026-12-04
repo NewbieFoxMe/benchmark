@@ -120,7 +120,7 @@ export function FunSection({
                 <Maximize2 className="size-2.5" />
               </span>
               <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center gap-1.5 bg-gradient-to-t from-slate-950/90 via-slate-950/55 to-transparent px-2 pt-4 pb-1.5">
-                <ModelIcon name={m.name} org={m.org} size="xs" className="size-3.5" />
+                <ModelIcon name={m.name} org={m.org} size="xs" onDark />
                 <span className="truncate text-[10.5px] font-bold text-white">{m.name}</span>
               </div>
             </button>

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <rect x="2" y="2" width="20" height="20" rx="5.5" fill="#181b28"/>
-  <path d="M6.5 8.5h11v2.1h-4.4v6.9h-2.2v-6.9H6.5V8.5Z" fill="#fff"/>
-  <circle cx="16.3" cy="15.8" r="1.7" fill="#7c5cff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+  <title>Thinking Machines</title>
+  <path d="M3 4.5h18v3.4h-7.2V20h-3.6V7.9H3V4.5Z"/>
+  <circle cx="18.2" cy="17.8" r="2.6" fill="#7c5cff"/>
 </svg>

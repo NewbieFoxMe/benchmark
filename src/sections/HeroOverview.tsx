@@ -230,7 +230,7 @@ export function HeroOverview({
       plugins: [
         frontierGlowPlugin('heroSrvLeaderGlow', isDark, 0),
         crosshairPlugin('heroSrvCrosshair', isDark, (v) => `${Math.round(v)} t/s`, (v) => `$${v.toFixed(1)}`),
-        curvePeakIconsPlugin('heroSrvPeakIcons', (idx) => {
+        curvePeakIconsPlugin('heroSrvPeakIcons', isDark, (idx) => {
           const c = topCurves[idx];
           return c ? { name: c.model, org: c.org, color: MODEL_PALETTE[idx % MODEL_PALETTE.length] } : null;
         }),

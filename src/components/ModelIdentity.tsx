@@ -1,32 +1,41 @@
 import type { ReactNode } from 'react';
 import { cn } from 'cn';
 import { Badge } from '@/components/ui/badge';
-import { modelIconUrl } from '@/lib/model-icons';
+import { modelIconMeta, type IconDarkMode } from '@/lib/model-icons';
 
 const ICON_SIZES = {
-  xs: 'size-4 rounded-[4px] p-[2px]',
-  sm: 'size-[18px] rounded-[5px] p-[2px]',
-  md: 'size-6 rounded-[7px] p-[3px]',
-  lg: 'size-[42px] rounded-xl p-1.5',
+  xs: 'size-3.5',
+  sm: 'size-[18px]',
+  md: 'size-5',
+  lg: 'size-9',
+};
+
+const DARK_FILTER_CLASSES: Record<IconDarkMode, { themed: string; forced: string }> = {
+  none: { themed: '', forced: '' },
+  invert: { themed: 'dark:invert', forced: 'invert' },
+  'invert-hue': { themed: 'dark:invert dark:hue-rotate-180', forced: 'invert hue-rotate-180' },
+  brighten: { themed: 'dark:brightness-[1.45] dark:saturate-110', forced: 'brightness-[1.45] saturate-110' },
 };
 
 export function ModelIcon({
   name,
   org = '',
   size = 'md',
+  onDark = false,
   className,
 }: {
   name: string;
   org?: string;
   size?: keyof typeof ICON_SIZES;
+  onDark?: boolean;
   className?: string;
 }) {
-  const url = modelIconUrl(name, org);
-  if (!url) {
+  const meta = modelIconMeta(name, org);
+  if (!meta) {
     return (
       <span
         className={cn(
-          'grid shrink-0 place-items-center bg-violet-500/15 text-[11px] font-extrabold text-violet-700 dark:text-violet-200',
+          'grid shrink-0 place-items-center rounded-md bg-violet-500/15 text-[11px] font-extrabold text-violet-700 dark:text-violet-200',
           ICON_SIZES[size],
           className,
         )}
@@ -36,46 +45,16 @@ export function ModelIcon({
       </span>
     );
   }
+  const filterClass = onDark ? DARK_FILTER_CLASSES[meta.darkMode].forced : DARK_FILTER_CLASSES[meta.darkMode].themed;
   return (
     <img
-      src={url}
+      src={meta.url}
       alt=""
       aria-hidden="true"
       loading={size === 'lg' ? 'eager' : 'lazy'}
       decoding="async"
-      className={cn(
-        'shrink-0 bg-white object-contain ring-1 ring-slate-900/10 shadow-xs dark:ring-white/25 dark:shadow-[0_2px_8px_rgba(0,0,0,0.45)]',
-        ICON_SIZES[size],
-        className,
-      )}
+      className={cn('shrink-0 object-contain', ICON_SIZES[size], filterClass, className)}
     />
-  );
-}
-
-export function ModelIdentity({
-  name,
-  org = '',
-  secondary,
-  badge,
-  size = 'md',
-}: {
-  name: string;
-  org?: string;
-  secondary?: string;
-  badge?: ReactNode;
-  size?: keyof typeof ICON_SIZES;
-}) {
-  return (
-    <div className="inline-flex min-w-0 items-center gap-2.5">
-      <ModelIcon name={name} org={org || secondary} size={size} />
-      <div className="min-w-0">
-        <div className="flex items-center gap-1.5 font-bold leading-tight text-foreground">
-          <span className="truncate">{name}</span>
-          {badge}
-        </div>
-        {secondary ? <div className="truncate text-[10.5px] leading-tight text-muted-foreground">{secondary}</div> : null}
-      </div>
-    </div>
   );
 }
 

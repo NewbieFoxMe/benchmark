@@ -187,7 +187,7 @@ export function ServingSection({
         },
         frontierGlowPlugin('srvLeaderGlow', isDark, 0),
         crosshairPlugin('srvCrosshair', isDark, (v) => `${Math.round(v)} t/s`, (v) => `$${v.toFixed(1)}`),
-        curvePeakIconsPlugin('srvPeakIcons', (idx) => {
+        curvePeakIconsPlugin('srvPeakIcons', isDark, (idx) => {
           const c = shown[idx];
           return c ? { name: c.model, org: c.org, color: baseColors[idx] } : null;
         }),

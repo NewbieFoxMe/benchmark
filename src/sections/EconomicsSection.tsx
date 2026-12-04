@@ -152,7 +152,7 @@ export function EconomicsSection({
         <Card className="flex flex-col gap-2 bg-card/95 p-4 shadow-sm lg:col-span-7">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="text-sm font-extrabold text-foreground">思考占比 vs 输出总量 · 厂商气泡图</h3>
-            <span className="text-[11px] text-muted-foreground">气泡越大越贵 · 绿环为低成本梯队</span>
+            <span className="text-[11px] text-muted-foreground">图标越大越贵 · 绿光为低成本梯队</span>
           </div>
           <ChartCanvas config={bubbleConfig} className="min-h-[385px] flex-1" ariaLabel="推理思考占比与输出总量气泡图" />
         </Card>

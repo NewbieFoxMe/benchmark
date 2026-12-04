@@ -20,7 +20,7 @@ import {
   type TooltipCallbacks,
   type TooltipOptions,
 } from 'chart.js';
-import { modelIconUrl } from './model-icons';
+import { modelIconMeta, modelIconUrl, type IconDarkMode } from './model-icons';
 
 Chart.register(
   BarController,
@@ -156,6 +156,13 @@ export function getLoadedIcon(name: string, org = ''): HTMLImageElement | null {
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
 
+const CANVAS_DARK_FILTER: Record<IconDarkMode, string> = {
+  none: 'none',
+  invert: 'invert(1)',
+  'invert-hue': 'invert(1) hue-rotate(180deg)',
+  brighten: 'brightness(1.45) saturate(1.1)',
+};
+
 export function drawIconBadge(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement | null,
@@ -164,36 +171,34 @@ export function drawIconBadge(
   radius: number,
   ringColor = '#8b6eff',
   glow = false,
+  isDark = true,
+  darkMode: IconDarkMode = 'none',
 ) {
   ctx.save();
   if (glow) {
-    // Soft ambient outer aura ring
+    // Soft borderless radial aura for Pareto/sweet-spot highlights
+    const aura = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 1.7);
+    aura.addColorStop(0, `${ringColor}${isDark ? '52' : '38'}`);
+    aura.addColorStop(0.55, `${ringColor}${isDark ? '1c' : '12'}`);
+    aura.addColorStop(1, `${ringColor}00`);
     ctx.beginPath();
-    ctx.arc(cx, cy, radius + 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = `${ringColor}28`;
+    ctx.arc(cx, cy, radius * 1.7, 0, Math.PI * 2);
+    ctx.fillStyle = aura;
     ctx.fill();
   }
-  ctx.shadowColor = glow ? ringColor : 'rgba(15, 23, 42, 0.28)';
-  ctx.shadowBlur = glow ? 14 : 7;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff';
-  ctx.fill();
-  ctx.lineWidth = glow ? 2.4 : 1.7;
-  ctx.strokeStyle = ringColor;
-  ctx.stroke();
-  ctx.restore();
 
   if (img) {
-    const pad = Math.max(2.5, radius * 0.27);
-    const size = (radius - pad) * 2;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius - 1.2, 0, Math.PI * 2);
-    ctx.clip();
+    const size = radius * 1.8;
+    const filter = isDark ? CANVAS_DARK_FILTER[darkMode] : 'none';
+    if (filter !== 'none') ctx.filter = filter;
     ctx.drawImage(img, cx - size / 2, cy - size / 2, size, size);
-    ctx.restore();
+  } else {
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(4, radius * 0.45), 0, Math.PI * 2);
+    ctx.fillStyle = ringColor;
+    ctx.fill();
   }
+  ctx.restore();
 }
 
 function drawRoundedPill(
@@ -357,6 +362,7 @@ export function frontierGlowPlugin(id: string, isDark: boolean, datasetIndex = 0
  */
 export function curvePeakIconsPlugin(
   id: string,
+  isDark: boolean,
   getCurveInfo: (dsIdx: number) => { name: string; org?: string; color: string } | null,
 ): Plugin {
   return {
@@ -374,7 +380,8 @@ export function curvePeakIconsPlugin(
           if (pt.y < peak.y) peak = pt;
         }
         const img = getLoadedIcon(info.name, info.org ?? '');
-        drawIconBadge(ctx, img, peak.x, peak.y, 10.5, info.color, false);
+        const darkMode = modelIconMeta(info.name, info.org ?? '')?.darkMode ?? 'none';
+        drawIconBadge(ctx, img, peak.x, peak.y, 10, info.color, false, isDark, darkMode);
       });
     },
   };
@@ -421,7 +428,8 @@ export function scatterLogoPlugin(
 
       items.sort((a, b) => Number(a.frontier) - Number(b.frontier));
       for (const it of items) {
-        drawIconBadge(ctx, getLoadedIcon(it.name, it.org ?? ''), it.x, it.y, it.r, it.ring, it.frontier);
+        const darkMode = modelIconMeta(it.name, it.org ?? '')?.darkMode ?? 'none';
+        drawIconBadge(ctx, getLoadedIcon(it.name, it.org ?? ''), it.x, it.y, it.r, it.ring, it.frontier, isDark, darkMode);
       }
 
       const placed = items.map((it) => ({
