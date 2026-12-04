@@ -27,6 +27,7 @@ import {
 import { useTheme } from '@/lib/theme';
 import type { ServingCurve, ServingDataset, ServingPoint } from '@/lib/types';
 
+const DEFAULT_SLO = 30;
 const X_LOG_TICKS = new Set([20, 30, 50, 75, 100, 150, 200, 300, 500, 800]);
 
 export function ServingSection({
@@ -37,7 +38,6 @@ export function ServingSection({
   onSelectModel: (modelId: string) => void;
 }) {
   const { isDark } = useTheme();
-  const [slo, setSlo] = useState(30);
   const [hardwareTier, setHardwareTier] = useState('flagship');
   const [showAllCurves, setShowAllCurves] = useState(false);
   const [showAllTiles, setShowAllTiles] = useState(false);
@@ -54,7 +54,7 @@ export function ServingSection({
     () => filterServingCurves(dataset.curves, { hardwareTier }),
     [dataset.curves, hardwareTier],
   );
-  const ranking = useMemo(() => computeSloRanking(curves, slo), [curves, slo]);
+  const ranking = useMemo(() => computeSloRanking(curves, DEFAULT_SLO), [curves]);
   const visibleRanking = showAllTiles ? ranking : ranking.slice(0, 8);
 
   const curveConfig = useMemo<ChartConfiguration>(() => {
@@ -159,15 +159,15 @@ export function ServingSection({
         {
           id: 'sloThresholdLine',
           beforeDatasetsDraw(chart) {
-            const x = chart.scales.x.getPixelForValue(slo);
+            const x = chart.scales.x.getPixelForValue(DEFAULT_SLO);
             const { left, right, top, bottom } = chart.chartArea;
             if (x < left || x > right) return;
             const ctx = chart.ctx;
             ctx.save();
             ctx.fillStyle = t.sloDim;
             ctx.fillRect(left, top, Math.max(0, x - left), bottom - top);
-            ctx.strokeStyle = isDark ? 'rgba(167, 139, 250, 0.8)' : 'rgba(109, 74, 255, 0.7)';
-            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = isDark ? 'rgba(167, 139, 250, 0.7)' : 'rgba(109, 74, 255, 0.6)';
+            ctx.lineWidth = 1.4;
             ctx.setLineDash([4, 4]);
             ctx.beginPath();
             ctx.moveTo(x, top);
@@ -175,13 +175,13 @@ export function ServingSection({
             ctx.stroke();
             ctx.setLineDash([]);
             ctx.beginPath();
-            ctx.roundRect(x + 6, top + 6, 62, 20, 99);
-            ctx.fillStyle = isDark ? 'rgba(139, 110, 255, 0.28)' : 'rgba(109, 74, 255, 0.14)';
+            ctx.roundRect(x + 6, top + 6, 78, 20, 99);
+            ctx.fillStyle = isDark ? 'rgba(139, 110, 255, 0.24)' : 'rgba(109, 74, 255, 0.12)';
             ctx.fill();
             ctx.fillStyle = isDark ? '#e9ddff' : '#5b21b6';
-            ctx.font = '800 10.5px ui-monospace, monospace';
+            ctx.font = '800 10px ui-monospace, monospace';
             ctx.textBaseline = 'middle';
-            ctx.fillText(`SLO ≥ ${slo}`, x + 13, top + 16);
+            ctx.fillText('P90 ≥ 30', x + 16, top + 16);
             ctx.restore();
           },
         },
@@ -193,7 +193,7 @@ export function ServingSection({
         }),
       ],
     };
-  }, [curves, hardwareTier, isDark, ranking, showAllCurves, slo, tiersById]);
+  }, [curves, hardwareTier, isDark, ranking, showAllCurves, tiersById]);
 
   return (
     <section id="serving" aria-labelledby="serving-title" className="mb-14 scroll-mt-[72px]">
@@ -201,24 +201,13 @@ export function ServingSection({
         index="02 / SELF-HOSTED TELEMETRY"
         title="自部署吞吐与卡时费实测"
         titleId="serving-title"
-        description="按 P90 交互速度 SLO 门槛动态筛选实测曲线与达标排行，点击卡片查看单卡吞吐、延迟与完整并发详情。"
+        description="按不同交互速度呈现各模型单卡卡时产出曲线，下方排行取 P90 ≥ 30 tok/s 达标最优测点，点卡片看详情。"
       />
 
       <Card className="gap-0 overflow-hidden bg-card/95 py-0 shadow-sm">
-        {/* Single Minimal Control Strip: ONLY SLO + Tier */}
-        <div className="flex flex-wrap items-center gap-3 border-b border-border bg-muted/40 px-4 py-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-extrabold whitespace-nowrap text-primary">SLO ≥</span>
-            <SegmentedToggle
-              value={String(slo)}
-              onValueChange={(v) => setSlo(Number(v))}
-              ariaLabel="选择 P90 交互速度 SLO"
-              options={dataset.sloLevels.map((lv) => ({ value: String(lv), label: String(lv) }))}
-            />
-            <span className="text-[11px] text-muted-foreground">tok/s</span>
-          </div>
-
-          <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3.5">
+          <h3 className="text-sm font-extrabold text-foreground">卡时费 vs P90 交互速度</h3>
+          <div className="flex items-center gap-2">
             <SegmentedToggle
               value={hardwareTier}
               onValueChange={setHardwareTier}
@@ -240,7 +229,7 @@ export function ServingSection({
           </div>
         </div>
 
-        <div className="p-4 pb-3">
+        <div className="p-4 pt-2 pb-3">
           <ChartCanvas config={curveConfig} className="h-[385px]" ariaLabel="自部署卡时费与交互速度曲线" />
         </div>
 
