@@ -1,6 +1,5 @@
 export type CapabilityDim = 'total' | 'agent' | 'code' | 'long_context' | 'math';
 export type ServingYMetric = 'usdPerGpuHour' | 'outputTpsPerGpu' | 'ttftP90';
-export type SweepMetric = 'throughput' | 'ttft' | 'decode' | 'e2e';
 
 export interface CapabilityModel {
   id: string;
@@ -58,12 +57,10 @@ export interface ServingPoint {
   layout: string;
   shape: string;
   usdPerGpuHour: number;
-  usdRange?: [number, number] | null;
   outputTpsPerGpu: number;
   p90Interactivity: number;
   ttftP90: number;
   cacheHitRatio: number | null;
-  rounds: number;
 }
 
 export interface ServingCurve {
@@ -72,8 +69,6 @@ export interface ServingCurve {
   model: string;
   org: string;
   hardwareTier: string;
-  engine: string;
-  mode: 'formal' | 'fast';
   specGroup: string;
   measuredDate: string;
   priceAsOf: string;
@@ -86,30 +81,10 @@ export interface SloRankingRow {
   model: string;
   org: string;
   hardwareTier: string;
-  engine: string;
-  mode: 'formal' | 'fast';
   specGroup: string;
   measuredDate: string;
   priceAsOf: string;
   point: ServingPoint;
-}
-
-export interface EngineSweepResult {
-  engine: string;
-  config: string;
-  model: string;
-  concurrency: number;
-  metrics: {
-    outputTps: number;
-    ttftSeconds: number;
-    requestDecodeTps: number;
-    e2eSeconds: number;
-  };
-}
-
-export interface EngineSweep {
-  workload: { model: string; hardwareLabel: string; label: string };
-  results: EngineSweepResult[];
 }
 
 export interface ServingDataset {
@@ -118,5 +93,4 @@ export interface ServingDataset {
   sloLevels: number[];
   specLabels: Record<string, string>;
   curves: ServingCurve[];
-  engineSweep: EngineSweep;
 }

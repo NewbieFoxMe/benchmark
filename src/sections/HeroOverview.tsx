@@ -113,7 +113,7 @@ export function HeroOverview({ cap, srv }: { cap: CapabilityDataset; srv: Servin
         featured: true,
         model: topCost.model,
         org: topCost.org,
-        sub: `${topCost.org} · ${topCost.engine} · 旗舰节点 C${topCost.point.concurrency}`,
+        sub: `${topCost.org} · 旗舰级 8 卡节点 · C${topCost.point.concurrency}`,
         value: fmtUsd(topCost.point.usdPerGpuHour, 2),
         unit: '/ 卡·时 · 实测',
         pills: [

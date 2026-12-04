@@ -2,12 +2,10 @@ import type {
   CapabilityDataset,
   CapabilityDim,
   CapabilityModel,
-  EngineSweep,
   ServingCurve,
   ServingDataset,
   ServingYMetric,
   SloRankingRow,
-  SweepMetric,
 } from './types.ts';
 
 export const MODEL_PALETTE = [
@@ -31,16 +29,6 @@ export const SERVING_Y_METRICS: Record<
   usdPerGpuHour: { label: '卡时费', unit: '$/卡·时', direction: '↑ 越高产出越强', format: (v) => `$${fmtNum(v, 2)}` },
   outputTpsPerGpu: { label: '单卡输出吞吐', unit: 'tok/s/卡', direction: '↑ 越高越好', format: (v) => fmtNum(v, 1) },
   ttftP90: { label: '首字延迟 TTFT P90', unit: '秒', direction: '↓ 越低越好', format: (v) => `${fmtNum(v, 2)} s` },
-};
-
-export const SWEEP_METRICS: Record<
-  SweepMetric,
-  { title: string; unit: string; field: keyof EngineSweep['results'][number]['metrics']; ascending: boolean; format: (v: number) => string }
-> = {
-  throughput: { title: '总吞吐', unit: 'token/s', field: 'outputTps', ascending: false, format: (v) => `${fmtNum(v, 1)} tok/s` },
-  ttft: { title: '首 Token 延迟', unit: '秒', field: 'ttftSeconds', ascending: true, format: (v) => `${fmtNum(v, 2)} s` },
-  decode: { title: '单请求解码', unit: 'tok/s/请求', field: 'requestDecodeTps', ascending: false, format: (v) => `${fmtNum(v, 1)} tok/s` },
-  e2e: { title: '端到端时间', unit: '秒', field: 'e2eSeconds', ascending: true, format: (v) => `${fmtNum(v, 2)} s` },
 };
 
 export function fmtNum(value: number | null | undefined, digits = 1): string {
@@ -127,15 +115,13 @@ export function computeCostPareto(models: CapabilityModel[], { includeTimeGate =
 
 export function filterServingCurves(
   curves: ServingCurve[],
-  { hardwareTier = 'flagship', engine = 'all', mode = 'all', specGroup = 'all', query = '' } = {},
+  { hardwareTier = 'flagship', specGroup = 'all', query = '' } = {},
 ): ServingCurve[] {
   const needle = query.trim().toLocaleLowerCase();
   return curves.filter((c) => (
     (hardwareTier === 'all' || c.hardwareTier === hardwareTier)
-    && (engine === 'all' || c.engine === engine)
-    && (mode === 'all' || c.mode === mode)
     && (specGroup === 'all' || c.specGroup === specGroup)
-    && `${c.model} ${c.org} ${c.engine}`.toLocaleLowerCase().includes(needle)
+    && `${c.model} ${c.org}`.toLocaleLowerCase().includes(needle)
   ));
 }
 
@@ -151,8 +137,6 @@ export function computeSloRanking(curves: ServingCurve[], slo: number): SloRanki
       model: curve.model,
       org: curve.org,
       hardwareTier: curve.hardwareTier,
-      engine: curve.engine,
-      mode: curve.mode,
       specGroup: curve.specGroup,
       measuredDate: curve.measuredDate,
       priceAsOf: curve.priceAsOf,
@@ -183,7 +167,7 @@ export function isValidServingDataset(payload: unknown): payload is ServingDatas
   const tierIds = new Set(p.hardwareTiers.map((t) => t.id));
   return p.curves.every((c) => (
     typeof c.id === 'string' && tierIds.has(c.hardwareTier)
-    && typeof c.model === 'string' && typeof c.engine === 'string'
+    && typeof c.model === 'string'
     && Array.isArray(c.points) && c.points.length > 0
     && c.points.every((pt) => (
       Number.isInteger(pt.concurrency) && pt.concurrency > 0
@@ -191,21 +175,4 @@ export function isValidServingDataset(payload: unknown): payload is ServingDatas
       && typeof pt.p90Interactivity === 'number' && Number.isFinite(pt.p90Interactivity)
     ))
   ));
-}
-
-export function buildSweepView(sweep: EngineSweep, metric: SweepMetric, query = '') {
-  const rows = sweep?.results ?? [];
-  const levels = [...new Set(rows.map((r) => r.concurrency))].sort((a, b) => a - b);
-  const needle = query.trim().toLocaleLowerCase();
-  const field = SWEEP_METRICS[metric].field;
-  const groups = new Map<string, { engine: string; config: string; values: Map<number, number | null> }>();
-  for (const row of rows) {
-    if (!`${row.engine} ${row.config} ${row.model}`.toLocaleLowerCase().includes(needle)) continue;
-    if (!groups.has(row.engine)) {
-      groups.set(row.engine, { engine: row.engine, config: row.config, values: new Map() });
-    }
-    groups.get(row.engine)!.values.set(row.concurrency, row.metrics?.[field] ?? null);
-  }
-  const series = [...groups.values()].sort((a, b) => a.engine.localeCompare(b.engine, 'en'));
-  return { levels, series };
 }

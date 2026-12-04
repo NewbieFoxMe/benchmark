@@ -35,35 +35,31 @@
   },
   "curves": [
     {
-      "id": "cluster:glm-53:sglang:fast:golden",
+      "id": "cluster:glm-53",
       "modelId": "glm-53",
       "model": "GLM-5.3",
       "org": "Z.ai",
       "hardwareTier": "cluster",
-      "engine": "SGLang",
-      "mode": "fast",
       "specGroup": "golden",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-14",
       "points": [
         {
-          "concurrency": 12,
+          "concurrency": 8,
           "layout": "TP8DCP8X3",
           "shape": "FP4 · TP24 · DCP8",
-          "rounds": 1,
-          "usdPerGpuHour": 0.98,
-          "p90Interactivity": 49.2,
-          "p50Interactivity": 92.5,
-          "outputTpsPerGpu": 4.9,
-          "ttftP90": 12.59,
-          "ttftP50": 1.13,
-          "cacheHitRatio": 0.7409
+          "usdPerGpuHour": 1.19,
+          "p90Interactivity": 42.0,
+          "p50Interactivity": 81.5,
+          "outputTpsPerGpu": 6.7,
+          "ttftP90": 22.12,
+          "ttftP50": 1.56,
+          "cacheHitRatio": 0.913
         },
         {
           "concurrency": 16,
           "layout": "TP8DCP8X3",
           "shape": "FP4 · TP24 · DCP8",
-          "rounds": 1,
           "usdPerGpuHour": 1.5,
           "p90Interactivity": 47.0,
           "p50Interactivity": 102.1,
@@ -73,50 +69,33 @@
           "cacheHitRatio": 0.8274
         },
         {
-          "concurrency": 8,
+          "concurrency": 12,
           "layout": "TP8DCP8X3",
           "shape": "FP4 · TP24 · DCP8",
-          "rounds": 1,
-          "usdPerGpuHour": 1.19,
-          "p90Interactivity": 42.0,
-          "p50Interactivity": 81.5,
-          "outputTpsPerGpu": 6.7,
-          "ttftP90": 22.12,
-          "ttftP50": 1.56,
-          "cacheHitRatio": 0.913
+          "usdPerGpuHour": 0.98,
+          "p90Interactivity": 49.2,
+          "p50Interactivity": 92.5,
+          "outputTpsPerGpu": 4.9,
+          "ttftP90": 12.59,
+          "ttftP50": 1.13,
+          "cacheHitRatio": 0.7409
         }
       ]
     },
     {
-      "id": "cluster:glm-53-flash:sglang:fast:golden",
+      "id": "cluster:glm-53-flash",
       "modelId": "glm-53-flash",
       "model": "GLM-5.3-Flash",
       "org": "Z.ai",
       "hardwareTier": "cluster",
-      "engine": "SGLang",
-      "mode": "fast",
       "specGroup": "golden",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-14",
       "points": [
         {
-          "concurrency": 32,
-          "layout": "TP4X6",
-          "shape": "FP4 · TP24",
-          "rounds": 1,
-          "usdPerGpuHour": 0.87,
-          "p90Interactivity": 64.3,
-          "p50Interactivity": 138.6,
-          "outputTpsPerGpu": 37.9,
-          "ttftP90": 8.02,
-          "ttftP50": 0.35,
-          "cacheHitRatio": 0.8896
-        },
-        {
           "concurrency": 48,
           "layout": "TP4X6",
           "shape": "FP4 · TP24",
-          "rounds": 1,
           "usdPerGpuHour": 1.06,
           "p90Interactivity": 22.5,
           "p50Interactivity": 128.9,
@@ -124,65 +103,47 @@
           "ttftP90": 33.54,
           "ttftP50": 0.32,
           "cacheHitRatio": 0.7884
+        },
+        {
+          "concurrency": 32,
+          "layout": "TP4X6",
+          "shape": "FP4 · TP24",
+          "usdPerGpuHour": 0.87,
+          "p90Interactivity": 64.3,
+          "p50Interactivity": 138.6,
+          "outputTpsPerGpu": 37.9,
+          "ttftP90": 8.02,
+          "ttftP50": 0.35,
+          "cacheHitRatio": 0.8896
         }
       ]
     },
     {
-      "id": "flagship:amazon-ergo:vllm:fast:real_on_synthetic",
+      "id": "flagship:amazon-ergo",
       "modelId": "amazon-ergo",
       "model": "Amazon Ergo",
       "org": "Amazon",
       "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "fast",
       "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-12-02",
       "measuredDate": "2026-12-02",
       "points": [
         {
-          "concurrency": 1,
+          "concurrency": 64,
           "layout": "TP8",
           "shape": "FP4 · TP8EP8",
-          "rounds": 1,
-          "usdPerGpuHour": 0.91,
-          "p90Interactivity": 184.9,
-          "p50Interactivity": 265.2,
-          "outputTpsPerGpu": 17.2,
-          "ttftP90": 0.39,
-          "ttftP50": 0.15,
-          "cacheHitRatio": 0.9571
-        },
-        {
-          "concurrency": 8,
-          "layout": "TP8",
-          "shape": "FP4 · TP8EP8",
-          "rounds": 1,
-          "usdPerGpuHour": 1.79,
-          "p90Interactivity": 154.0,
-          "p50Interactivity": 220.3,
-          "outputTpsPerGpu": 46.7,
-          "ttftP90": 0.22,
-          "ttftP50": 0.09,
-          "cacheHitRatio": 0.9698
-        },
-        {
-          "concurrency": 16,
-          "layout": "TP8",
-          "shape": "FP4 · TP8EP8",
-          "rounds": 1,
-          "usdPerGpuHour": 3.52,
-          "p90Interactivity": 123.1,
-          "p50Interactivity": 189.9,
-          "outputTpsPerGpu": 71.3,
-          "ttftP90": 0.41,
-          "ttftP50": 0.11,
-          "cacheHitRatio": 0.9485
+          "usdPerGpuHour": 15.15,
+          "p90Interactivity": 24.3,
+          "p50Interactivity": 54.0,
+          "outputTpsPerGpu": 154.8,
+          "ttftP90": 19.6,
+          "ttftP50": 0.28,
+          "cacheHitRatio": 0.8516
         },
         {
           "concurrency": 32,
           "layout": "TP8",
           "shape": "FP4 · TP8EP8",
-          "rounds": 1,
           "usdPerGpuHour": 8.49,
           "p90Interactivity": 77.5,
           "p50Interactivity": 132.4,
@@ -192,76 +153,69 @@
           "cacheHitRatio": 0.9321
         },
         {
-          "concurrency": 64,
+          "concurrency": 16,
           "layout": "TP8",
           "shape": "FP4 · TP8EP8",
-          "rounds": 1,
-          "usdPerGpuHour": 15.15,
-          "p90Interactivity": 24.3,
-          "p50Interactivity": 54.0,
-          "outputTpsPerGpu": 154.8,
-          "ttftP90": 19.6,
-          "ttftP50": 0.28,
-          "cacheHitRatio": 0.8516
+          "usdPerGpuHour": 3.52,
+          "p90Interactivity": 123.1,
+          "p50Interactivity": 189.9,
+          "outputTpsPerGpu": 71.3,
+          "ttftP90": 0.41,
+          "ttftP50": 0.11,
+          "cacheHitRatio": 0.9485
+        },
+        {
+          "concurrency": 8,
+          "layout": "TP8",
+          "shape": "FP4 · TP8EP8",
+          "usdPerGpuHour": 1.79,
+          "p90Interactivity": 154.0,
+          "p50Interactivity": 220.3,
+          "outputTpsPerGpu": 46.7,
+          "ttftP90": 0.22,
+          "ttftP50": 0.09,
+          "cacheHitRatio": 0.9698
+        },
+        {
+          "concurrency": 1,
+          "layout": "TP8",
+          "shape": "FP4 · TP8EP8",
+          "usdPerGpuHour": 0.91,
+          "p90Interactivity": 184.9,
+          "p50Interactivity": 265.2,
+          "outputTpsPerGpu": 17.2,
+          "ttftP90": 0.39,
+          "ttftP50": 0.15,
+          "cacheHitRatio": 0.9571
         }
       ]
     },
     {
-      "id": "flagship:deepseek-v41-flash:sglang:fast:golden",
+      "id": "flagship:deepseek-v41-flash",
       "modelId": "deepseek-v41-flash",
       "model": "DeepSeek V4.1 Flash",
       "org": "DeepSeek",
       "hardwareTier": "flagship",
-      "engine": "SGLang",
-      "mode": "fast",
       "specGroup": "golden",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-10",
       "points": [
         {
-          "concurrency": 1,
-          "layout": "TP4",
-          "shape": "FP4 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 0.62,
-          "p90Interactivity": 696.8,
-          "p50Interactivity": 719.7,
-          "outputTpsPerGpu": 46.2,
-          "ttftP90": 0.56,
-          "ttftP50": 0.31,
-          "cacheHitRatio": 0.958
-        },
-        {
-          "concurrency": 8,
-          "layout": "TP4",
-          "shape": "FP4 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 1.19,
-          "p90Interactivity": 530.8,
-          "p50Interactivity": 667.1,
-          "outputTpsPerGpu": 108.4,
-          "ttftP90": 1.09,
-          "ttftP50": 0.28,
-          "cacheHitRatio": 0.9694
-        },
-        {
-          "concurrency": 20,
-          "layout": "TP4",
-          "shape": "FP4 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 3.03,
-          "p90Interactivity": 387.5,
-          "p50Interactivity": 518.4,
-          "outputTpsPerGpu": 196.2,
-          "ttftP90": 1.41,
-          "ttftP50": 0.42,
-          "cacheHitRatio": 0.9371
+          "concurrency": 256,
+          "layout": "DEP2 + 主存",
+          "shape": "FP4 · DEP2 · 主存缓存",
+          "usdPerGpuHour": 46.26,
+          "p90Interactivity": 72.1,
+          "p50Interactivity": 75.6,
+          "outputTpsPerGpu": 3545.2,
+          "ttftP90": 2.23,
+          "ttftP50": 0.89,
+          "cacheHitRatio": 0.959
         },
         {
           "concurrency": 48,
           "layout": "TP2",
           "shape": "FP4 · TP2",
-          "rounds": 1,
           "usdPerGpuHour": 12.03,
           "p90Interactivity": 210.8,
           "p50Interactivity": 251.7,
@@ -271,155 +225,69 @@
           "cacheHitRatio": 0.9635
         },
         {
-          "concurrency": 256,
-          "layout": "DEP2 + 主存",
-          "shape": "FP4 · DEP2 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 46.26,
-          "p90Interactivity": 72.1,
-          "p50Interactivity": 75.6,
-          "outputTpsPerGpu": 3545.2,
-          "ttftP90": 2.23,
-          "ttftP50": 0.89,
-          "cacheHitRatio": 0.959
-        }
-      ]
-    },
-    {
-      "id": "flagship:deepseek-v41-flash:vllm:fast:golden",
-      "modelId": "deepseek-v41-flash",
-      "model": "DeepSeek V4.1 Flash",
-      "org": "DeepSeek",
-      "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "fast",
-      "specGroup": "golden",
-      "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-10",
-      "points": [
+          "concurrency": 20,
+          "layout": "TP4",
+          "shape": "FP4 · TP4",
+          "usdPerGpuHour": 3.03,
+          "p90Interactivity": 387.5,
+          "p50Interactivity": 518.4,
+          "outputTpsPerGpu": 196.2,
+          "ttftP90": 1.41,
+          "ttftP50": 0.42,
+          "cacheHitRatio": 0.9371
+        },
+        {
+          "concurrency": 8,
+          "layout": "TP4",
+          "shape": "FP4 · TP4",
+          "usdPerGpuHour": 1.19,
+          "p90Interactivity": 530.8,
+          "p50Interactivity": 667.1,
+          "outputTpsPerGpu": 108.4,
+          "ttftP90": 1.09,
+          "ttftP50": 0.28,
+          "cacheHitRatio": 0.9694
+        },
         {
           "concurrency": 1,
           "layout": "TP4",
           "shape": "FP4 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 0.63,
-          "p90Interactivity": 826.3,
-          "p50Interactivity": 847.6,
-          "outputTpsPerGpu": 47.9,
-          "ttftP90": 0.49,
-          "ttftP50": 0.06,
-          "cacheHitRatio": 0.9617
-        },
-        {
-          "concurrency": 16,
-          "layout": "DEP2",
-          "shape": "FP4 · DEP2",
-          "rounds": 1,
-          "usdPerGpuHour": 4.2,
-          "p90Interactivity": 271.1,
-          "p50Interactivity": 336.2,
-          "outputTpsPerGpu": 297.6,
-          "ttftP90": 0.9,
-          "ttftP50": 0.29,
-          "cacheHitRatio": 0.9546
-        },
-        {
-          "concurrency": 64,
-          "layout": "DEP2",
-          "shape": "FP4 · DEP2",
-          "rounds": 1,
-          "usdPerGpuHour": 16.24,
-          "p90Interactivity": 144.2,
-          "p50Interactivity": 184.0,
-          "outputTpsPerGpu": 1235.7,
-          "ttftP90": 1.42,
-          "ttftP50": 0.73,
-          "cacheHitRatio": 0.9616
-        },
-        {
-          "concurrency": 128,
-          "layout": "DEP2 + 主存",
-          "shape": "FP4 · DEP2 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 31.84,
-          "p90Interactivity": 73.1,
-          "p50Interactivity": 104.9,
-          "outputTpsPerGpu": 2568.8,
-          "ttftP90": 1.67,
-          "ttftP50": 0.82,
-          "cacheHitRatio": 0.9534
-        },
-        {
-          "concurrency": 192,
-          "layout": "DEP2 + 主存",
-          "shape": "FP4 · DEP2 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 40.39,
-          "p90Interactivity": 57.7,
-          "p50Interactivity": 83.0,
-          "outputTpsPerGpu": 3148.6,
-          "ttftP90": 2.06,
-          "ttftP50": 0.97,
-          "cacheHitRatio": 0.9551
+          "usdPerGpuHour": 0.62,
+          "p90Interactivity": 696.8,
+          "p50Interactivity": 719.7,
+          "outputTpsPerGpu": 46.2,
+          "ttftP90": 0.56,
+          "ttftP50": 0.31,
+          "cacheHitRatio": 0.958
         }
       ]
     },
     {
-      "id": "flagship:ernie-55-flash-preview:sglang:fast:real_on_synthetic",
+      "id": "flagship:ernie-55-flash-preview",
       "modelId": "ernie-55-flash-preview",
       "model": "ERNIE-5.5-Flash-Preview",
       "org": "Baidu",
       "hardwareTier": "flagship",
-      "engine": "SGLang",
-      "mode": "fast",
       "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-12-02",
       "measuredDate": "2026-12-02",
       "points": [
         {
-          "concurrency": 1,
+          "concurrency": 128,
           "layout": "TP2",
           "shape": "FP4 · TP2EP2",
-          "rounds": 1,
-          "usdPerGpuHour": 1.16,
-          "p90Interactivity": 211.1,
-          "p50Interactivity": 251.0,
-          "outputTpsPerGpu": 74.0,
-          "ttftP90": 1.02,
-          "ttftP50": 0.46,
-          "cacheHitRatio": 0.9312
-        },
-        {
-          "concurrency": 8,
-          "layout": "TP2",
-          "shape": "FP4 · TP2EP2",
-          "rounds": 1,
-          "usdPerGpuHour": 3.33,
-          "p90Interactivity": 152.1,
-          "p50Interactivity": 207.4,
-          "outputTpsPerGpu": 160.9,
-          "ttftP90": 1.07,
-          "ttftP50": 0.48,
-          "cacheHitRatio": 0.9424
-        },
-        {
-          "concurrency": 32,
-          "layout": "TP2",
-          "shape": "FP4 · TP2EP2",
-          "rounds": 1,
-          "usdPerGpuHour": 9.3,
-          "p90Interactivity": 82.9,
-          "p50Interactivity": 126.5,
-          "outputTpsPerGpu": 500.1,
-          "ttftP90": 1.54,
-          "ttftP50": 0.64,
-          "cacheHitRatio": 0.9507
+          "usdPerGpuHour": 22.07,
+          "p90Interactivity": 17.0,
+          "p50Interactivity": 27.6,
+          "outputTpsPerGpu": 1075.2,
+          "ttftP90": 4.01,
+          "ttftP50": 1.64,
+          "cacheHitRatio": 0.9391
         },
         {
           "concurrency": 64,
           "layout": "TP2",
           "shape": "FP4 · TP2EP2",
-          "rounds": 1,
           "usdPerGpuHour": 16.83,
           "p90Interactivity": 36.1,
           "p50Interactivity": 61.5,
@@ -429,89 +297,69 @@
           "cacheHitRatio": 0.9433
         },
         {
-          "concurrency": 128,
+          "concurrency": 32,
           "layout": "TP2",
           "shape": "FP4 · TP2EP2",
-          "rounds": 1,
-          "usdPerGpuHour": 22.07,
-          "p90Interactivity": 17.0,
-          "p50Interactivity": 27.6,
-          "outputTpsPerGpu": 1075.2,
-          "ttftP90": 4.01,
-          "ttftP50": 1.64,
-          "cacheHitRatio": 0.9391
+          "usdPerGpuHour": 9.3,
+          "p90Interactivity": 82.9,
+          "p50Interactivity": 126.5,
+          "outputTpsPerGpu": 500.1,
+          "ttftP90": 1.54,
+          "ttftP50": 0.64,
+          "cacheHitRatio": 0.9507
+        },
+        {
+          "concurrency": 8,
+          "layout": "TP2",
+          "shape": "FP4 · TP2EP2",
+          "usdPerGpuHour": 3.33,
+          "p90Interactivity": 152.1,
+          "p50Interactivity": 207.4,
+          "outputTpsPerGpu": 160.9,
+          "ttftP90": 1.07,
+          "ttftP50": 0.48,
+          "cacheHitRatio": 0.9424
+        },
+        {
+          "concurrency": 1,
+          "layout": "TP2",
+          "shape": "FP4 · TP2EP2",
+          "usdPerGpuHour": 1.16,
+          "p90Interactivity": 211.1,
+          "p50Interactivity": 251.0,
+          "outputTpsPerGpu": 74.0,
+          "ttftP90": 1.02,
+          "ttftP50": 0.46,
+          "cacheHitRatio": 0.9312
         }
       ]
     },
     {
-      "id": "flagship:glm-53:sglang:fast:golden",
+      "id": "flagship:glm-53",
       "modelId": "glm-53",
       "model": "GLM-5.3",
       "org": "Z.ai",
       "hardwareTier": "flagship",
-      "engine": "SGLang",
-      "mode": "fast",
       "specGroup": "golden",
       "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-10",
+      "measuredDate": "2026-11-27",
       "points": [
         {
-          "concurrency": 1,
-          "layout": "TP8",
-          "shape": "FP4 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 3.46,
-          "p90Interactivity": 333.7,
-          "p50Interactivity": 391.7,
-          "outputTpsPerGpu": 19.8,
-          "ttftP90": 0.99,
-          "ttftP50": 0.17,
-          "cacheHitRatio": 0.9591
-        },
-        {
-          "concurrency": 8,
-          "layout": "TP8",
-          "shape": "FP4 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 7.15,
-          "p90Interactivity": 234.7,
-          "p50Interactivity": 320.1,
-          "outputTpsPerGpu": 47.7,
-          "ttftP90": 0.48,
-          "ttftP50": 0.11,
-          "cacheHitRatio": 0.9742
-        },
-        {
-          "concurrency": 13,
-          "layout": "TP8",
-          "shape": "FP4 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 10.81,
-          "p90Interactivity": 160.8,
-          "p50Interactivity": 257.2,
-          "outputTpsPerGpu": 54.6,
-          "ttftP90": 1.32,
-          "ttftP50": 0.15,
-          "cacheHitRatio": 0.9319
-        },
-        {
-          "concurrency": 22,
+          "concurrency": 28,
           "layout": "TP8 + 主存",
           "shape": "FP4 · TP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 14.21,
-          "p90Interactivity": 98.7,
-          "p50Interactivity": 186.5,
-          "outputTpsPerGpu": 86.0,
-          "ttftP90": 2.13,
-          "ttftP50": 0.19,
-          "cacheHitRatio": 0.9431
+          "usdPerGpuHour": 23.42,
+          "p90Interactivity": 60.0,
+          "p50Interactivity": 140.6,
+          "outputTpsPerGpu": 131.2,
+          "ttftP90": 2.79,
+          "ttftP50": 0.28,
+          "cacheHitRatio": 0.9683
         },
         {
           "concurrency": 25,
           "layout": "TP8 + 主存",
           "shape": "FP4 · TP8 · 主存缓存",
-          "rounds": 1,
           "usdPerGpuHour": 16.18,
           "p90Interactivity": 84.6,
           "p50Interactivity": 160.6,
@@ -521,98 +369,105 @@
           "cacheHitRatio": 0.9449
         },
         {
-          "concurrency": 28,
+          "concurrency": 22,
           "layout": "TP8 + 主存",
           "shape": "FP4 · TP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 18.73,
-          "p90Interactivity": 59.0,
-          "p50Interactivity": 133.4,
-          "outputTpsPerGpu": 115.2,
-          "ttftP90": 2.17,
-          "ttftP50": 0.22,
-          "cacheHitRatio": 0.9456
-        }
-      ]
-    },
-    {
-      "id": "flagship:glm-53:sglang:formal:golden",
-      "modelId": "glm-53",
-      "model": "GLM-5.3",
-      "org": "Z.ai",
-      "hardwareTier": "flagship",
-      "engine": "SGLang",
-      "mode": "formal",
-      "specGroup": "golden",
-      "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-27",
-      "points": [
+          "usdPerGpuHour": 14.21,
+          "p90Interactivity": 98.7,
+          "p50Interactivity": 186.5,
+          "outputTpsPerGpu": 86.0,
+          "ttftP90": 2.13,
+          "ttftP50": 0.19,
+          "cacheHitRatio": 0.9431
+        },
         {
-          "concurrency": 28,
-          "layout": "TP8 + 主存",
-          "shape": "FP4 · TP8 · 主存缓存",
-          "rounds": 3,
-          "usdPerGpuHour": 23.42,
-          "p90Interactivity": 60.0,
-          "p50Interactivity": 140.6,
-          "outputTpsPerGpu": 131.2,
-          "ttftP90": 2.79,
-          "ttftP50": 0.28,
-          "cacheHitRatio": 0.9683,
-          "usdRange": [
-            23.42,
-            23.63
-          ],
-          "p90Range": [
-            60.0,
-            61.3
-          ]
+          "concurrency": 13,
+          "layout": "TP8",
+          "shape": "FP4 · TP8",
+          "usdPerGpuHour": 10.81,
+          "p90Interactivity": 160.8,
+          "p50Interactivity": 257.2,
+          "outputTpsPerGpu": 54.6,
+          "ttftP90": 1.32,
+          "ttftP50": 0.15,
+          "cacheHitRatio": 0.9319
+        },
+        {
+          "concurrency": 8,
+          "layout": "TP8",
+          "shape": "FP4 · TP8",
+          "usdPerGpuHour": 7.15,
+          "p90Interactivity": 234.7,
+          "p50Interactivity": 320.1,
+          "outputTpsPerGpu": 47.7,
+          "ttftP90": 0.48,
+          "ttftP50": 0.11,
+          "cacheHitRatio": 0.9742
+        },
+        {
+          "concurrency": 1,
+          "layout": "TP8",
+          "shape": "FP4 · TP8",
+          "usdPerGpuHour": 3.46,
+          "p90Interactivity": 333.7,
+          "p50Interactivity": 391.7,
+          "outputTpsPerGpu": 19.8,
+          "ttftP90": 0.99,
+          "ttftP50": 0.17,
+          "cacheHitRatio": 0.9591
         }
       ]
     },
     {
-      "id": "flagship:glm-53-flash:sglang:formal:golden",
+      "id": "flagship:glm-53-flash",
       "modelId": "glm-53-flash",
       "model": "GLM-5.3-Flash",
       "org": "Z.ai",
       "hardwareTier": "flagship",
-      "engine": "SGLang",
-      "mode": "formal",
       "specGroup": "golden",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-22",
       "points": [
         {
-          "concurrency": 4,
-          "layout": "TP8",
-          "shape": "FP4 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 0.59,
-          "p90Interactivity": 425.3,
-          "p50Interactivity": 509.5,
-          "outputTpsPerGpu": 31.9,
-          "ttftP90": 1.07,
-          "ttftP50": 0.36,
-          "cacheHitRatio": 0.9758
+          "concurrency": 96,
+          "layout": "TP8 + 主存",
+          "shape": "FP4 · TP8 · 主存缓存",
+          "usdPerGpuHour": 7.47,
+          "p90Interactivity": 35.3,
+          "p50Interactivity": 69.9,
+          "outputTpsPerGpu": 426.6,
+          "ttftP90": 3.9,
+          "ttftP50": 0.83,
+          "cacheHitRatio": 0.9456
         },
         {
-          "concurrency": 16,
-          "layout": "TP8",
-          "shape": "FP4 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 1.89,
-          "p90Interactivity": 282.5,
-          "p50Interactivity": 392.4,
-          "outputTpsPerGpu": 92.4,
-          "ttftP90": 0.82,
-          "ttftP50": 0.36,
-          "cacheHitRatio": 0.9719
+          "concurrency": 64,
+          "layout": "TP8 + 主存",
+          "shape": "FP4 · TP8 · 主存缓存",
+          "usdPerGpuHour": 6.61,
+          "p90Interactivity": 72.9,
+          "p50Interactivity": 124.9,
+          "outputTpsPerGpu": 353.6,
+          "ttftP90": 1.72,
+          "ttftP50": 0.6,
+          "cacheHitRatio": 0.9625
+        },
+        {
+          "concurrency": 60,
+          "layout": "TP8 + 主存",
+          "shape": "FP4 · TP8 · 主存缓存",
+          "usdPerGpuHour": 6.34,
+          "p90Interactivity": 90.8,
+          "p50Interactivity": 142.3,
+          "outputTpsPerGpu": 330.7,
+          "ttftP90": 1.52,
+          "ttftP50": 0.55,
+          "cacheHitRatio": 0.9659
         },
         {
           "concurrency": 32,
           "layout": "TP8",
           "shape": "FP4 · TP8",
-          "rounds": 1,
           "usdPerGpuHour": 3.89,
           "p90Interactivity": 183.2,
           "p50Interactivity": 294.4,
@@ -622,105 +477,57 @@
           "cacheHitRatio": 0.9726
         },
         {
-          "concurrency": 60,
-          "layout": "TP8 + 主存",
-          "shape": "FP4 · TP8 · 主存缓存",
-          "rounds": 3,
-          "usdPerGpuHour": 6.34,
-          "p90Interactivity": 90.8,
-          "p50Interactivity": 142.3,
-          "outputTpsPerGpu": 330.7,
-          "ttftP90": 1.52,
-          "ttftP50": 0.55,
-          "cacheHitRatio": 0.9659,
-          "usdRange": [
-            6.34,
-            6.46
-          ],
-          "p90Range": [
-            90.8,
-            94.0
-          ]
+          "concurrency": 16,
+          "layout": "TP8",
+          "shape": "FP4 · TP8",
+          "usdPerGpuHour": 1.89,
+          "p90Interactivity": 282.5,
+          "p50Interactivity": 392.4,
+          "outputTpsPerGpu": 92.4,
+          "ttftP90": 0.82,
+          "ttftP50": 0.36,
+          "cacheHitRatio": 0.9719
         },
         {
-          "concurrency": 64,
-          "layout": "TP8 + 主存",
-          "shape": "FP4 · TP8 · 主存缓存",
-          "rounds": 3,
-          "usdPerGpuHour": 6.61,
-          "p90Interactivity": 72.9,
-          "p50Interactivity": 124.9,
-          "outputTpsPerGpu": 353.6,
-          "ttftP90": 1.72,
-          "ttftP50": 0.6,
-          "cacheHitRatio": 0.9625,
-          "usdRange": [
-            6.61,
-            6.68
-          ],
-          "p90Range": [
-            72.9,
-            74.3
-          ]
-        },
-        {
-          "concurrency": 96,
-          "layout": "TP8 + 主存",
-          "shape": "FP4 · TP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 7.47,
-          "p90Interactivity": 35.3,
-          "p50Interactivity": 69.9,
-          "outputTpsPerGpu": 426.6,
-          "ttftP90": 3.9,
-          "ttftP50": 0.83,
-          "cacheHitRatio": 0.9456
+          "concurrency": 4,
+          "layout": "TP8",
+          "shape": "FP4 · TP8",
+          "usdPerGpuHour": 0.59,
+          "p90Interactivity": 425.3,
+          "p50Interactivity": 509.5,
+          "outputTpsPerGpu": 31.9,
+          "ttftP90": 1.07,
+          "ttftP50": 0.36,
+          "cacheHitRatio": 0.9758
         }
       ]
     },
     {
-      "id": "flagship:hy4:vllm:fast:real_on_synthetic",
+      "id": "flagship:hy4",
       "modelId": "hy4",
       "model": "Hy4",
       "org": "Tencent",
       "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "fast",
       "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-11-21",
       "measuredDate": "2026-11-21",
       "points": [
         {
-          "concurrency": 1,
+          "concurrency": 16,
           "layout": "TP8",
           "shape": "FP8 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 0.53,
-          "p90Interactivity": 95.9,
-          "p50Interactivity": 117.7,
-          "outputTpsPerGpu": 8.3,
-          "ttftP90": 1.28,
-          "ttftP50": 0.93,
-          "cacheHitRatio": 0.9776
-        },
-        {
-          "concurrency": 4,
-          "layout": "TP8",
-          "shape": "FP8 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 0.71,
-          "p90Interactivity": 72.5,
-          "p50Interactivity": 99.4,
-          "outputTpsPerGpu": 16.0,
-          "ttftP90": 1.35,
-          "ttftP50": 0.45,
-          "cacheHitRatio": 0.9725
+          "usdPerGpuHour": 3.65,
+          "p90Interactivity": 5.3,
+          "p50Interactivity": 55.7,
+          "outputTpsPerGpu": 13.2,
+          "ttftP90": 228.15,
+          "ttftP50": 97.51,
+          "cacheHitRatio": 0.2853
         },
         {
           "concurrency": 8,
           "layout": "TP8",
           "shape": "FP8 · TP8",
-          "rounds": 1,
           "usdPerGpuHour": 1.73,
           "p90Interactivity": 52.3,
           "p50Interactivity": 81.2,
@@ -730,63 +537,81 @@
           "cacheHitRatio": 0.9203
         },
         {
-          "concurrency": 16,
+          "concurrency": 4,
           "layout": "TP8",
           "shape": "FP8 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 3.65,
-          "p90Interactivity": 5.3,
-          "p50Interactivity": 55.7,
-          "outputTpsPerGpu": 13.2,
-          "ttftP90": 228.15,
-          "ttftP50": 97.51,
-          "cacheHitRatio": 0.2853
-        }
-      ]
-    },
-    {
-      "id": "flagship:hy4-flash:vllm:fast:real_on_synthetic",
-      "modelId": "hy4-flash",
-      "model": "Hy4 flash",
-      "org": "Tencent",
-      "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "fast",
-      "specGroup": "real_on_synthetic",
-      "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-21",
-      "points": [
+          "usdPerGpuHour": 0.71,
+          "p90Interactivity": 72.5,
+          "p50Interactivity": 99.4,
+          "outputTpsPerGpu": 16.0,
+          "ttftP90": 1.35,
+          "ttftP50": 0.45,
+          "cacheHitRatio": 0.9725
+        },
         {
           "concurrency": 1,
           "layout": "TP8",
           "shape": "FP8 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 0.04,
-          "p90Interactivity": 82.5,
-          "p50Interactivity": 96.8,
-          "outputTpsPerGpu": 6.7,
-          "ttftP90": 1.47,
-          "ttftP50": 1.27,
-          "cacheHitRatio": 0.9788
-        },
+          "usdPerGpuHour": 0.53,
+          "p90Interactivity": 95.9,
+          "p50Interactivity": 117.7,
+          "outputTpsPerGpu": 8.3,
+          "ttftP90": 1.28,
+          "ttftP50": 0.93,
+          "cacheHitRatio": 0.9776
+        }
+      ]
+    },
+    {
+      "id": "flagship:hy4-flash",
+      "modelId": "hy4-flash",
+      "model": "Hy4 flash",
+      "org": "Tencent",
+      "hardwareTier": "flagship",
+      "specGroup": "real_on_synthetic",
+      "priceAsOf": "2026-11-20",
+      "measuredDate": "2026-11-22",
+      "points": [
         {
-          "concurrency": 4,
+          "concurrency": 32,
           "layout": "TP8",
           "shape": "FP8 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 0.05,
-          "p90Interactivity": 60.7,
-          "p50Interactivity": 84.6,
-          "outputTpsPerGpu": 13.6,
-          "ttftP90": 1.67,
-          "ttftP50": 0.74,
-          "cacheHitRatio": 0.9726
+          "usdPerGpuHour": 0.28,
+          "p90Interactivity": 19.8,
+          "p50Interactivity": 33.0,
+          "outputTpsPerGpu": 63.7,
+          "ttftP90": 2.74,
+          "ttftP50": 0.96,
+          "cacheHitRatio": 0.9471
+        },
+        {
+          "concurrency": 20,
+          "layout": "TP8",
+          "shape": "FP8 · TP8",
+          "usdPerGpuHour": 0.24,
+          "p90Interactivity": 26.5,
+          "p50Interactivity": 42.2,
+          "outputTpsPerGpu": 66.3,
+          "ttftP90": 2.38,
+          "ttftP50": 0.99,
+          "cacheHitRatio": 0.9627
+        },
+        {
+          "concurrency": 16,
+          "layout": "TP8",
+          "shape": "FP8 · TP8",
+          "usdPerGpuHour": 0.19,
+          "p90Interactivity": 32.1,
+          "p50Interactivity": 53.7,
+          "outputTpsPerGpu": 54.8,
+          "ttftP90": 2.23,
+          "ttftP50": 0.87,
+          "cacheHitRatio": 0.9632
         },
         {
           "concurrency": 8,
           "layout": "TP8",
           "shape": "FP8 · TP8",
-          "rounds": 1,
           "usdPerGpuHour": 0.09,
           "p90Interactivity": 53.3,
           "p50Interactivity": 73.8,
@@ -796,158 +621,57 @@
           "cacheHitRatio": 0.9744
         },
         {
-          "concurrency": 16,
+          "concurrency": 4,
           "layout": "TP8",
           "shape": "FP8 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 0.18,
-          "p90Interactivity": 36.1,
-          "p50Interactivity": 54.8,
-          "outputTpsPerGpu": 41.5,
-          "ttftP90": 2.35,
-          "ttftP50": 0.91,
-          "cacheHitRatio": 0.9551
+          "usdPerGpuHour": 0.05,
+          "p90Interactivity": 60.7,
+          "p50Interactivity": 84.6,
+          "outputTpsPerGpu": 13.6,
+          "ttftP90": 1.67,
+          "ttftP50": 0.74,
+          "cacheHitRatio": 0.9726
         },
         {
-          "concurrency": 32,
+          "concurrency": 1,
           "layout": "TP8",
           "shape": "FP8 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 0.28,
-          "p90Interactivity": 19.8,
-          "p50Interactivity": 33.0,
-          "outputTpsPerGpu": 63.7,
-          "ttftP90": 2.74,
-          "ttftP50": 0.96,
-          "cacheHitRatio": 0.9471
+          "usdPerGpuHour": 0.04,
+          "p90Interactivity": 82.5,
+          "p50Interactivity": 96.8,
+          "outputTpsPerGpu": 6.7,
+          "ttftP90": 1.47,
+          "ttftP50": 1.27,
+          "cacheHitRatio": 0.9788
         }
       ]
     },
     {
-      "id": "flagship:hy4-flash:vllm:formal:real_on_synthetic",
-      "modelId": "hy4-flash",
-      "model": "Hy4 flash",
-      "org": "Tencent",
-      "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "formal",
-      "specGroup": "real_on_synthetic",
-      "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-22",
-      "points": [
-        {
-          "concurrency": 16,
-          "layout": "TP8",
-          "shape": "FP8 · TP8",
-          "rounds": 3,
-          "usdPerGpuHour": 0.19,
-          "p90Interactivity": 32.1,
-          "p50Interactivity": 53.7,
-          "outputTpsPerGpu": 54.8,
-          "ttftP90": 2.23,
-          "ttftP50": 0.87,
-          "cacheHitRatio": 0.9632,
-          "usdRange": [
-            0.19,
-            0.19
-          ],
-          "p90Range": [
-            32.1,
-            32.6
-          ]
-        },
-        {
-          "concurrency": 20,
-          "layout": "TP8",
-          "shape": "FP8 · TP8",
-          "rounds": 3,
-          "usdPerGpuHour": 0.24,
-          "p90Interactivity": 26.5,
-          "p50Interactivity": 42.2,
-          "outputTpsPerGpu": 66.3,
-          "ttftP90": 2.38,
-          "ttftP50": 0.99,
-          "cacheHitRatio": 0.9627,
-          "usdRange": [
-            0.24,
-            0.24
-          ],
-          "p90Range": [
-            26.5,
-            27.9
-          ]
-        }
-      ]
-    },
-    {
-      "id": "flagship:inkling-2-small:vllm:fast:real_on_synthetic",
+      "id": "flagship:inkling-2-small",
       "modelId": "inkling-2-small",
       "model": "Inkling 2 Small",
       "org": "Thinking Machines",
       "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "fast",
       "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-11-21",
       "measuredDate": "2026-11-21",
       "points": [
         {
-          "concurrency": 1,
+          "concurrency": 64,
           "layout": "TP4",
           "shape": "FP4 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 0.83,
-          "p90Interactivity": 435.0,
-          "p50Interactivity": 582.3,
-          "outputTpsPerGpu": 48.2,
-          "ttftP90": 0.4,
-          "ttftP50": 0.2,
-          "cacheHitRatio": 0.9359
-        },
-        {
-          "concurrency": 4,
-          "layout": "TP4",
-          "shape": "FP4 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 1.27,
-          "p90Interactivity": 403.6,
-          "p50Interactivity": 555.0,
-          "outputTpsPerGpu": 53.8,
-          "ttftP90": 0.34,
-          "ttftP50": 0.2,
-          "cacheHitRatio": 0.9482
-        },
-        {
-          "concurrency": 8,
-          "layout": "TP4",
-          "shape": "FP4 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 2.03,
-          "p90Interactivity": 338.8,
-          "p50Interactivity": 498.5,
-          "outputTpsPerGpu": 102.8,
-          "ttftP90": 0.53,
-          "ttftP50": 0.24,
-          "cacheHitRatio": 0.945
-        },
-        {
-          "concurrency": 16,
-          "layout": "TP4",
-          "shape": "FP4 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 3.79,
-          "p90Interactivity": 260.6,
-          "p50Interactivity": 376.9,
-          "outputTpsPerGpu": 189.0,
-          "ttftP90": 0.58,
-          "ttftP50": 0.24,
-          "cacheHitRatio": 0.9439
+          "usdPerGpuHour": 14.24,
+          "p90Interactivity": 76.2,
+          "p50Interactivity": 151.0,
+          "outputTpsPerGpu": 581.3,
+          "ttftP90": 1.65,
+          "ttftP50": 0.33,
+          "cacheHitRatio": 0.8766
         },
         {
           "concurrency": 32,
           "layout": "TP4",
           "shape": "FP4 · TP4",
-          "rounds": 1,
           "usdPerGpuHour": 5.71,
           "p90Interactivity": 202.0,
           "p50Interactivity": 299.5,
@@ -957,102 +681,81 @@
           "cacheHitRatio": 0.9458
         },
         {
-          "concurrency": 64,
+          "concurrency": 16,
           "layout": "TP4",
           "shape": "FP4 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 14.24,
-          "p90Interactivity": 76.2,
-          "p50Interactivity": 151.0,
-          "outputTpsPerGpu": 581.3,
-          "ttftP90": 1.65,
-          "ttftP50": 0.33,
-          "cacheHitRatio": 0.8766
+          "usdPerGpuHour": 3.79,
+          "p90Interactivity": 260.6,
+          "p50Interactivity": 376.9,
+          "outputTpsPerGpu": 189.0,
+          "ttftP90": 0.58,
+          "ttftP50": 0.24,
+          "cacheHitRatio": 0.9439
+        },
+        {
+          "concurrency": 8,
+          "layout": "TP4",
+          "shape": "FP4 · TP4",
+          "usdPerGpuHour": 2.03,
+          "p90Interactivity": 338.8,
+          "p50Interactivity": 498.5,
+          "outputTpsPerGpu": 102.8,
+          "ttftP90": 0.53,
+          "ttftP50": 0.24,
+          "cacheHitRatio": 0.945
+        },
+        {
+          "concurrency": 4,
+          "layout": "TP4",
+          "shape": "FP4 · TP4",
+          "usdPerGpuHour": 1.27,
+          "p90Interactivity": 403.6,
+          "p50Interactivity": 555.0,
+          "outputTpsPerGpu": 53.8,
+          "ttftP90": 0.34,
+          "ttftP50": 0.2,
+          "cacheHitRatio": 0.9482
+        },
+        {
+          "concurrency": 1,
+          "layout": "TP4",
+          "shape": "FP4 · TP4",
+          "usdPerGpuHour": 0.83,
+          "p90Interactivity": 435.0,
+          "p50Interactivity": 582.3,
+          "outputTpsPerGpu": 48.2,
+          "ttftP90": 0.4,
+          "ttftP50": 0.2,
+          "cacheHitRatio": 0.9359
         }
       ]
     },
     {
-      "id": "flagship:kimi-k31-pro:sglang:fast:golden",
+      "id": "flagship:kimi-k31-pro",
       "modelId": "kimi-k31-pro",
       "model": "Kimi K3.1 Pro",
       "org": "Moonshot AI",
       "hardwareTier": "flagship",
-      "engine": "SGLang",
-      "mode": "fast",
       "specGroup": "golden",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-10",
       "points": [
         {
-          "concurrency": 1,
-          "layout": "TP8 + 主存",
-          "shape": "FP4 · TP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 3.25,
-          "p90Interactivity": 244.0,
-          "p50Interactivity": 288.1,
-          "outputTpsPerGpu": 14.2,
-          "ttftP90": 2.02,
-          "ttftP50": 0.54,
-          "cacheHitRatio": 0.9554
-        },
-        {
-          "concurrency": 4,
-          "layout": "TP8 + 主存",
-          "shape": "FP4 · TP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 3.82,
-          "p90Interactivity": 168.3,
-          "p50Interactivity": 260.4,
-          "outputTpsPerGpu": 24.5,
-          "ttftP90": 1.07,
-          "ttftP50": 0.39,
-          "cacheHitRatio": 0.9668
-        },
-        {
-          "concurrency": 16,
-          "layout": "TP8 + 主存",
-          "shape": "FP4 · TP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 7.87,
-          "p90Interactivity": 85.0,
-          "p50Interactivity": 149.1,
-          "outputTpsPerGpu": 48.9,
-          "ttftP90": 40.76,
-          "ttftP50": 5.6,
-          "cacheHitRatio": 0.9547
-        },
-        {
-          "concurrency": 32,
+          "concurrency": 70,
           "layout": "DCP8 + 主存",
           "shape": "FP4 · TP8EP2 · DCP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 18.44,
-          "p90Interactivity": 43.9,
-          "p50Interactivity": 67.5,
-          "outputTpsPerGpu": 105.3,
-          "ttftP90": 1.85,
-          "ttftP50": 0.65,
-          "cacheHitRatio": 0.954
-        },
-        {
-          "concurrency": 48,
-          "layout": "DCP8 + 主存",
-          "shape": "FP4 · TP8EP2 · DCP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 23.11,
-          "p90Interactivity": 36.9,
-          "p50Interactivity": 56.4,
-          "outputTpsPerGpu": 126.3,
-          "ttftP90": 3.33,
-          "ttftP50": 0.77,
-          "cacheHitRatio": 0.959
+          "usdPerGpuHour": 27.64,
+          "p90Interactivity": 32.1,
+          "p50Interactivity": 52.3,
+          "outputTpsPerGpu": 147.9,
+          "ttftP90": 30.51,
+          "ttftP50": 11.1,
+          "cacheHitRatio": 0.9531
         },
         {
           "concurrency": 56,
           "layout": "DCP8 + 主存",
           "shape": "FP4 · TP8EP2 · DCP8 · 主存缓存",
-          "rounds": 1,
           "usdPerGpuHour": 26.04,
           "p90Interactivity": 32.5,
           "p50Interactivity": 51.7,
@@ -1062,142 +765,93 @@
           "cacheHitRatio": 0.9567
         },
         {
-          "concurrency": 70,
+          "concurrency": 48,
           "layout": "DCP8 + 主存",
           "shape": "FP4 · TP8EP2 · DCP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 27.64,
-          "p90Interactivity": 32.1,
-          "p50Interactivity": 52.3,
-          "outputTpsPerGpu": 147.9,
-          "ttftP90": 30.51,
-          "ttftP50": 11.1,
-          "cacheHitRatio": 0.9531
-        }
-      ]
-    },
-    {
-      "id": "flagship:kimi-k31-pro:vllm:fast:golden",
-      "modelId": "kimi-k31-pro",
-      "model": "Kimi K3.1 Pro",
-      "org": "Moonshot AI",
-      "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "fast",
-      "specGroup": "golden",
-      "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-10",
-      "points": [
-        {
-          "concurrency": 1,
-          "layout": "TP8 + 主存",
-          "shape": "FP4 · TP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 3.67,
-          "p90Interactivity": 281.7,
-          "p50Interactivity": 370.8,
-          "outputTpsPerGpu": 17.8,
-          "ttftP90": 1.19,
-          "ttftP50": 0.46,
-          "cacheHitRatio": 0.9524
-        },
-        {
-          "concurrency": 4,
-          "layout": "DCP8 + 主存",
-          "shape": "FP4 · TP8 · DCP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 4.26,
-          "p90Interactivity": 198.6,
-          "p50Interactivity": 322.7,
-          "outputTpsPerGpu": 26.4,
-          "ttftP90": 1.05,
-          "ttftP50": 0.37,
-          "cacheHitRatio": 0.9655
-        },
-        {
-          "concurrency": 16,
-          "layout": "DCP8 + 主存",
-          "shape": "FP4 · TP8 · DCP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 9.55,
-          "p90Interactivity": 58.3,
-          "p50Interactivity": 92.5,
-          "outputTpsPerGpu": 55.9,
-          "ttftP90": 1.67,
-          "ttftP50": 0.45,
-          "cacheHitRatio": 0.9558
+          "usdPerGpuHour": 23.11,
+          "p90Interactivity": 36.9,
+          "p50Interactivity": 56.4,
+          "outputTpsPerGpu": 126.3,
+          "ttftP90": 3.33,
+          "ttftP50": 0.77,
+          "cacheHitRatio": 0.959
         },
         {
           "concurrency": 32,
           "layout": "DCP8 + 主存",
-          "shape": "FP4 · TP8 · DCP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 16.33,
-          "p90Interactivity": 29.7,
-          "p50Interactivity": 50.9,
-          "outputTpsPerGpu": 92.1,
-          "ttftP90": 2.13,
-          "ttftP50": 0.52,
-          "cacheHitRatio": 0.9477
+          "shape": "FP4 · TP8EP2 · DCP8 · 主存缓存",
+          "usdPerGpuHour": 18.44,
+          "p90Interactivity": 43.9,
+          "p50Interactivity": 67.5,
+          "outputTpsPerGpu": 105.3,
+          "ttftP90": 1.85,
+          "ttftP50": 0.65,
+          "cacheHitRatio": 0.954
+        },
+        {
+          "concurrency": 16,
+          "layout": "TP8 + 主存",
+          "shape": "FP4 · TP8 · 主存缓存",
+          "usdPerGpuHour": 7.87,
+          "p90Interactivity": 85.0,
+          "p50Interactivity": 149.1,
+          "outputTpsPerGpu": 48.9,
+          "ttftP90": 40.76,
+          "ttftP50": 5.6,
+          "cacheHitRatio": 0.9547
+        },
+        {
+          "concurrency": 4,
+          "layout": "TP8 + 主存",
+          "shape": "FP4 · TP8 · 主存缓存",
+          "usdPerGpuHour": 3.82,
+          "p90Interactivity": 168.3,
+          "p50Interactivity": 260.4,
+          "outputTpsPerGpu": 24.5,
+          "ttftP90": 1.07,
+          "ttftP50": 0.39,
+          "cacheHitRatio": 0.9668
+        },
+        {
+          "concurrency": 1,
+          "layout": "TP8 + 主存",
+          "shape": "FP4 · TP8 · 主存缓存",
+          "usdPerGpuHour": 3.25,
+          "p90Interactivity": 244.0,
+          "p50Interactivity": 288.1,
+          "outputTpsPerGpu": 14.2,
+          "ttftP90": 2.02,
+          "ttftP50": 0.54,
+          "cacheHitRatio": 0.9554
         }
       ]
     },
     {
-      "id": "flagship:ling-31-flash:vllm:fast:real_on_synthetic",
+      "id": "flagship:ling-31-flash",
       "modelId": "ling-31-flash",
       "model": "Ling-3.1-flash-1019",
       "org": "inclusionAI",
       "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "fast",
       "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-10",
       "points": [
         {
-          "concurrency": 1,
+          "concurrency": 32,
           "layout": "TP4",
           "shape": "FP8 · TP4EP4",
-          "rounds": 1,
-          "usdPerGpuHour": 0.66,
-          "p90Interactivity": 119.1,
-          "p50Interactivity": 141.2,
-          "outputTpsPerGpu": 28.0,
-          "ttftP90": 1.01,
-          "ttftP50": 0.35,
-          "cacheHitRatio": 0.9058
-        },
-        {
-          "concurrency": 4,
-          "layout": "TP4",
-          "shape": "FP8 · TP4EP4",
-          "rounds": 1,
-          "usdPerGpuHour": 1.38,
-          "p90Interactivity": 99.2,
-          "p50Interactivity": 125.2,
-          "outputTpsPerGpu": 33.8,
-          "ttftP90": 0.57,
-          "ttftP50": 0.36,
-          "cacheHitRatio": 0.9496
-        },
-        {
-          "concurrency": 8,
-          "layout": "TP4",
-          "shape": "FP8 · TP4EP4",
-          "rounds": 1,
-          "usdPerGpuHour": 2.01,
-          "p90Interactivity": 61.0,
-          "p50Interactivity": 92.1,
-          "outputTpsPerGpu": 55.4,
-          "ttftP90": 0.86,
-          "ttftP50": 0.44,
-          "cacheHitRatio": 0.9346
+          "usdPerGpuHour": 4.84,
+          "p90Interactivity": 25.7,
+          "p50Interactivity": 31.4,
+          "outputTpsPerGpu": 133.3,
+          "ttftP90": 1.17,
+          "ttftP50": 0.54,
+          "cacheHitRatio": 0.9419
         },
         {
           "concurrency": 16,
           "layout": "TP4",
           "shape": "FP8 · TP4EP4",
-          "rounds": 1,
           "usdPerGpuHour": 3.65,
           "p90Interactivity": 40.2,
           "p50Interactivity": 57.1,
@@ -1207,76 +861,69 @@
           "cacheHitRatio": 0.938
         },
         {
-          "concurrency": 32,
+          "concurrency": 8,
           "layout": "TP4",
           "shape": "FP8 · TP4EP4",
-          "rounds": 1,
-          "usdPerGpuHour": 4.84,
-          "p90Interactivity": 25.7,
-          "p50Interactivity": 31.4,
-          "outputTpsPerGpu": 133.3,
-          "ttftP90": 1.17,
-          "ttftP50": 0.54,
-          "cacheHitRatio": 0.9419
+          "usdPerGpuHour": 2.01,
+          "p90Interactivity": 61.0,
+          "p50Interactivity": 92.1,
+          "outputTpsPerGpu": 55.4,
+          "ttftP90": 0.86,
+          "ttftP50": 0.44,
+          "cacheHitRatio": 0.9346
+        },
+        {
+          "concurrency": 4,
+          "layout": "TP4",
+          "shape": "FP8 · TP4EP4",
+          "usdPerGpuHour": 1.38,
+          "p90Interactivity": 99.2,
+          "p50Interactivity": 125.2,
+          "outputTpsPerGpu": 33.8,
+          "ttftP90": 0.57,
+          "ttftP50": 0.36,
+          "cacheHitRatio": 0.9496
+        },
+        {
+          "concurrency": 1,
+          "layout": "TP4",
+          "shape": "FP8 · TP4EP4",
+          "usdPerGpuHour": 0.66,
+          "p90Interactivity": 119.1,
+          "p50Interactivity": 141.2,
+          "outputTpsPerGpu": 28.0,
+          "ttftP90": 1.01,
+          "ttftP50": 0.35,
+          "cacheHitRatio": 0.9058
         }
       ]
     },
     {
-      "id": "flagship:mimo-v26-pro:vllm:fast:real_on_synthetic",
+      "id": "flagship:mimo-v26-pro",
       "modelId": "mimo-v26-pro",
       "model": "MiMo-V2.6-Pro",
       "org": "Xiaomi",
       "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "fast",
       "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-10",
       "points": [
         {
-          "concurrency": 1,
+          "concurrency": 32,
           "layout": "TP4",
           "shape": "FP8 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 0.53,
-          "p90Interactivity": 211.3,
-          "p50Interactivity": 287.2,
-          "outputTpsPerGpu": 31.1,
-          "ttftP90": 1.05,
-          "ttftP50": 0.52,
-          "cacheHitRatio": 0.9567
-        },
-        {
-          "concurrency": 4,
-          "layout": "TP4",
-          "shape": "FP8 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 0.53,
-          "p90Interactivity": 147.2,
-          "p50Interactivity": 226.2,
-          "outputTpsPerGpu": 48.9,
-          "ttftP90": 1.28,
-          "ttftP50": 0.3,
-          "cacheHitRatio": 0.9719
-        },
-        {
-          "concurrency": 8,
-          "layout": "TP4",
-          "shape": "FP8 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 0.84,
-          "p90Interactivity": 135.5,
-          "p50Interactivity": 196.2,
-          "outputTpsPerGpu": 75.8,
-          "ttftP90": 1.14,
-          "ttftP50": 0.32,
-          "cacheHitRatio": 0.9711
+          "usdPerGpuHour": 4.03,
+          "p90Interactivity": 17.2,
+          "p50Interactivity": 37.7,
+          "outputTpsPerGpu": 130.6,
+          "ttftP90": 6.76,
+          "ttftP50": 0.48,
+          "cacheHitRatio": 0.8821
         },
         {
           "concurrency": 16,
           "layout": "TP4",
           "shape": "FP8 · TP4",
-          "rounds": 1,
           "usdPerGpuHour": 1.8,
           "p90Interactivity": 63.0,
           "p50Interactivity": 115.6,
@@ -1286,167 +933,69 @@
           "cacheHitRatio": 0.9487
         },
         {
-          "concurrency": 32,
+          "concurrency": 8,
           "layout": "TP4",
           "shape": "FP8 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 4.03,
-          "p90Interactivity": 17.2,
-          "p50Interactivity": 37.7,
-          "outputTpsPerGpu": 130.6,
-          "ttftP90": 6.76,
-          "ttftP50": 0.48,
-          "cacheHitRatio": 0.8821
+          "usdPerGpuHour": 0.84,
+          "p90Interactivity": 135.5,
+          "p50Interactivity": 196.2,
+          "outputTpsPerGpu": 75.8,
+          "ttftP90": 1.14,
+          "ttftP50": 0.32,
+          "cacheHitRatio": 0.9711
+        },
+        {
+          "concurrency": 4,
+          "layout": "TP4",
+          "shape": "FP8 · TP4",
+          "usdPerGpuHour": 0.53,
+          "p90Interactivity": 147.2,
+          "p50Interactivity": 226.2,
+          "outputTpsPerGpu": 48.9,
+          "ttftP90": 1.28,
+          "ttftP50": 0.3,
+          "cacheHitRatio": 0.9719
+        },
+        {
+          "concurrency": 1,
+          "layout": "TP4",
+          "shape": "FP8 · TP4",
+          "usdPerGpuHour": 0.53,
+          "p90Interactivity": 211.3,
+          "p50Interactivity": 287.2,
+          "outputTpsPerGpu": 31.1,
+          "ttftP90": 1.05,
+          "ttftP50": 0.52,
+          "cacheHitRatio": 0.9567
         }
       ]
     },
     {
-      "id": "flagship:minimax-m31-flash:sglang:fast:golden",
+      "id": "flagship:minimax-m31-flash",
       "modelId": "minimax-m31-flash",
       "model": "MiniMax-M3.1-Flash",
       "org": "MiniMax",
       "hardwareTier": "flagship",
-      "engine": "SGLang",
-      "mode": "fast",
       "specGroup": "golden",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-10",
       "points": [
         {
-          "concurrency": 1,
-          "layout": "TP4",
-          "shape": "FP4 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 0.55,
-          "p90Interactivity": 529.7,
-          "p50Interactivity": 614.5,
-          "outputTpsPerGpu": 43.8,
-          "ttftP90": 0.85,
-          "ttftP50": 0.4,
-          "cacheHitRatio": 0.9591
-        },
-        {
-          "concurrency": 8,
-          "layout": "TP4",
-          "shape": "FP4 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 1.13,
-          "p90Interactivity": 429.7,
-          "p50Interactivity": 544.5,
-          "outputTpsPerGpu": 106.6,
-          "ttftP90": 0.69,
-          "ttftP50": 0.25,
-          "cacheHitRatio": 0.9719
-        },
-        {
-          "concurrency": 20,
-          "layout": "TP2 + 主存",
-          "shape": "FP4 · TP2 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 4.12,
-          "p90Interactivity": 206.9,
-          "p50Interactivity": 306.7,
-          "outputTpsPerGpu": 349.8,
-          "ttftP90": 1.62,
-          "ttftP50": 0.53,
-          "cacheHitRatio": 0.9529
-        },
-        {
-          "concurrency": 60,
+          "concurrency": 96,
           "layout": "TP4 + 主存",
           "shape": "FP4 · TP4 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 6.68,
-          "p90Interactivity": 190.4,
-          "p50Interactivity": 233.4,
-          "outputTpsPerGpu": 523.8,
-          "ttftP90": 2.41,
-          "ttftP50": 0.84,
-          "cacheHitRatio": 0.9663
-        },
-        {
-          "concurrency": 28,
-          "layout": "TP2 + 主存",
-          "shape": "FP4 · TP2 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 6.92,
-          "p90Interactivity": 163.3,
-          "p50Interactivity": 213.8,
-          "outputTpsPerGpu": 570.9,
-          "ttftP90": 2.23,
-          "ttftP50": 0.83,
-          "cacheHitRatio": 0.9543
-        },
-        {
-          "concurrency": 36,
-          "layout": "TP2 + 主存",
-          "shape": "FP4 · TP2 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 7.98,
-          "p90Interactivity": 159.1,
-          "p50Interactivity": 201.0,
-          "outputTpsPerGpu": 641.8,
-          "ttftP90": 2.93,
-          "ttftP50": 0.89,
-          "cacheHitRatio": 0.9613
-        },
-        {
-          "concurrency": 44,
-          "layout": "TP2 + 主存",
-          "shape": "FP4 · TP2 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 8.51,
-          "p90Interactivity": 145.0,
-          "p50Interactivity": 190.9,
-          "outputTpsPerGpu": 695.6,
-          "ttftP90": 2.92,
-          "ttftP50": 0.94,
-          "cacheHitRatio": 0.9612
-        },
-        {
-          "concurrency": 48,
-          "layout": "TP2 + 主存",
-          "shape": "FP4 · TP2 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 9.8,
-          "p90Interactivity": 128.1,
-          "p50Interactivity": 160.2,
-          "outputTpsPerGpu": 742.8,
-          "ttftP90": 2.68,
-          "ttftP50": 0.91,
-          "cacheHitRatio": 0.9621
-        },
-        {
-          "concurrency": 52,
-          "layout": "TP2 + 主存",
-          "shape": "FP4 · TP2 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 10.19,
-          "p90Interactivity": 114.2,
-          "p50Interactivity": 147.2,
-          "outputTpsPerGpu": 803.1,
-          "ttftP90": 2.43,
-          "ttftP50": 0.87,
-          "cacheHitRatio": 0.9627
-        },
-        {
-          "concurrency": 56,
-          "layout": "TP2 + 主存",
-          "shape": "FP4 · TP2 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 10.85,
-          "p90Interactivity": 93.2,
-          "p50Interactivity": 127.9,
-          "outputTpsPerGpu": 834.8,
-          "ttftP90": 2.73,
-          "ttftP50": 0.91,
-          "cacheHitRatio": 0.9645
+          "usdPerGpuHour": 9.57,
+          "p90Interactivity": 59.6,
+          "p50Interactivity": 104.9,
+          "outputTpsPerGpu": 850.0,
+          "ttftP90": 1.6,
+          "ttftP50": 0.39,
+          "cacheHitRatio": 0.9566
         },
         {
           "concurrency": 80,
           "layout": "TP4 + 主存",
           "shape": "FP4 · TP4 · 主存缓存",
-          "rounds": 1,
           "usdPerGpuHour": 8.75,
           "p90Interactivity": 87.2,
           "p50Interactivity": 144.2,
@@ -1456,251 +1005,165 @@
           "cacheHitRatio": 0.9591
         },
         {
-          "concurrency": 96,
-          "layout": "TP4 + 主存",
-          "shape": "FP4 · TP4 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 9.57,
-          "p90Interactivity": 59.6,
-          "p50Interactivity": 104.9,
-          "outputTpsPerGpu": 850.0,
-          "ttftP90": 1.6,
-          "ttftP50": 0.39,
-          "cacheHitRatio": 0.9566
-        }
-      ]
-    },
-    {
-      "id": "flagship:minimax-m31-flash:vllm:fast:golden",
-      "modelId": "minimax-m31-flash",
-      "model": "MiniMax-M3.1-Flash",
-      "org": "MiniMax",
-      "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "fast",
-      "specGroup": "golden",
-      "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-10",
-      "points": [
-        {
-          "concurrency": 1,
-          "layout": "TP4",
-          "shape": "FP4 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 0.54,
-          "p90Interactivity": 502.6,
-          "p50Interactivity": 583.9,
-          "outputTpsPerGpu": 42.6,
-          "ttftP90": 0.99,
-          "ttftP50": 0.45,
-          "cacheHitRatio": 0.9593
-        },
-        {
-          "concurrency": 8,
-          "layout": "TP4",
-          "shape": "FP4 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 1.11,
-          "p90Interactivity": 404.1,
-          "p50Interactivity": 536.5,
-          "outputTpsPerGpu": 104.4,
-          "ttftP90": 0.83,
-          "ttftP50": 0.29,
-          "cacheHitRatio": 0.9714
-        },
-        {
-          "concurrency": 24,
-          "layout": "TP2 + 主存",
-          "shape": "FP4 · TP2 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 5.6,
-          "p90Interactivity": 153.8,
-          "p50Interactivity": 220.7,
-          "outputTpsPerGpu": 475.2,
-          "ttftP90": 1.22,
-          "ttftP50": 0.39,
-          "cacheHitRatio": 0.9513
-        },
-        {
           "concurrency": 56,
-          "layout": "TP4 + 主存",
-          "shape": "FP4 · TP4 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 6.64,
-          "p90Interactivity": 151.0,
-          "p50Interactivity": 221.2,
-          "outputTpsPerGpu": 499.5,
-          "ttftP90": 2.47,
-          "ttftP50": 0.8,
-          "cacheHitRatio": 0.9646
-        },
-        {
-          "concurrency": 40,
           "layout": "TP2 + 主存",
           "shape": "FP4 · TP2 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 9.19,
-          "p90Interactivity": 99.1,
-          "p50Interactivity": 161.6,
-          "outputTpsPerGpu": 742.3,
-          "ttftP90": 2.01,
-          "ttftP50": 0.53,
-          "cacheHitRatio": 0.9536
+          "usdPerGpuHour": 10.85,
+          "p90Interactivity": 93.2,
+          "p50Interactivity": 127.9,
+          "outputTpsPerGpu": 834.8,
+          "ttftP90": 2.73,
+          "ttftP50": 0.91,
+          "cacheHitRatio": 0.9645
+        },
+        {
+          "concurrency": 52,
+          "layout": "TP2 + 主存",
+          "shape": "FP4 · TP2 · 主存缓存",
+          "usdPerGpuHour": 10.19,
+          "p90Interactivity": 114.2,
+          "p50Interactivity": 147.2,
+          "outputTpsPerGpu": 803.1,
+          "ttftP90": 2.43,
+          "ttftP50": 0.87,
+          "cacheHitRatio": 0.9627
         },
         {
           "concurrency": 48,
           "layout": "TP2 + 主存",
           "shape": "FP4 · TP2 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 10.34,
-          "p90Interactivity": 89.2,
-          "p50Interactivity": 150.4,
-          "outputTpsPerGpu": 741.4,
-          "ttftP90": 3.57,
-          "ttftP50": 0.58,
-          "cacheHitRatio": 0.9506
-        }
-      ]
-    },
-    {
-      "id": "flagship:mistral-large-4:sglang:fast:no_spec",
-      "modelId": "mistral-large-4",
-      "model": "Mistral Large 4",
-      "org": "Mistral AI",
-      "hardwareTier": "flagship",
-      "engine": "SGLang",
-      "mode": "fast",
-      "specGroup": "no_spec",
-      "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-18",
-      "points": [
-        {
-          "concurrency": 1,
-          "layout": "TP8",
-          "shape": "FP8 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 0.6,
-          "p90Interactivity": 84.7,
-          "p50Interactivity": 86.8,
-          "outputTpsPerGpu": 6.2,
-          "ttftP90": 1.33,
-          "ttftP50": 0.75,
-          "cacheHitRatio": 0.9856
+          "usdPerGpuHour": 9.8,
+          "p90Interactivity": 128.1,
+          "p50Interactivity": 160.2,
+          "outputTpsPerGpu": 742.8,
+          "ttftP90": 2.68,
+          "ttftP50": 0.91,
+          "cacheHitRatio": 0.9621
         },
         {
-          "concurrency": 4,
-          "layout": "TP8",
-          "shape": "FP8 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 0.77,
-          "p90Interactivity": 68.5,
-          "p50Interactivity": 78.7,
-          "outputTpsPerGpu": 13.2,
-          "ttftP90": 1.3,
-          "ttftP50": 0.31,
-          "cacheHitRatio": 0.975
+          "concurrency": 44,
+          "layout": "TP2 + 主存",
+          "shape": "FP4 · TP2 · 主存缓存",
+          "usdPerGpuHour": 8.51,
+          "p90Interactivity": 145.0,
+          "p50Interactivity": 190.9,
+          "outputTpsPerGpu": 695.6,
+          "ttftP90": 2.92,
+          "ttftP50": 0.94,
+          "cacheHitRatio": 0.9612
+        },
+        {
+          "concurrency": 36,
+          "layout": "TP2 + 主存",
+          "shape": "FP4 · TP2 · 主存缓存",
+          "usdPerGpuHour": 7.98,
+          "p90Interactivity": 159.1,
+          "p50Interactivity": 201.0,
+          "outputTpsPerGpu": 641.8,
+          "ttftP90": 2.93,
+          "ttftP50": 0.89,
+          "cacheHitRatio": 0.9613
+        },
+        {
+          "concurrency": 28,
+          "layout": "TP2 + 主存",
+          "shape": "FP4 · TP2 · 主存缓存",
+          "usdPerGpuHour": 6.92,
+          "p90Interactivity": 163.3,
+          "p50Interactivity": 213.8,
+          "outputTpsPerGpu": 570.9,
+          "ttftP90": 2.23,
+          "ttftP50": 0.83,
+          "cacheHitRatio": 0.9543
+        },
+        {
+          "concurrency": 60,
+          "layout": "TP4 + 主存",
+          "shape": "FP4 · TP4 · 主存缓存",
+          "usdPerGpuHour": 6.68,
+          "p90Interactivity": 190.4,
+          "p50Interactivity": 233.4,
+          "outputTpsPerGpu": 523.8,
+          "ttftP90": 2.41,
+          "ttftP50": 0.84,
+          "cacheHitRatio": 0.9663
+        },
+        {
+          "concurrency": 20,
+          "layout": "TP2 + 主存",
+          "shape": "FP4 · TP2 · 主存缓存",
+          "usdPerGpuHour": 4.12,
+          "p90Interactivity": 206.9,
+          "p50Interactivity": 306.7,
+          "outputTpsPerGpu": 349.8,
+          "ttftP90": 1.62,
+          "ttftP50": 0.53,
+          "cacheHitRatio": 0.9529
         },
         {
           "concurrency": 8,
-          "layout": "TP8",
-          "shape": "FP8 · TP8",
-          "rounds": 1,
-          "usdPerGpuHour": 1.32,
-          "p90Interactivity": 54.2,
-          "p50Interactivity": 63.3,
-          "outputTpsPerGpu": 24.2,
-          "ttftP90": 1.41,
-          "ttftP50": 0.39,
-          "cacheHitRatio": 0.978
+          "layout": "TP4",
+          "shape": "FP4 · TP4",
+          "usdPerGpuHour": 1.13,
+          "p90Interactivity": 429.7,
+          "p50Interactivity": 544.5,
+          "outputTpsPerGpu": 106.6,
+          "ttftP90": 0.69,
+          "ttftP50": 0.25,
+          "cacheHitRatio": 0.9719
+        },
+        {
+          "concurrency": 1,
+          "layout": "TP4",
+          "shape": "FP4 · TP4",
+          "usdPerGpuHour": 0.55,
+          "p90Interactivity": 529.7,
+          "p50Interactivity": 614.5,
+          "outputTpsPerGpu": 43.8,
+          "ttftP90": 0.85,
+          "ttftP50": 0.4,
+          "cacheHitRatio": 0.9591
         }
       ]
     },
     {
-      "id": "flagship:mistral-large-4:sglang:formal:no_spec",
+      "id": "flagship:mistral-large-4",
       "modelId": "mistral-large-4",
       "model": "Mistral Large 4",
       "org": "Mistral AI",
       "hardwareTier": "flagship",
-      "engine": "SGLang",
-      "mode": "formal",
       "specGroup": "no_spec",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-22",
       "points": [
         {
-          "concurrency": 8,
-          "layout": "TP8",
-          "shape": "FP8 · TP8",
-          "rounds": 3,
-          "usdPerGpuHour": 1.45,
-          "p90Interactivity": 50.8,
-          "p50Interactivity": 59.7,
-          "outputTpsPerGpu": 30.6,
-          "ttftP90": 1.34,
-          "ttftP50": 0.39,
-          "cacheHitRatio": 0.9683,
-          "usdRange": [
-            1.45,
-            1.46
-          ],
-          "p90Range": [
-            50.8,
-            50.8
-          ]
-        },
-        {
           "concurrency": 10,
-          "layout": "TP8",
-          "shape": "FP8 · TP8",
-          "rounds": 3,
-          "usdPerGpuHour": 1.97,
-          "p90Interactivity": 41.1,
-          "p50Interactivity": 54.4,
-          "outputTpsPerGpu": 36.7,
-          "ttftP90": 1.53,
-          "ttftP50": 0.42,
-          "cacheHitRatio": 0.9446,
-          "usdRange": [
-            1.97,
-            1.98
-          ],
-          "p90Range": [
-            41.1,
-            42.0
-          ]
-        }
-      ]
-    },
-    {
-      "id": "flagship:mistral-large-4:vllm:fast:no_spec",
-      "modelId": "mistral-large-4",
-      "model": "Mistral Large 4",
-      "org": "Mistral AI",
-      "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "fast",
-      "specGroup": "no_spec",
-      "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-18",
-      "points": [
-        {
-          "concurrency": 1,
           "layout": "TP8 (FP8 KV)",
           "shape": "FP8 · TP8 · FP8 KV",
-          "rounds": 1,
-          "usdPerGpuHour": 0.65,
-          "p90Interactivity": 101.4,
-          "p50Interactivity": 103.5,
-          "outputTpsPerGpu": 7.9,
-          "ttftP90": 1.81,
-          "ttftP50": 0.76,
-          "cacheHitRatio": 0.978
+          "usdPerGpuHour": 2.03,
+          "p90Interactivity": 40.9,
+          "p50Interactivity": 61.7,
+          "outputTpsPerGpu": 38.0,
+          "ttftP90": 1.92,
+          "ttftP50": 0.77,
+          "cacheHitRatio": 0.9499
+        },
+        {
+          "concurrency": 8,
+          "layout": "TP8 (FP8 KV)",
+          "shape": "FP8 · TP8 · FP8 KV",
+          "usdPerGpuHour": 1.52,
+          "p90Interactivity": 50.0,
+          "p50Interactivity": 68.3,
+          "outputTpsPerGpu": 32.1,
+          "ttftP90": 1.67,
+          "ttftP50": 0.72,
+          "cacheHitRatio": 0.9685
         },
         {
           "concurrency": 4,
           "layout": "TP8 (FP8 KV)",
           "shape": "FP8 · TP8 · FP8 KV",
-          "rounds": 1,
           "usdPerGpuHour": 0.87,
           "p90Interactivity": 69.8,
           "p50Interactivity": 83.9,
@@ -1710,119 +1173,45 @@
           "cacheHitRatio": 0.9659
         },
         {
-          "concurrency": 8,
+          "concurrency": 1,
           "layout": "TP8 (FP8 KV)",
           "shape": "FP8 · TP8 · FP8 KV",
-          "rounds": 1,
-          "usdPerGpuHour": 1.37,
-          "p90Interactivity": 61.6,
-          "p50Interactivity": 75.1,
-          "outputTpsPerGpu": 25.6,
-          "ttftP90": 1.55,
-          "ttftP50": 0.68,
-          "cacheHitRatio": 0.9786
+          "usdPerGpuHour": 0.65,
+          "p90Interactivity": 101.4,
+          "p50Interactivity": 103.5,
+          "outputTpsPerGpu": 7.9,
+          "ttftP90": 1.81,
+          "ttftP50": 0.76,
+          "cacheHitRatio": 0.978
         }
       ]
     },
     {
-      "id": "flagship:mistral-large-4:vllm:formal:no_spec",
-      "modelId": "mistral-large-4",
-      "model": "Mistral Large 4",
-      "org": "Mistral AI",
-      "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "formal",
-      "specGroup": "no_spec",
-      "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-22",
-      "points": [
-        {
-          "concurrency": 8,
-          "layout": "TP8 (FP8 KV)",
-          "shape": "FP8 · TP8 · FP8 KV",
-          "rounds": 3,
-          "usdPerGpuHour": 1.52,
-          "p90Interactivity": 50.0,
-          "p50Interactivity": 68.3,
-          "outputTpsPerGpu": 32.1,
-          "ttftP90": 1.67,
-          "ttftP50": 0.72,
-          "cacheHitRatio": 0.9685,
-          "usdRange": [
-            1.52,
-            1.52
-          ],
-          "p90Range": [
-            50.0,
-            51.3
-          ]
-        },
-        {
-          "concurrency": 10,
-          "layout": "TP8 (FP8 KV)",
-          "shape": "FP8 · TP8 · FP8 KV",
-          "rounds": 3,
-          "usdPerGpuHour": 2.03,
-          "p90Interactivity": 40.9,
-          "p50Interactivity": 61.7,
-          "outputTpsPerGpu": 38.0,
-          "ttftP90": 1.92,
-          "ttftP50": 0.77,
-          "cacheHitRatio": 0.9499,
-          "usdRange": [
-            2.03,
-            2.04
-          ],
-          "p90Range": [
-            40.9,
-            41.2
-          ]
-        }
-      ]
-    },
-    {
-      "id": "flagship:qwen38-27b:vllm:fast:real_on_synthetic",
+      "id": "flagship:qwen38-27b",
       "modelId": "qwen38-27b",
       "model": "Qwen3.8-27B",
       "org": "Alibaba",
       "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "fast",
       "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-10",
       "points": [
         {
-          "concurrency": 1,
+          "concurrency": 16,
           "layout": "TP1",
           "shape": "BF16 · TP1",
-          "rounds": 1,
-          "usdPerGpuHour": 5.6,
-          "p90Interactivity": 142.7,
-          "p50Interactivity": 166.8,
-          "outputTpsPerGpu": 128.9,
-          "ttftP90": 1.64,
-          "ttftP50": 0.48,
-          "cacheHitRatio": 0.9168
-        },
-        {
-          "concurrency": 4,
-          "layout": "TP1",
-          "shape": "BF16 · TP1",
-          "rounds": 1,
-          "usdPerGpuHour": 10.22,
-          "p90Interactivity": 124.1,
-          "p50Interactivity": 153.4,
-          "outputTpsPerGpu": 138.8,
-          "ttftP90": 0.75,
-          "ttftP50": 0.37,
-          "cacheHitRatio": 0.9417
+          "usdPerGpuHour": 28.77,
+          "p90Interactivity": 28.3,
+          "p50Interactivity": 65.2,
+          "outputTpsPerGpu": 373.1,
+          "ttftP90": 4.41,
+          "ttftP50": 0.6,
+          "cacheHitRatio": 0.885
         },
         {
           "concurrency": 8,
           "layout": "TP1",
           "shape": "BF16 · TP1",
-          "rounds": 1,
           "usdPerGpuHour": 16.28,
           "p90Interactivity": 68.8,
           "p50Interactivity": 124.9,
@@ -1832,76 +1221,57 @@
           "cacheHitRatio": 0.9293
         },
         {
-          "concurrency": 16,
+          "concurrency": 4,
           "layout": "TP1",
           "shape": "BF16 · TP1",
-          "rounds": 1,
-          "usdPerGpuHour": 28.77,
-          "p90Interactivity": 28.3,
-          "p50Interactivity": 65.2,
-          "outputTpsPerGpu": 373.1,
-          "ttftP90": 4.41,
-          "ttftP50": 0.6,
-          "cacheHitRatio": 0.885
+          "usdPerGpuHour": 10.22,
+          "p90Interactivity": 124.1,
+          "p50Interactivity": 153.4,
+          "outputTpsPerGpu": 138.8,
+          "ttftP90": 0.75,
+          "ttftP50": 0.37,
+          "cacheHitRatio": 0.9417
+        },
+        {
+          "concurrency": 1,
+          "layout": "TP1",
+          "shape": "BF16 · TP1",
+          "usdPerGpuHour": 5.6,
+          "p90Interactivity": 142.7,
+          "p50Interactivity": 166.8,
+          "outputTpsPerGpu": 128.9,
+          "ttftP90": 1.64,
+          "ttftP50": 0.48,
+          "cacheHitRatio": 0.9168
         }
       ]
     },
     {
-      "id": "flagship:qwen38-flash-next:sglang:fast:golden",
+      "id": "flagship:qwen38-flash-next",
       "modelId": "qwen38-flash-next",
       "model": "Qwen3.8-Flash-Next",
       "org": "Alibaba",
       "hardwareTier": "flagship",
-      "engine": "SGLang",
-      "mode": "fast",
       "specGroup": "golden",
       "priceAsOf": "2026-12-02",
       "measuredDate": "2026-12-02",
       "points": [
         {
-          "concurrency": 1,
+          "concurrency": 80,
           "layout": "默认并行",
-          "shape": "FP4 · TP1",
-          "rounds": 1,
-          "usdPerGpuHour": 1.85,
-          "p90Interactivity": 274.0,
-          "p50Interactivity": 334.0,
-          "outputTpsPerGpu": 185.0,
-          "ttftP90": 0.79,
-          "ttftP50": 0.33,
-          "cacheHitRatio": 0.9217
-        },
-        {
-          "concurrency": 12,
-          "layout": "默认并行",
-          "shape": "FP4 · TP1",
-          "rounds": 1,
-          "usdPerGpuHour": 5.53,
-          "p90Interactivity": 159.5,
-          "p50Interactivity": 222.5,
-          "outputTpsPerGpu": 479.7,
-          "ttftP90": 0.65,
-          "ttftP50": 0.3,
-          "cacheHitRatio": 0.9546
-        },
-        {
-          "concurrency": 24,
-          "layout": "默认并行",
-          "shape": "FP4 · TP1",
-          "rounds": 1,
-          "usdPerGpuHour": 8.98,
-          "p90Interactivity": 110.4,
-          "p50Interactivity": 147.2,
-          "outputTpsPerGpu": 857.2,
-          "ttftP90": 0.85,
-          "ttftP50": 0.31,
-          "cacheHitRatio": 0.9489
+          "shape": "FP4 · TP1 · 主存缓存",
+          "usdPerGpuHour": 21.68,
+          "p90Interactivity": 26.2,
+          "p50Interactivity": 40.1,
+          "outputTpsPerGpu": 1881.5,
+          "ttftP90": 1.5,
+          "ttftP50": 0.42,
+          "cacheHitRatio": 0.9347
         },
         {
           "concurrency": 48,
           "layout": "默认并行",
           "shape": "FP4 · TP1 · 主存缓存",
-          "rounds": 1,
           "usdPerGpuHour": 15.97,
           "p90Interactivity": 53.9,
           "p50Interactivity": 78.4,
@@ -1911,63 +1281,93 @@
           "cacheHitRatio": 0.9508
         },
         {
-          "concurrency": 80,
+          "concurrency": 24,
           "layout": "默认并行",
-          "shape": "FP4 · TP1 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 21.68,
-          "p90Interactivity": 26.2,
-          "p50Interactivity": 40.1,
-          "outputTpsPerGpu": 1881.5,
-          "ttftP90": 1.5,
-          "ttftP50": 0.42,
-          "cacheHitRatio": 0.9347
+          "shape": "FP4 · TP1",
+          "usdPerGpuHour": 8.98,
+          "p90Interactivity": 110.4,
+          "p50Interactivity": 147.2,
+          "outputTpsPerGpu": 857.2,
+          "ttftP90": 0.85,
+          "ttftP50": 0.31,
+          "cacheHitRatio": 0.9489
+        },
+        {
+          "concurrency": 12,
+          "layout": "默认并行",
+          "shape": "FP4 · TP1",
+          "usdPerGpuHour": 5.53,
+          "p90Interactivity": 159.5,
+          "p50Interactivity": 222.5,
+          "outputTpsPerGpu": 479.7,
+          "ttftP90": 0.65,
+          "ttftP50": 0.3,
+          "cacheHitRatio": 0.9546
+        },
+        {
+          "concurrency": 1,
+          "layout": "默认并行",
+          "shape": "FP4 · TP1",
+          "usdPerGpuHour": 1.85,
+          "p90Interactivity": 274.0,
+          "p50Interactivity": 334.0,
+          "outputTpsPerGpu": 185.0,
+          "ttftP90": 0.79,
+          "ttftP50": 0.33,
+          "cacheHitRatio": 0.9217
         }
       ]
     },
     {
-      "id": "flagship:step-5-preview:vllm:fast:real_on_synthetic",
+      "id": "flagship:step-5-preview",
       "modelId": "step-5-preview",
       "model": "Step-5-Preview",
       "org": "StepFun",
       "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "fast",
       "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-10",
+      "measuredDate": "2026-11-22",
       "points": [
         {
-          "concurrency": 1,
+          "concurrency": 16,
           "layout": "TP4",
           "shape": "FP8 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 2.08,
-          "p90Interactivity": 121.3,
-          "p50Interactivity": 143.6,
-          "outputTpsPerGpu": 17.2,
-          "ttftP90": 1.5,
-          "ttftP50": 1.04,
-          "cacheHitRatio": 0.974
+          "usdPerGpuHour": 13.65,
+          "p90Interactivity": 7.5,
+          "p50Interactivity": 17.3,
+          "outputTpsPerGpu": 29.6,
+          "ttftP90": 54.7,
+          "ttftP50": 16.74,
+          "cacheHitRatio": 0.2992
         },
         {
-          "concurrency": 4,
+          "concurrency": 12,
           "layout": "TP4",
           "shape": "FP8 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 2.46,
-          "p90Interactivity": 67.7,
-          "p50Interactivity": 97.0,
-          "outputTpsPerGpu": 30.1,
-          "ttftP90": 1.49,
-          "ttftP50": 0.49,
-          "cacheHitRatio": 0.9696
+          "usdPerGpuHour": 6.34,
+          "p90Interactivity": 33.6,
+          "p50Interactivity": 52.8,
+          "outputTpsPerGpu": 77.5,
+          "ttftP90": 1.53,
+          "ttftP50": 0.55,
+          "cacheHitRatio": 0.9335
+        },
+        {
+          "concurrency": 10,
+          "layout": "TP4",
+          "shape": "FP8 · TP4",
+          "usdPerGpuHour": 5.55,
+          "p90Interactivity": 36.6,
+          "p50Interactivity": 57.5,
+          "outputTpsPerGpu": 75.6,
+          "ttftP90": 1.35,
+          "ttftP50": 0.53,
+          "cacheHitRatio": 0.9531
         },
         {
           "concurrency": 8,
           "layout": "TP4",
           "shape": "FP8 · TP4",
-          "rounds": 1,
           "usdPerGpuHour": 4.0,
           "p90Interactivity": 52.2,
           "p50Interactivity": 74.4,
@@ -1977,106 +1377,57 @@
           "cacheHitRatio": 0.9712
         },
         {
-          "concurrency": 16,
+          "concurrency": 4,
           "layout": "TP4",
           "shape": "FP8 · TP4",
-          "rounds": 1,
-          "usdPerGpuHour": 13.65,
-          "p90Interactivity": 7.5,
-          "p50Interactivity": 17.3,
-          "outputTpsPerGpu": 29.6,
-          "ttftP90": 54.7,
-          "ttftP50": 16.74,
-          "cacheHitRatio": 0.2992
-        }
-      ]
-    },
-    {
-      "id": "flagship:step-5-preview:vllm:formal:real_on_synthetic",
-      "modelId": "step-5-preview",
-      "model": "Step-5-Preview",
-      "org": "StepFun",
-      "hardwareTier": "flagship",
-      "engine": "vLLM",
-      "mode": "formal",
-      "specGroup": "real_on_synthetic",
-      "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-22",
-      "points": [
-        {
-          "concurrency": 10,
-          "layout": "TP4",
-          "shape": "FP8 · TP4",
-          "rounds": 3,
-          "usdPerGpuHour": 5.55,
-          "p90Interactivity": 36.6,
-          "p50Interactivity": 57.5,
-          "outputTpsPerGpu": 75.6,
-          "ttftP90": 1.35,
-          "ttftP50": 0.53,
-          "cacheHitRatio": 0.9531,
-          "usdRange": [
-            5.55,
-            5.65
-          ],
-          "p90Range": [
-            36.6,
-            37.6
-          ]
+          "usdPerGpuHour": 2.46,
+          "p90Interactivity": 67.7,
+          "p50Interactivity": 97.0,
+          "outputTpsPerGpu": 30.1,
+          "ttftP90": 1.49,
+          "ttftP50": 0.49,
+          "cacheHitRatio": 0.9696
         },
         {
-          "concurrency": 12,
+          "concurrency": 1,
           "layout": "TP4",
           "shape": "FP8 · TP4",
-          "rounds": 3,
-          "usdPerGpuHour": 6.34,
-          "p90Interactivity": 33.6,
-          "p50Interactivity": 52.8,
-          "outputTpsPerGpu": 77.5,
-          "ttftP90": 1.53,
-          "ttftP50": 0.55,
-          "cacheHitRatio": 0.9335,
-          "usdRange": [
-            6.34,
-            7.26
-          ],
-          "p90Range": [
-            33.6,
-            36.8
-          ]
+          "usdPerGpuHour": 2.08,
+          "p90Interactivity": 121.3,
+          "p50Interactivity": 143.6,
+          "outputTpsPerGpu": 17.2,
+          "ttftP90": 1.5,
+          "ttftP50": 1.04,
+          "cacheHitRatio": 0.974
         }
       ]
     },
     {
-      "id": "standard:deepseek-v41-flash:vllm:fast:golden",
+      "id": "standard:deepseek-v41-flash",
       "modelId": "deepseek-v41-flash",
       "model": "DeepSeek V4.1 Flash",
       "org": "DeepSeek",
       "hardwareTier": "standard",
-      "engine": "vLLM",
-      "mode": "fast",
       "specGroup": "golden",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-08",
       "points": [
         {
-          "concurrency": 16,
+          "concurrency": 64,
           "layout": "TP8",
           "shape": "FP8 · TP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 0.76,
-          "p90Interactivity": 67.6,
-          "p50Interactivity": 96.1,
-          "outputTpsPerGpu": 55.2,
-          "ttftP90": 3.93,
-          "ttftP50": 1.08,
-          "cacheHitRatio": 0.9534
+          "usdPerGpuHour": 1.56,
+          "p90Interactivity": 16.9,
+          "p50Interactivity": 25.9,
+          "outputTpsPerGpu": 97.0,
+          "ttftP90": 10.11,
+          "ttftP50": 3.28,
+          "cacheHitRatio": 0.9524
         },
         {
           "concurrency": 32,
           "layout": "TP8",
           "shape": "FP8 · TP8 · 主存缓存",
-          "rounds": 1,
           "usdPerGpuHour": 1.23,
           "p90Interactivity": 34.6,
           "p50Interactivity": 49.4,
@@ -2086,17 +1437,16 @@
           "cacheHitRatio": 0.9486
         },
         {
-          "concurrency": 64,
+          "concurrency": 16,
           "layout": "TP8",
           "shape": "FP8 · TP8 · 主存缓存",
-          "rounds": 1,
-          "usdPerGpuHour": 1.56,
-          "p90Interactivity": 16.9,
-          "p50Interactivity": 25.9,
-          "outputTpsPerGpu": 97.0,
-          "ttftP90": 10.11,
-          "ttftP50": 3.28,
-          "cacheHitRatio": 0.9524
+          "usdPerGpuHour": 0.76,
+          "p90Interactivity": 67.6,
+          "p50Interactivity": 96.1,
+          "outputTpsPerGpu": 55.2,
+          "ttftP90": 3.93,
+          "ttftP50": 1.08,
+          "cacheHitRatio": 0.9534
         }
       ]
     }
@@ -2294,292 +1644,5 @@
       "note": "标准价；缓存写入含在未命中输入价内；10-14 起命中价上调，此前已调用的账户保留旧价",
       "sourceUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details"
     }
-  ],
-  "engineSweep": {
-    "workload": {
-      "id": "short-1028-128",
-      "label": "短输入并发压测（1,028 → 128 token）",
-      "hardwareTier": "standard",
-      "hardwareLabel": "双机 8 卡标准级推理环境",
-      "model": "DeepSeek V4.1 Flash",
-      "inputTokens": 1028,
-      "outputTokens": 128,
-      "measuredDate": "2026-10-24"
-    },
-    "results": [
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "DeepInfer",
-        "config": "DP8 / EP8 · 容量 256",
-        "concurrency": 1,
-        "measuredAt": "2026-10-24T05:26:05.384Z",
-        "metrics": {
-          "outputTps": 69.28,
-          "ttftSeconds": 0.382,
-          "requestDecodeTps": 87.1,
-          "e2eSeconds": 1.847
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "DeepInfer",
-        "config": "DP8 / EP8 · 容量 256",
-        "concurrency": 8,
-        "measuredAt": "2026-10-24T05:26:17.208Z",
-        "metrics": {
-          "outputTps": 352.49,
-          "ttftSeconds": 0.579,
-          "requestDecodeTps": 57.2,
-          "e2eSeconds": 2.81
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "DeepInfer",
-        "config": "DP8 / EP8 · 容量 256",
-        "concurrency": 16,
-        "measuredAt": "2026-10-24T05:26:32.105Z",
-        "metrics": {
-          "outputTps": 516.45,
-          "ttftSeconds": 0.812,
-          "requestDecodeTps": 44.14,
-          "e2eSeconds": 3.71
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "DeepInfer",
-        "config": "DP8 / EP8 · 容量 256",
-        "concurrency": 32,
-        "measuredAt": "2026-10-24T05:26:52.369Z",
-        "metrics": {
-          "outputTps": 713.43,
-          "ttftSeconds": 1.938,
-          "requestDecodeTps": 37.88,
-          "e2eSeconds": 5.375
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "DeepInfer",
-        "config": "DP8 / EP8 · 容量 256",
-        "concurrency": 64,
-        "measuredAt": "2026-10-24T05:27:16.054Z",
-        "metrics": {
-          "outputTps": 1176.66,
-          "ttftSeconds": 2.427,
-          "requestDecodeTps": 31.83,
-          "e2eSeconds": 6.531
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "DeepInfer",
-        "config": "DP8 / EP8 · 容量 256",
-        "concurrency": 128,
-        "measuredAt": "2026-10-24T05:27:53.129Z",
-        "metrics": {
-          "outputTps": 1476.82,
-          "ttftSeconds": 3.822,
-          "requestDecodeTps": 19.68,
-          "e2eSeconds": 10.604
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "DeepInfer",
-        "config": "DP8 / EP8 · 容量 256",
-        "concurrency": 256,
-        "measuredAt": "2026-10-24T05:28:54.363Z",
-        "metrics": {
-          "outputTps": 1712.36,
-          "ttftSeconds": 6.382,
-          "requestDecodeTps": 11.28,
-          "e2eSeconds": 18.413
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "SGLang",
-        "config": "TP8 / EP8 · Graph32 · 容量 256",
-        "concurrency": 1,
-        "measuredAt": "2026-10-24T06:59:12.289Z",
-        "metrics": {
-          "outputTps": 108.82,
-          "ttftSeconds": 0.216,
-          "requestDecodeTps": 132.64,
-          "e2eSeconds": 1.176
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "SGLang",
-        "config": "TP8 / EP8 · Graph32 · 容量 256",
-        "concurrency": 8,
-        "measuredAt": "2026-10-24T06:59:23.096Z",
-        "metrics": {
-          "outputTps": 397.15,
-          "ttftSeconds": 0.978,
-          "requestDecodeTps": 84.52,
-          "e2eSeconds": 2.485
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "SGLang",
-        "config": "TP8 / EP8 · Graph32 · 容量 256",
-        "concurrency": 16,
-        "measuredAt": "2026-10-24T06:59:37.919Z",
-        "metrics": {
-          "outputTps": 522.71,
-          "ttftSeconds": 1.52,
-          "requestDecodeTps": 57.18,
-          "e2eSeconds": 3.76
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "SGLang",
-        "config": "TP8 / EP8 · Graph32 · 容量 256",
-        "concurrency": 32,
-        "measuredAt": "2026-10-24T07:00:01.146Z",
-        "metrics": {
-          "outputTps": 609.81,
-          "ttftSeconds": 2.364,
-          "requestDecodeTps": 32.09,
-          "e2eSeconds": 6.43
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "SGLang",
-        "config": "TP8 / EP8 · Graph32 · 容量 256",
-        "concurrency": 64,
-        "measuredAt": "2026-10-24T07:00:46.671Z",
-        "metrics": {
-          "outputTps": 576.37,
-          "ttftSeconds": 3.846,
-          "requestDecodeTps": 13.74,
-          "e2eSeconds": 13.456
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "SGLang",
-        "config": "TP8 / EP8 · Graph32 · 容量 256",
-        "concurrency": 128,
-        "measuredAt": "2026-10-24T07:02:06.160Z",
-        "metrics": {
-          "outputTps": 664.95,
-          "ttftSeconds": 6.704,
-          "requestDecodeTps": 8.12,
-          "e2eSeconds": 23.241
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "SGLang",
-        "config": "TP8 / EP8 · Graph32 · 容量 256",
-        "concurrency": 256,
-        "measuredAt": "2026-10-24T06:58:49.061Z",
-        "metrics": {
-          "outputTps": 652.92,
-          "ttftSeconds": 12.453,
-          "requestDecodeTps": 3.93,
-          "e2eSeconds": 46.454
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "vLLM",
-        "config": "TP4 / DP2 / EP8 · 容量 256",
-        "concurrency": 1,
-        "measuredAt": "2026-10-24T07:26:27.416Z",
-        "metrics": {
-          "outputTps": 62.31,
-          "ttftSeconds": 0.249,
-          "requestDecodeTps": 70.53,
-          "e2eSeconds": 2.054
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "vLLM",
-        "config": "TP4 / DP2 / EP8 · 容量 256",
-        "concurrency": 8,
-        "measuredAt": "2026-10-24T07:26:40.108Z",
-        "metrics": {
-          "outputTps": 283.22,
-          "ttftSeconds": 1.116,
-          "requestDecodeTps": 56.62,
-          "e2eSeconds": 3.413
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "vLLM",
-        "config": "TP4 / DP2 / EP8 · 容量 256",
-        "concurrency": 16,
-        "measuredAt": "2026-10-24T07:26:58.233Z",
-        "metrics": {
-          "outputTps": 377.13,
-          "ttftSeconds": 1.703,
-          "requestDecodeTps": 38.72,
-          "e2eSeconds": 5.053
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "vLLM",
-        "config": "TP4 / DP2 / EP8 · 容量 256",
-        "concurrency": 32,
-        "measuredAt": "2026-10-24T07:27:24.190Z",
-        "metrics": {
-          "outputTps": 519.4,
-          "ttftSeconds": 3.678,
-          "requestDecodeTps": 33.0,
-          "e2eSeconds": 7.587
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "vLLM",
-        "config": "TP4 / DP2 / EP8 · 容量 256",
-        "concurrency": 64,
-        "measuredAt": "2026-10-24T07:28:02.864Z",
-        "metrics": {
-          "outputTps": 679.65,
-          "ttftSeconds": 6.74,
-          "requestDecodeTps": 26.95,
-          "e2eSeconds": 11.516
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "vLLM",
-        "config": "TP4 / DP2 / EP8 · 容量 256",
-        "concurrency": 128,
-        "measuredAt": "2026-10-24T07:29:13.214Z",
-        "metrics": {
-          "outputTps": 728.0,
-          "ttftSeconds": 13.66,
-          "requestDecodeTps": 16.81,
-          "e2eSeconds": 21.307
-        }
-      },
-      {
-        "model": "DeepSeek V4.1 Flash",
-        "engine": "vLLM",
-        "config": "TP4 / DP2 / EP8 · 容量 256",
-        "concurrency": 256,
-        "measuredAt": "2026-10-24T07:25:50.525Z",
-        "metrics": {
-          "outputTps": 759.59,
-          "ttftSeconds": 21.57,
-          "requestDecodeTps": 7.58,
-          "e2eSeconds": 40.489
-        }
-      }
-    ]
-  }
+  ]
 }
