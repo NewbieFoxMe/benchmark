@@ -1,7 +1,6 @@
 import {
   Chart,
   Filler,
-  Legend,
   LineController,
   LineElement,
   LinearScale,
@@ -19,7 +18,6 @@ import { modelIconMeta, modelIconUrl, type IconDarkMode } from './model-icons';
 
 Chart.register(
   Filler,
-  Legend,
   LineController,
   LineElement,
   LinearScale,
@@ -28,6 +26,24 @@ Chart.register(
   ScatterController,
   Tooltip,
 );
+
+export function highlightCurveDataset(
+  chart: Chart | null,
+  colors: string[],
+  focusedIdx: number,
+  baseWidth = 2.6,
+) {
+  if (!chart) return;
+  chart.data.datasets.forEach((ds, i) => {
+    const base = colors[i];
+    if (!base) return;
+    const dim = focusedIdx >= 0 && i !== focusedIdx;
+    ds.borderColor = dim ? `${base}2b` : base;
+    ds.backgroundColor = dim ? `${base}2b` : base;
+    (ds as { borderWidth?: number }).borderWidth = i === focusedIdx ? 4.2 : baseWidth;
+  });
+  chart.update('none');
+}
 
 export const CHART_ANIM = { duration: 320, easing: 'easeOutQuart' as const };
 

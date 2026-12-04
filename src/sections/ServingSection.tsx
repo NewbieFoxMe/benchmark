@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
-import type { ChartConfiguration } from 'chart.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Chart, ChartConfiguration } from 'chart.js';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from 'cn';
 import { ChartCanvas } from '@/components/ChartCanvas';
+import { CurveLegend, type CurveLegendItem } from '@/components/CurveLegend';
 import { ModelIcon, ToneBadge } from '@/components/ModelIdentity';
 import { SectionHeader } from '@/components/SectionHeader';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,7 @@ import {
   curvePeakIconsPlugin,
   frontierGlowPlugin,
   getChartTheme,
+  highlightCurveDataset,
 } from '@/lib/chart-kit';
 import {
   MODEL_PALETTE,
@@ -38,6 +40,8 @@ export function ServingSection({
   const { isDark } = useTheme();
   const [showAllCurves, setShowAllCurves] = useState(false);
   const [showAllTiles, setShowAllTiles] = useState(false);
+  const [hiddenIds, setHiddenIds] = useState<Set<string>>(() => new Set());
+  const chartRef = useRef<Chart | null>(null);
 
   const modelColorIndex = useMemo(() => {
     const map = new Map<string, number>();
@@ -50,33 +54,52 @@ export function ServingSection({
   const ranking = useMemo(() => computeSloRanking(curves, DEFAULT_SLO), [curves]);
   const visibleRanking = showAllTiles ? ranking : ranking.slice(0, 8);
 
-  const curveConfig = useMemo<ChartConfiguration>(() => {
-    const t = getChartTheme(isDark);
+  const shownCurves = useMemo<ServingCurve[]>(() => {
     const rankOrder = new Map(ranking.map((r, i) => [r.curveId, i]));
     const ordered = [...curves].sort(
       (a, b) =>
         (rankOrder.get(a.id) ?? 999) - (rankOrder.get(b.id) ?? 999)
         || Math.max(...b.points.map((p) => p.usdPerGpuHour)) - Math.max(...a.points.map((p) => p.usdPerGpuHour)),
     );
-
-    let shown: ServingCurve[];
-    if (showAllCurves) {
-      shown = ordered;
-    } else {
-      shown = ordered.slice(0, 8);
-      const ids = new Set(shown.map((c) => c.id));
-      for (const c of ordered) {
-        if (c.measuredDate >= '2026-12-01' && !ids.has(c.id)) shown.push(c);
-      }
+    if (showAllCurves) return ordered;
+    const shown = ordered.slice(0, 8);
+    const ids = new Set(shown.map((c) => c.id));
+    for (const c of ordered) {
+      if (c.measuredDate >= '2026-12-01' && !ids.has(c.id)) shown.push(c);
     }
+    return shown;
+  }, [curves, ranking, showAllCurves]);
 
-    const baseColors = shown.map((c) => colorOf(c.model));
+  const legendItems = useMemo<CurveLegendItem[]>(
+    () => shownCurves.map((c) => ({ id: c.id, model: c.model, org: c.org, color: colorOf(c.model) })),
+    [shownCurves, modelColorIndex],
+  );
+  const baseColors = useMemo(() => legendItems.map((it) => it.color), [legendItems]);
+
+  useEffect(() => {
+    setHiddenIds(new Set());
+  }, [showAllCurves]);
+
+  const toggleLegend = (id: string, idx: number) => {
+    setHiddenIds((prev) => {
+      const next = new Set(prev);
+      const willHide = !next.has(id);
+      if (willHide) next.add(id);
+      else next.delete(id);
+      chartRef.current?.setDatasetVisibility(idx, !willHide);
+      chartRef.current?.update('none');
+      return next;
+    });
+  };
+
+  const curveConfig = useMemo<ChartConfiguration>(() => {
+    const t = getChartTheme(isDark);
     let focusedIdx = -1;
 
     return {
       type: 'scatter',
       data: {
-        datasets: shown.map((c, idx) => {
+        datasets: shownCurves.map((c, idx) => {
           const col = baseColors[idx];
           const pts = [...c.points]
             .filter((p) => p.cacheHitRatio == null || p.cacheHitRatio >= 0.7)
@@ -104,16 +127,10 @@ export function ServingSection({
           const next = active.length ? active[0].datasetIndex : -1;
           if (next === focusedIdx) return;
           focusedIdx = next;
-          chart.data.datasets.forEach((ds, i) => {
-            const dim = focusedIdx >= 0 && i !== focusedIdx;
-            ds.borderColor = dim ? `${baseColors[i]}2b` : baseColors[i];
-            ds.backgroundColor = dim ? `${baseColors[i]}2b` : baseColors[i];
-            ds.borderWidth = i === focusedIdx ? 4.2 : 2.6;
-          });
-          chart.update('none');
+          highlightCurveDataset(chart, baseColors, focusedIdx, 2.6);
         },
         plugins: {
-          legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, padding: 12, font: { size: 11 }, color: t.label } },
+          legend: { display: false },
           tooltip: chartTooltip(isDark, {
             callbacks: {
               title: ([it]) => (it.raw as { curve?: ServingCurve })?.curve?.model ?? '',
@@ -180,12 +197,12 @@ export function ServingSection({
         frontierGlowPlugin('srvLeaderGlow', isDark, 0),
         crosshairPlugin('srvCrosshair', isDark, (v) => `${Math.round(v)} t/s`, (v) => `$${v.toFixed(1)}`),
         curvePeakIconsPlugin('srvPeakIcons', isDark, (idx) => {
-          const c = shown[idx];
+          const c = shownCurves[idx];
           return c ? { name: c.model, org: c.org, color: baseColors[idx] } : null;
         }),
       ],
     };
-  }, [curves, isDark, ranking, showAllCurves]);
+  }, [baseColors, isDark, shownCurves]);
 
   return (
     <section id="serving" aria-labelledby="serving-title" className="mb-14 scroll-mt-[72px]">
@@ -211,7 +228,19 @@ export function ServingSection({
         </div>
 
         <div className="p-4 pt-2 pb-3">
-          <ChartCanvas config={curveConfig} className="h-[385px]" ariaLabel="自部署卡时费与交互速度曲线" />
+          <ChartCanvas
+            config={curveConfig}
+            chartRef={chartRef}
+            className="h-[345px]"
+            ariaLabel="自部署卡时费与交互速度曲线"
+          />
+          <CurveLegend
+            items={legendItems}
+            hiddenIds={hiddenIds}
+            onToggle={toggleLegend}
+            onHover={(idx) => highlightCurveDataset(chartRef.current, baseColors, idx, 2.6)}
+            className="mt-2"
+          />
         </div>
 
         {/* Clean Single-Headline Score Cards (Top 8 by default, expand on demand) */}

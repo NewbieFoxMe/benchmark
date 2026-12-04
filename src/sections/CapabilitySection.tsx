@@ -62,9 +62,9 @@ export function CapabilitySection({
     <section id="capability" aria-labelledby="cap-title" className="mb-14 scroll-mt-[72px]">
       <SectionHeader
         index="01 / CAPABILITY MATRIX"
-        title="四维能力热力与南丁格尔玫瑰图"
+        title="四维能力矩阵"
         titleId="cap-title"
-        description="色块一眼区分强弱梯队；点击列头排序，点击任意模型行增减右侧玫瑰对比。"
+        description="色块一眼区分强弱梯队；点击列头排序，点击任意模型行增减右侧对比。"
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -178,7 +178,7 @@ export function CapabilitySection({
 
         <Card className="flex flex-col gap-2.5 bg-card/95 p-4 shadow-sm lg:col-span-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-extrabold text-foreground">南丁格尔玫瑰对比</h3>
+            <h3 className="text-sm font-extrabold text-foreground">能力对比</h3>
             <ToneBadge tone="indigo">已选 {selectedModels.length} 个</ToneBadge>
           </div>
           <div className="flex flex-wrap gap-1.5">

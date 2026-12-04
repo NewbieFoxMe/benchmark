@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
-import type { ChartConfiguration } from 'chart.js';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Chart, ChartConfiguration } from 'chart.js';
 import { ArrowDownRight, ArrowUpRight, Gem, Sparkles, Trophy, Zap } from 'lucide-react';
 import { cn } from 'cn';
 import { ChartCanvas } from '@/components/ChartCanvas';
+import { CurveLegend, type CurveLegendItem } from '@/components/CurveLegend';
 import { ModelIcon, ToneBadge } from '@/components/ModelIdentity';
 import { SegmentedToggle } from '@/components/SegmentedToggle';
 import { Card } from '@/components/ui/card';
@@ -13,6 +14,7 @@ import {
   curvePeakIconsPlugin,
   frontierGlowPlugin,
   getChartTheme,
+  highlightCurveDataset,
   scatterLogoPlugin,
   sweetSpotZonePlugin,
 } from '@/lib/chart-kit';
@@ -40,8 +42,39 @@ export function HeroOverview({
 }) {
   const { isDark } = useTheme();
   const [stage, setStage] = useState<'pareto' | 'serving'>('pareto');
+  const [hiddenSrvIds, setHiddenSrvIds] = useState<Set<string>>(() => new Set());
+  const stageChartRef = useRef<Chart | null>(null);
 
   const slo30 = useMemo(() => computeSloRanking(srv.curves, 30), [srv.curves]);
+  const topCurves = useMemo(
+    () =>
+      slo30
+        .slice(0, 6)
+        .map((r) => srv.curves.find((c) => c.id === r.curveId))
+        .filter((c): c is NonNullable<typeof c> => Boolean(c && c.points.length >= 2)),
+    [slo30, srv.curves],
+  );
+  const topLegendItems = useMemo<CurveLegendItem[]>(
+    () => topCurves.map((c, i) => ({ id: c.id, model: c.model, org: c.org, color: MODEL_PALETTE[i % MODEL_PALETTE.length] })),
+    [topCurves],
+  );
+  const topColors = useMemo(() => topLegendItems.map((it) => it.color), [topLegendItems]);
+
+  useEffect(() => {
+    setHiddenSrvIds(new Set());
+  }, [stage]);
+
+  const toggleTopCurve = (id: string, idx: number) => {
+    setHiddenSrvIds((prev) => {
+      const next = new Set(prev);
+      const willHide = !next.has(id);
+      if (willHide) next.add(id);
+      else next.delete(id);
+      stageChartRef.current?.setDatasetVisibility(idx, !willHide);
+      stageChartRef.current?.update('none');
+      return next;
+    });
+  };
 
   const topCap = useMemo(() => cap.models.find((m) => m.rank === 1) ?? cap.models[0], [cap.models]);
   const topCost = slo30[0];
@@ -155,17 +188,12 @@ export function HeroOverview({
       };
     }
 
-    const topCurves = slo30
-      .slice(0, 6)
-      .map((r) => srv.curves.find((c) => c.id === r.curveId))
-      .filter((c): c is NonNullable<typeof c> => Boolean(c && c.points.length >= 2));
-
     let focusedIdx = -1;
     return {
       type: 'scatter',
       data: {
         datasets: topCurves.map((c, i) => {
-          const col = MODEL_PALETTE[i % MODEL_PALETTE.length];
+          const col = topColors[i];
           return {
             label: c.model,
             data: [...c.points]
@@ -191,17 +219,10 @@ export function HeroOverview({
           const next = active.length ? active[0].datasetIndex : -1;
           if (next === focusedIdx) return;
           focusedIdx = next;
-          chart.data.datasets.forEach((ds, idx) => {
-            const base = MODEL_PALETTE[idx % MODEL_PALETTE.length];
-            const dim = focusedIdx >= 0 && idx !== focusedIdx;
-            ds.borderColor = dim ? `${base}2e` : base;
-            ds.backgroundColor = dim ? `${base}2e` : base;
-            ds.borderWidth = idx === focusedIdx ? 4.2 : 2.8;
-          });
-          chart.update('none');
+          highlightCurveDataset(chart, topColors, focusedIdx, 2.8);
         },
         plugins: {
-          legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 9, padding: 12, font: { size: 11 }, color: t.label } },
+          legend: { display: false },
           tooltip: chartTooltip(isDark, {
             callbacks: { label: (it) => `${it.dataset.label}: $${fmtNum(it.parsed.y, 2)}/卡·时 @ ${fmtNum(it.parsed.x, 1)} tok/s` },
           }),
@@ -234,7 +255,7 @@ export function HeroOverview({
         }),
       ],
     };
-  }, [cap.models, isDark, onSelectModel, slo30, srv.curves, stage]);
+  }, [cap.models, isDark, onSelectModel, stage, topColors, topCurves]);
 
   return (
     <section id="overview" aria-labelledby="page-title" className="hero-grid-bg border-b border-border py-5">
@@ -279,7 +300,20 @@ export function HeroOverview({
                 ]}
               />
             </div>
-            <ChartCanvas config={stageConfig} className="min-h-[380px] flex-1 lg:min-h-[430px]" ariaLabel="全景核心交互图" />
+            <ChartCanvas
+              config={stageConfig}
+              chartRef={stageChartRef}
+              className={cn('flex-1', stage === 'serving' ? 'min-h-[340px] lg:min-h-[385px]' : 'min-h-[380px] lg:min-h-[430px]')}
+              ariaLabel="全景核心交互图"
+            />
+            {stage === 'serving' ? (
+              <CurveLegend
+                items={topLegendItems}
+                hiddenIds={hiddenSrvIds}
+                onToggle={toggleTopCurve}
+                onHover={(idx) => highlightCurveDataset(stageChartRef.current, topColors, idx, 2.8)}
+              />
+            ) : null}
           </Card>
 
           {/* Right 5 Cols, Row 1: Clean Single-Metric Champion Spotlight */}
