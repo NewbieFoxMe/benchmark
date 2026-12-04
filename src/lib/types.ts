@@ -1,5 +1,4 @@
 export type CapabilityDim = 'total' | 'agent' | 'code' | 'long_context' | 'math';
-export type ServingYMetric = 'usdPerGpuHour' | 'outputTpsPerGpu' | 'ttftP90';
 
 export interface CapabilityModel {
   id: string;
@@ -68,8 +67,6 @@ export interface ServingCurve {
   modelId: string;
   model: string;
   org: string;
-  hardwareTier: string;
-  specGroup: string;
   measuredDate: string;
   priceAsOf: string;
   points: ServingPoint[];
@@ -80,8 +77,6 @@ export interface SloRankingRow {
   modelId: string;
   model: string;
   org: string;
-  hardwareTier: string;
-  specGroup: string;
   measuredDate: string;
   priceAsOf: string;
   point: ServingPoint;
@@ -89,8 +84,5 @@ export interface SloRankingRow {
 
 export interface ServingDataset {
   publishedAt: string;
-  hardwareTiers: Array<{ id: string; label: string; shortLabel: string }>;
-  sloLevels: number[];
-  specLabels: Record<string, string>;
   curves: ServingCurve[];
 }

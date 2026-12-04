@@ -20,7 +20,6 @@ import {
   MODEL_PALETTE,
   computeCostPareto,
   computeSloRanking,
-  filterServingCurves,
   fmtInt,
   fmtNum,
   fmtUsd,
@@ -42,17 +41,16 @@ export function HeroOverview({
   const { isDark } = useTheme();
   const [stage, setStage] = useState<'pareto' | 'serving'>('pareto');
 
-  const flagshipCurves = useMemo(() => filterServingCurves(srv.curves, { hardwareTier: 'flagship' }), [srv.curves]);
-  const slo30 = useMemo(() => computeSloRanking(flagshipCurves, 30), [flagshipCurves]);
+  const slo30 = useMemo(() => computeSloRanking(srv.curves, 30), [srv.curves]);
 
   const topCap = useMemo(() => cap.models.find((m) => m.rank === 1) ?? cap.models[0], [cap.models]);
   const topCost = slo30[0];
   const cheapest = useMemo(() => cap.models.reduce((a, b) => (a.taskCost.index < b.taskCost.index ? a : b)), [cap.models]);
   const peakTps = useMemo(() => {
     let best = 0;
-    for (const c of flagshipCurves) for (const p of c.points) best = Math.max(best, p.outputTpsPerGpu ?? 0);
+    for (const c of srv.curves) for (const p of c.points) best = Math.max(best, p.outputTpsPerGpu ?? 0);
     return best;
-  }, [flagshipCurves]);
+  }, [srv.curves]);
 
   const newDec2 = useMemo(() => slo30.filter((r) => r.measuredDate >= '2026-12-01'), [slo30]);
   const uniqueCount = useMemo(
@@ -159,7 +157,7 @@ export function HeroOverview({
 
     const topCurves = slo30
       .slice(0, 6)
-      .map((r) => flagshipCurves.find((c) => c.id === r.curveId))
+      .map((r) => srv.curves.find((c) => c.id === r.curveId))
       .filter((c): c is NonNullable<typeof c> => Boolean(c && c.points.length >= 2));
 
     let focusedIdx = -1;
@@ -236,7 +234,7 @@ export function HeroOverview({
         }),
       ],
     };
-  }, [cap.models, flagshipCurves, isDark, onSelectModel, slo30, stage]);
+  }, [cap.models, isDark, onSelectModel, slo30, srv.curves, stage]);
 
   return (
     <section id="overview" aria-labelledby="page-title" className="hero-grid-bg border-b border-border py-5">
@@ -268,7 +266,7 @@ export function HeroOverview({
                   )}
                 />
                 <h2 className="text-[15px] font-extrabold text-foreground">
-                  {stage === 'pareto' ? '能力 × 成本 · 厂商星图' : '旗舰节点 · 卡时费前沿 Top 6'}
+                  {stage === 'pareto' ? '能力 × 成本 · 厂商星图' : '自部署 · 卡时费前沿 Top 6'}
                 </h2>
               </div>
               <SegmentedToggle
@@ -277,7 +275,7 @@ export function HeroOverview({
                 ariaLabel="切换全景主图"
                 options={[
                   { value: 'pareto', label: 'Pareto 性价比' },
-                  { value: 'serving', label: '旗舰卡时费' },
+                  { value: 'serving', label: '自部署卡时费' },
                 ]}
               />
             </div>

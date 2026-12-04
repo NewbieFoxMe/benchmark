@@ -4,7 +4,6 @@ import type {
   CapabilityModel,
   ServingCurve,
   ServingDataset,
-  ServingYMetric,
   SloRankingRow,
 } from './types.ts';
 
@@ -20,15 +19,6 @@ export const CAPABILITY_METRICS: Record<CapabilityDim, { label: string; short: s
   code: { label: '代码', short: '代码', desc: '算法与程序代码生成求解表现' },
   long_context: { label: '长上下文', short: '长上下文', desc: '长文本检索、理解与多跳聚合表现' },
   math: { label: '数学', short: '数学', desc: '高难度数学推理求解表现' },
-};
-
-export const SERVING_Y_METRICS: Record<
-  ServingYMetric,
-  { label: string; unit: string; direction: string; format: (v: number) => string }
-> = {
-  usdPerGpuHour: { label: '卡时费', unit: '$/卡·时', direction: '↑ 越高产出越强', format: (v) => `$${fmtNum(v, 2)}` },
-  outputTpsPerGpu: { label: '单卡输出吞吐', unit: 'tok/s/卡', direction: '↑ 越高越好', format: (v) => fmtNum(v, 1) },
-  ttftP90: { label: '首字延迟 TTFT P90', unit: '秒', direction: '↓ 越低越好', format: (v) => `${fmtNum(v, 2)} s` },
 };
 
 export function fmtNum(value: number | null | undefined, digits = 1): string {
@@ -113,18 +103,6 @@ export function computeCostPareto(models: CapabilityModel[], { includeTimeGate =
   return frontier;
 }
 
-export function filterServingCurves(
-  curves: ServingCurve[],
-  { hardwareTier = 'flagship', specGroup = 'all', query = '' } = {},
-): ServingCurve[] {
-  const needle = query.trim().toLocaleLowerCase();
-  return curves.filter((c) => (
-    (hardwareTier === 'all' || c.hardwareTier === hardwareTier)
-    && (specGroup === 'all' || c.specGroup === specGroup)
-    && `${c.model} ${c.org}`.toLocaleLowerCase().includes(needle)
-  ));
-}
-
 export function computeSloRanking(curves: ServingCurve[], slo: number): SloRankingRow[] {
   const rows: SloRankingRow[] = [];
   for (const curve of curves) {
@@ -136,8 +114,6 @@ export function computeSloRanking(curves: ServingCurve[], slo: number): SloRanki
       modelId: curve.modelId,
       model: curve.model,
       org: curve.org,
-      hardwareTier: curve.hardwareTier,
-      specGroup: curve.specGroup,
       measuredDate: curve.measuredDate,
       priceAsOf: curve.priceAsOf,
       point: eligible[0],
@@ -163,11 +139,9 @@ export function isValidCapabilityDataset(payload: unknown): payload is Capabilit
 export function isValidServingDataset(payload: unknown): payload is ServingDataset {
   const p = payload as ServingDataset | null;
   if (!p || !Array.isArray(p.curves) || p.curves.length === 0) return false;
-  if (!Array.isArray(p.hardwareTiers) || !Array.isArray(p.sloLevels)) return false;
-  const tierIds = new Set(p.hardwareTiers.map((t) => t.id));
   return p.curves.every((c) => (
-    typeof c.id === 'string' && tierIds.has(c.hardwareTier)
-    && typeof c.model === 'string'
+    typeof c.id === 'string' && c.id.trim() !== ''
+    && typeof c.model === 'string' && c.model.trim() !== ''
     && Array.isArray(c.points) && c.points.length > 0
     && c.points.every((pt) => (
       Number.isInteger(pt.concurrency) && pt.concurrency > 0

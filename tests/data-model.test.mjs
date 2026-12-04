@@ -5,7 +5,6 @@ import {
   computeCostPareto,
   computeSloRanking,
   filterCapabilityModels,
-  filterServingCurves,
   isValidCapabilityDataset,
   isValidServingDataset,
 } from '../src/lib/data-model.ts';
@@ -48,13 +47,12 @@ test('Pareto cost frontier is monotonically increasing in both cost and score', 
 test('serving dataset validates and selects strict measured points at each SLO', async () => {
   const srv = await loadJson('../public/data/serving.json');
   assert.equal(isValidServingDataset(srv), true);
-  assert.equal(srv.hardwareTiers.length, 3);
-  assert.equal(srv.curves.length, 19);
+  assert.equal(srv.hardwareTiers, undefined);
+  assert.equal(srv.curves.length, 16);
   assert.equal(srv.engineSweep, undefined);
-  assert.ok(srv.curves.every((c) => c.engine === undefined && c.mode === undefined));
+  assert.ok(srv.curves.every((c) => c.engine === undefined && c.mode === undefined && c.hardwareTier === undefined));
 
-  const flagship = filterServingCurves(srv.curves, { hardwareTier: 'flagship' });
-  const slo30 = computeSloRanking(flagship, 30);
+  const slo30 = computeSloRanking(srv.curves, 30);
   assert.equal(slo30.length, 16);
   assert.equal(slo30[0].model, 'DeepSeek V4.1 Flash');
   assert.ok(slo30.every((r) => r.point.p90Interactivity >= 30));
@@ -67,7 +65,7 @@ test('serving dataset validates and selects strict measured points at each SLO',
   assert.equal(glm.point.usdPerGpuHour, 23.42);
 
   // Higher SLO narrows eligible curves strictly
-  const slo200 = computeSloRanking(flagship, 200);
+  const slo200 = computeSloRanking(srv.curves, 200);
   assert.ok(slo200.length > 0 && slo200.length < slo30.length);
   assert.ok(slo200.every((r) => r.point.p90Interactivity >= 200));
 });

@@ -24,10 +24,7 @@ export function ModelDossierSheet({
   const title = capModel?.name ?? servingCurves[0]?.model ?? '';
   const org = capModel?.org ?? servingCurves[0]?.org ?? '';
 
-  const flagshipSlo30 = useMemo(() => {
-    const flagship = servingCurves.filter((c) => c.hardwareTier === 'flagship');
-    return computeSloRanking(flagship, 30)[0] ?? null;
-  }, [servingCurves]);
+  const slo30 = useMemo(() => computeSloRanking(servingCurves, 30)[0] ?? null, [servingCurves]);
 
   const peakTps = useMemo(() => {
     let best = 0;
@@ -129,17 +126,17 @@ export function ModelDossierSheet({
               </>
             ) : null}
 
-            {flagshipSlo30 ? (
+            {slo30 ? (
               <div className="rounded-xl border border-border bg-card p-3.5">
                 <div className="mb-2 flex items-center justify-between text-xs font-bold text-foreground">
-                  <span className="inline-flex items-center gap-1.5"><Zap className="size-3.5 text-emerald-500" />自部署旗舰节点实测</span>
-                  <span className="text-[11px] text-muted-foreground">{flagshipSlo30.measuredDate}</span>
+                  <span className="inline-flex items-center gap-1.5"><Zap className="size-3.5 text-emerald-500" />自部署吞吐实测</span>
+                  <span className="text-[11px] text-muted-foreground">{slo30.measuredDate}</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center">
                   <div className="rounded-lg bg-muted/40 py-2">
                     <div className="text-[10px] text-muted-foreground">SLO 30 卡时费</div>
                     <div className="text-sm font-black tabular-nums text-emerald-600 dark:text-emerald-400">
-                      {fmtUsd(flagshipSlo30.point.usdPerGpuHour, 2)}
+                      {fmtUsd(slo30.point.usdPerGpuHour, 2)}
                     </div>
                   </div>
                   <div className="rounded-lg bg-muted/40 py-2">
@@ -148,7 +145,7 @@ export function ModelDossierSheet({
                   </div>
                   <div className="rounded-lg bg-muted/40 py-2">
                     <div className="text-[10px] text-muted-foreground">TTFT P90</div>
-                    <div className="text-sm font-black tabular-nums text-foreground">{fmtNum(flagshipSlo30.point.ttftP90, 2)} s</div>
+                    <div className="text-sm font-black tabular-nums text-foreground">{fmtNum(slo30.point.ttftP90, 2)} s</div>
                   </div>
                 </div>
               </div>

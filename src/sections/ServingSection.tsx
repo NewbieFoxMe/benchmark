@@ -5,7 +5,6 @@ import { cn } from 'cn';
 import { ChartCanvas } from '@/components/ChartCanvas';
 import { ModelIcon, ToneBadge } from '@/components/ModelIdentity';
 import { SectionHeader } from '@/components/SectionHeader';
-import { SegmentedToggle } from '@/components/SegmentedToggle';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -19,7 +18,6 @@ import {
 import {
   MODEL_PALETTE,
   computeSloRanking,
-  filterServingCurves,
   fmtNum,
   fmtPct,
   fmtUsd,
@@ -38,11 +36,9 @@ export function ServingSection({
   onSelectModel: (modelId: string) => void;
 }) {
   const { isDark } = useTheme();
-  const [hardwareTier, setHardwareTier] = useState('flagship');
   const [showAllCurves, setShowAllCurves] = useState(false);
   const [showAllTiles, setShowAllTiles] = useState(false);
 
-  const tiersById = useMemo(() => new Map(dataset.hardwareTiers.map((t) => [t.id, t])), [dataset.hardwareTiers]);
   const modelColorIndex = useMemo(() => {
     const map = new Map<string, number>();
     [...new Set(dataset.curves.map((c) => c.model))].sort().forEach((name, idx) => map.set(name, idx));
@@ -50,10 +46,7 @@ export function ServingSection({
   }, [dataset.curves]);
   const colorOf = (model: string) => MODEL_PALETTE[(modelColorIndex.get(model) ?? 0) % MODEL_PALETTE.length];
 
-  const curves = useMemo(
-    () => filterServingCurves(dataset.curves, { hardwareTier }),
-    [dataset.curves, hardwareTier],
-  );
+  const curves = dataset.curves;
   const ranking = useMemo(() => computeSloRanking(curves, DEFAULT_SLO), [curves]);
   const visibleRanking = showAllTiles ? ranking : ranking.slice(0, 8);
 
@@ -85,13 +78,12 @@ export function ServingSection({
       data: {
         datasets: shown.map((c, idx) => {
           const col = baseColors[idx];
-          const tierTag = hardwareTier === 'all' ? ` · ${tiersById.get(c.hardwareTier)?.shortLabel ?? ''}` : '';
           const pts = [...c.points]
             .filter((p) => p.cacheHitRatio == null || p.cacheHitRatio >= 0.7)
             .sort((a, b) => a.p90Interactivity - b.p90Interactivity)
             .map((p) => ({ x: p.p90Interactivity, y: p.usdPerGpuHour, point: p, curve: c }));
           return {
-            label: `${c.model}${tierTag}`,
+            label: c.model,
             data: pts,
             showLine: pts.length > 1,
             borderColor: col,
@@ -193,7 +185,7 @@ export function ServingSection({
         }),
       ],
     };
-  }, [curves, hardwareTier, isDark, ranking, showAllCurves, tiersById]);
+  }, [curves, isDark, ranking, showAllCurves]);
 
   return (
     <section id="serving" aria-labelledby="serving-title" className="mb-14 scroll-mt-[72px]">
@@ -201,32 +193,21 @@ export function ServingSection({
         index="02 / SELF-HOSTED TELEMETRY"
         title="自部署吞吐与卡时费实测"
         titleId="serving-title"
-        description="按不同交互速度呈现各模型单卡卡时产出曲线，下方排行取 P90 ≥ 30 tok/s 达标最优测点，点卡片看详情。"
+        description="同口径单机 8 卡实测；按交互速度呈现各模型单卡卡时产出曲线，下方排行取 P90 ≥ 30 tok/s 达标最优测点，点卡片看详情。"
       />
 
       <Card className="gap-0 overflow-hidden bg-card/95 py-0 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3.5">
           <h3 className="text-sm font-extrabold text-foreground">卡时费 vs P90 交互速度</h3>
-          <div className="flex items-center gap-2">
-            <SegmentedToggle
-              value={hardwareTier}
-              onValueChange={setHardwareTier}
-              ariaLabel="算力档位"
-              options={[
-                { value: 'flagship', label: '旗舰节点' },
-                { value: 'all', label: '全部档位' },
-              ]}
-            />
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setShowAllCurves((v) => !v)}
-              className="h-8 rounded-full bg-background/80 px-3 text-[11px] font-bold"
-            >
-              {showAllCurves ? '仅看精选' : `全部 ${curves.length} 条`}
-            </Button>
-          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setShowAllCurves((v) => !v)}
+            className="h-8 rounded-full bg-background/80 px-3 text-[11px] font-bold"
+          >
+            {showAllCurves ? '仅看精选' : `全部 ${curves.length} 条`}
+          </Button>
         </div>
 
         <div className="p-4 pt-2 pb-3">

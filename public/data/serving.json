@@ -1,130 +1,11 @@
 {
   "publishedAt": "2026-12-03T06:00:00Z",
-  "sloLevels": [
-    30,
-    50,
-    75,
-    100,
-    150,
-    200
-  ],
-  "hardwareTiers": [
-    {
-      "id": "flagship",
-      "label": "旗舰级 8 卡节点",
-      "shortLabel": "旗舰节点",
-      "description": "单机 8 卡高带宽数据中心级算力环境"
-    },
-    {
-      "id": "standard",
-      "label": "标准级 8 卡节点",
-      "shortLabel": "标准节点",
-      "description": "单机 8 卡主流企业级推理环境"
-    },
-    {
-      "id": "cluster",
-      "label": "多机分布式集群",
-      "shortLabel": "多机集群",
-      "description": "三机 24 卡分布式推理环境"
-    }
-  ],
-  "specLabels": {
-    "golden": "投机加速",
-    "real_on_synthetic": "投机实测",
-    "no_spec": "常规解码"
-  },
   "curves": [
     {
-      "id": "cluster:glm-53",
-      "modelId": "glm-53",
-      "model": "GLM-5.3",
-      "org": "Z.ai",
-      "hardwareTier": "cluster",
-      "specGroup": "golden",
-      "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-14",
-      "points": [
-        {
-          "concurrency": 8,
-          "layout": "TP8DCP8X3",
-          "shape": "FP4 · TP24 · DCP8",
-          "usdPerGpuHour": 1.19,
-          "p90Interactivity": 42.0,
-          "p50Interactivity": 81.5,
-          "outputTpsPerGpu": 6.7,
-          "ttftP90": 22.12,
-          "ttftP50": 1.56,
-          "cacheHitRatio": 0.913
-        },
-        {
-          "concurrency": 16,
-          "layout": "TP8DCP8X3",
-          "shape": "FP4 · TP24 · DCP8",
-          "usdPerGpuHour": 1.5,
-          "p90Interactivity": 47.0,
-          "p50Interactivity": 102.1,
-          "outputTpsPerGpu": 5.0,
-          "ttftP90": 31.11,
-          "ttftP50": 0.65,
-          "cacheHitRatio": 0.8274
-        },
-        {
-          "concurrency": 12,
-          "layout": "TP8DCP8X3",
-          "shape": "FP4 · TP24 · DCP8",
-          "usdPerGpuHour": 0.98,
-          "p90Interactivity": 49.2,
-          "p50Interactivity": 92.5,
-          "outputTpsPerGpu": 4.9,
-          "ttftP90": 12.59,
-          "ttftP50": 1.13,
-          "cacheHitRatio": 0.7409
-        }
-      ]
-    },
-    {
-      "id": "cluster:glm-53-flash",
-      "modelId": "glm-53-flash",
-      "model": "GLM-5.3-Flash",
-      "org": "Z.ai",
-      "hardwareTier": "cluster",
-      "specGroup": "golden",
-      "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-14",
-      "points": [
-        {
-          "concurrency": 48,
-          "layout": "TP4X6",
-          "shape": "FP4 · TP24",
-          "usdPerGpuHour": 1.06,
-          "p90Interactivity": 22.5,
-          "p50Interactivity": 128.9,
-          "outputTpsPerGpu": 34.1,
-          "ttftP90": 33.54,
-          "ttftP50": 0.32,
-          "cacheHitRatio": 0.7884
-        },
-        {
-          "concurrency": 32,
-          "layout": "TP4X6",
-          "shape": "FP4 · TP24",
-          "usdPerGpuHour": 0.87,
-          "p90Interactivity": 64.3,
-          "p50Interactivity": 138.6,
-          "outputTpsPerGpu": 37.9,
-          "ttftP90": 8.02,
-          "ttftP50": 0.35,
-          "cacheHitRatio": 0.8896
-        }
-      ]
-    },
-    {
-      "id": "flagship:amazon-ergo",
+      "id": "amazon-ergo",
       "modelId": "amazon-ergo",
       "model": "Amazon Ergo",
       "org": "Amazon",
-      "hardwareTier": "flagship",
-      "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-12-02",
       "measuredDate": "2026-12-02",
       "points": [
@@ -191,12 +72,10 @@
       ]
     },
     {
-      "id": "flagship:deepseek-v41-flash",
+      "id": "deepseek-v41-flash",
       "modelId": "deepseek-v41-flash",
       "model": "DeepSeek V4.1 Flash",
       "org": "DeepSeek",
-      "hardwareTier": "flagship",
-      "specGroup": "golden",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-10",
       "points": [
@@ -263,12 +142,10 @@
       ]
     },
     {
-      "id": "flagship:ernie-55-flash-preview",
+      "id": "ernie-55-flash-preview",
       "modelId": "ernie-55-flash-preview",
       "model": "ERNIE-5.5-Flash-Preview",
       "org": "Baidu",
-      "hardwareTier": "flagship",
-      "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-12-02",
       "measuredDate": "2026-12-02",
       "points": [
@@ -335,12 +212,10 @@
       ]
     },
     {
-      "id": "flagship:glm-53",
+      "id": "glm-53",
       "modelId": "glm-53",
       "model": "GLM-5.3",
       "org": "Z.ai",
-      "hardwareTier": "flagship",
-      "specGroup": "golden",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-27",
       "points": [
@@ -419,12 +294,10 @@
       ]
     },
     {
-      "id": "flagship:glm-53-flash",
+      "id": "glm-53-flash",
       "modelId": "glm-53-flash",
       "model": "GLM-5.3-Flash",
       "org": "Z.ai",
-      "hardwareTier": "flagship",
-      "specGroup": "golden",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-22",
       "points": [
@@ -503,12 +376,10 @@
       ]
     },
     {
-      "id": "flagship:hy4",
+      "id": "hy4",
       "modelId": "hy4",
       "model": "Hy4",
       "org": "Tencent",
-      "hardwareTier": "flagship",
-      "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-11-21",
       "measuredDate": "2026-11-21",
       "points": [
@@ -563,12 +434,10 @@
       ]
     },
     {
-      "id": "flagship:hy4-flash",
+      "id": "hy4-flash",
       "modelId": "hy4-flash",
       "model": "Hy4 flash",
       "org": "Tencent",
-      "hardwareTier": "flagship",
-      "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-22",
       "points": [
@@ -647,12 +516,10 @@
       ]
     },
     {
-      "id": "flagship:inkling-2-small",
+      "id": "inkling-2-small",
       "modelId": "inkling-2-small",
       "model": "Inkling 2 Small",
       "org": "Thinking Machines",
-      "hardwareTier": "flagship",
-      "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-11-21",
       "measuredDate": "2026-11-21",
       "points": [
@@ -731,12 +598,10 @@
       ]
     },
     {
-      "id": "flagship:kimi-k31-pro",
+      "id": "kimi-k31-pro",
       "modelId": "kimi-k31-pro",
       "model": "Kimi K3.1 Pro",
       "org": "Moonshot AI",
-      "hardwareTier": "flagship",
-      "specGroup": "golden",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-10",
       "points": [
@@ -827,12 +692,10 @@
       ]
     },
     {
-      "id": "flagship:ling-31-flash",
+      "id": "ling-31-flash",
       "modelId": "ling-31-flash",
       "model": "Ling-3.1-flash-1019",
       "org": "inclusionAI",
-      "hardwareTier": "flagship",
-      "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-10",
       "points": [
@@ -899,12 +762,10 @@
       ]
     },
     {
-      "id": "flagship:mimo-v26-pro",
+      "id": "mimo-v26-pro",
       "modelId": "mimo-v26-pro",
       "model": "MiMo-V2.6-Pro",
       "org": "Xiaomi",
-      "hardwareTier": "flagship",
-      "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-10",
       "points": [
@@ -971,12 +832,10 @@
       ]
     },
     {
-      "id": "flagship:minimax-m31-flash",
+      "id": "minimax-m31-flash",
       "modelId": "minimax-m31-flash",
       "model": "MiniMax-M3.1-Flash",
       "org": "MiniMax",
-      "hardwareTier": "flagship",
-      "specGroup": "golden",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-10",
       "points": [
@@ -1127,12 +986,10 @@
       ]
     },
     {
-      "id": "flagship:mistral-large-4",
+      "id": "mistral-large-4",
       "modelId": "mistral-large-4",
       "model": "Mistral Large 4",
       "org": "Mistral AI",
-      "hardwareTier": "flagship",
-      "specGroup": "no_spec",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-22",
       "points": [
@@ -1187,12 +1044,10 @@
       ]
     },
     {
-      "id": "flagship:qwen38-27b",
+      "id": "qwen38-27b",
       "modelId": "qwen38-27b",
       "model": "Qwen3.8-27B",
       "org": "Alibaba",
-      "hardwareTier": "flagship",
-      "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-10",
       "points": [
@@ -1247,12 +1102,10 @@
       ]
     },
     {
-      "id": "flagship:qwen38-flash-next",
+      "id": "qwen38-flash-next",
       "modelId": "qwen38-flash-next",
       "model": "Qwen3.8-Flash-Next",
       "org": "Alibaba",
-      "hardwareTier": "flagship",
-      "specGroup": "golden",
       "priceAsOf": "2026-12-02",
       "measuredDate": "2026-12-02",
       "points": [
@@ -1319,12 +1172,10 @@
       ]
     },
     {
-      "id": "flagship:step-5-preview",
+      "id": "step-5-preview",
       "modelId": "step-5-preview",
       "model": "Step-5-Preview",
       "org": "StepFun",
-      "hardwareTier": "flagship",
-      "specGroup": "real_on_synthetic",
       "priceAsOf": "2026-11-20",
       "measuredDate": "2026-11-22",
       "points": [
@@ -1401,248 +1252,6 @@
           "cacheHitRatio": 0.974
         }
       ]
-    },
-    {
-      "id": "standard:deepseek-v41-flash",
-      "modelId": "deepseek-v41-flash",
-      "model": "DeepSeek V4.1 Flash",
-      "org": "DeepSeek",
-      "hardwareTier": "standard",
-      "specGroup": "golden",
-      "priceAsOf": "2026-11-20",
-      "measuredDate": "2026-11-08",
-      "points": [
-        {
-          "concurrency": 64,
-          "layout": "TP8",
-          "shape": "FP8 · TP8 · 主存缓存",
-          "usdPerGpuHour": 1.56,
-          "p90Interactivity": 16.9,
-          "p50Interactivity": 25.9,
-          "outputTpsPerGpu": 97.0,
-          "ttftP90": 10.11,
-          "ttftP50": 3.28,
-          "cacheHitRatio": 0.9524
-        },
-        {
-          "concurrency": 32,
-          "layout": "TP8",
-          "shape": "FP8 · TP8 · 主存缓存",
-          "usdPerGpuHour": 1.23,
-          "p90Interactivity": 34.6,
-          "p50Interactivity": 49.4,
-          "outputTpsPerGpu": 83.9,
-          "ttftP90": 4.92,
-          "ttftP50": 1.7,
-          "cacheHitRatio": 0.9486
-        },
-        {
-          "concurrency": 16,
-          "layout": "TP8",
-          "shape": "FP8 · TP8 · 主存缓存",
-          "usdPerGpuHour": 0.76,
-          "p90Interactivity": 67.6,
-          "p50Interactivity": 96.1,
-          "outputTpsPerGpu": 55.2,
-          "ttftP90": 3.93,
-          "ttftP50": 1.08,
-          "cacheHitRatio": 0.9534
-        }
-      ]
-    }
-  ],
-  "prices": [
-    {
-      "modelId": "amazon-ergo",
-      "model": "Amazon Ergo",
-      "org": "Amazon",
-      "uncachedInput": 1.0,
-      "cachedInput": 0.03,
-      "output": 3.0,
-      "cacheWrite": null,
-      "checked": "2026-12-02",
-      "note": "Amazon Bedrock 标价；Turbo 档另行定价",
-      "sourceUrl": "https://huggingface.co/Amazon-FMR/Ergo"
-    },
-    {
-      "modelId": "deepseek-v41-flash",
-      "model": "DeepSeek V4.1 Flash",
-      "org": "DeepSeek",
-      "uncachedInput": 0.3,
-      "cachedInput": 0.006,
-      "output": 1.2,
-      "cacheWrite": null,
-      "checked": "2026-11-20",
-      "note": "标准价（峰时价）；北京时间工作日 9–12、14–18 点以外为闲时，五折",
-      "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/"
-    },
-    {
-      "modelId": "ernie-55-flash-preview",
-      "model": "ERNIE-5.5-Flash-Preview",
-      "org": "Baidu",
-      "uncachedInput": 0.28,
-      "cachedInput": 0.028,
-      "output": 1.13,
-      "cacheWrite": null,
-      "checked": "2026-12-02",
-      "note": "千帆国际站标价；国内峰时（8–22 点）¥2 / 命中 ¥0.2 / 输出 ¥8，闲时半价，另有限时五折",
-      "sourceUrl": "https://cloud.baidu.com/product/qianfan_home/model_3.html"
-    },
-    {
-      "modelId": "glm-53",
-      "model": "GLM-5.3",
-      "org": "Z.ai",
-      "uncachedInput": 1.4,
-      "cachedInput": 0.26,
-      "output": 4.4,
-      "cacheWrite": null,
-      "checked": "2026-11-20",
-      "note": "国际站标价；1M 不分档；缓存存储限时免费；无峰谷",
-      "sourceUrl": "https://docs.z.ai/guides/overview/pricing"
-    },
-    {
-      "modelId": "glm-53-flash",
-      "model": "GLM-5.3-Flash",
-      "org": "Z.ai",
-      "uncachedInput": 0.15,
-      "cachedInput": 0.03,
-      "output": 0.5,
-      "cacheWrite": null,
-      "checked": "2026-11-20",
-      "note": "国际站标价；缓存存储限时免费；国内站上线时的限时五折，官方价格页已不再显示",
-      "sourceUrl": "https://docs.z.ai/guides/overview/pricing"
-    },
-    {
-      "modelId": "hy4",
-      "model": "Hy4",
-      "org": "Tencent",
-      "uncachedInput": 0.834,
-      "cachedInput": 0.042,
-      "output": 2.501,
-      "cacheWrite": null,
-      "checked": "2026-11-21",
-      "note": "TokenHub 标价；北京时间 12-31 23:59:59 前五折；无峰谷",
-      "sourceUrl": "https://www.tencentcloud.com/document/product/1300/78937"
-    },
-    {
-      "modelId": "hy4-flash",
-      "model": "Hy4 flash",
-      "org": "Tencent",
-      "uncachedInput": 0.07,
-      "cachedInput": 0.003,
-      "output": 0.281,
-      "cacheWrite": null,
-      "checked": "2026-11-20",
-      "note": "TokenHub 标价；北京时间 11-30 12:00 前五折；无峰谷",
-      "sourceUrl": "https://www.tencentcloud.com/document/product/1300/78937"
-    },
-    {
-      "modelId": "inkling-2-small",
-      "model": "Inkling 2 Small",
-      "org": "Thinking Machines",
-      "uncachedInput": 0.3,
-      "cachedInput": 0.03,
-      "output": 1.0,
-      "cacheWrite": null,
-      "checked": "2026-11-21",
-      "note": "Tinker 无服务器推理标价（256K）；缓存命中为输入价 10%；无峰谷",
-      "sourceUrl": "https://thinkingmachines.ai/tinker/pricing/"
-    },
-    {
-      "modelId": "kimi-k31-pro",
-      "model": "Kimi K3.1 Pro",
-      "org": "Moonshot AI",
-      "uncachedInput": 2.0,
-      "cachedInput": 0.2,
-      "output": 10.0,
-      "cacheWrite": 2.0,
-      "checked": "2026-11-20",
-      "note": "标准价；缓存写入单独计费：$2（5 分钟 TTL）、$4（1 小时 TTL）；无峰谷，1M 不分档",
-      "sourceUrl": "https://platform.kimi.ai/docs/pricing/chat"
-    },
-    {
-      "modelId": "ling-31-flash",
-      "model": "Ling-3.1-flash-1019",
-      "org": "inclusionAI",
-      "uncachedInput": 0.3,
-      "cachedInput": 0.06,
-      "output": 0.9,
-      "cacheWrite": null,
-      "checked": "2026-11-20",
-      "note": "官方仅人民币，按原价 ¥2 / ¥6 / ¥0.4 折算；现 2.5 折，未公布截止日",
-      "sourceUrl": "https://developer.ant-ling.com/zh-CN/docs/models/price"
-    },
-    {
-      "modelId": "mimo-v26-pro",
-      "model": "MiMo-V2.6-Pro",
-      "org": "Xiaomi",
-      "uncachedInput": 0.435,
-      "cachedInput": 0.0036,
-      "output": 0.87,
-      "cacheWrite": null,
-      "checked": "2026-11-20",
-      "note": "海外实时价；缓存写入暂免；无峰谷；Batch 五折",
-      "sourceUrl": "https://mimo.mi.com/models/en-US/mimo-v2.6-pro"
-    },
-    {
-      "modelId": "minimax-m31-flash",
-      "model": "MiniMax-M3.1-Flash",
-      "org": "MiniMax",
-      "uncachedInput": 0.15,
-      "cachedInput": 0.015,
-      "output": 0.6,
-      "cacheWrite": null,
-      "checked": "2026-11-20",
-      "note": "标准价；只收缓存读取费，写入与存储免费；1M 不分档",
-      "sourceUrl": "https://platform.minimax.io/docs/guides/pricing"
-    },
-    {
-      "modelId": "mistral-large-4",
-      "model": "Mistral Large 4",
-      "org": "Mistral AI",
-      "uncachedInput": 0.7,
-      "cachedInput": 0.07,
-      "output": 2.1,
-      "cacheWrite": null,
-      "checked": "2026-11-20",
-      "note": "标准价；缓存读取为输入价 10%，无写入与存储费；Batch 五折",
-      "sourceUrl": "https://docs.mistral.ai/models/mistral-large-4-0"
-    },
-    {
-      "modelId": "qwen38-27b",
-      "model": "Qwen3.8-27B",
-      "org": "Alibaba",
-      "uncachedInput": 0.5,
-      "cachedInput": 0.1,
-      "output": 3.0,
-      "cacheWrite": 0.625,
-      "checked": "2026-11-20",
-      "note": "新加坡区原价，命中价为隐式缓存；写入价为显式缓存创建（读取 $0.05）；不支持 Batch",
-      "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b"
-    },
-    {
-      "modelId": "qwen38-flash-next",
-      "model": "Qwen3.8-Flash-Next",
-      "org": "Alibaba",
-      "uncachedInput": 0.15,
-      "cachedInput": 0.016,
-      "output": 0.47,
-      "cacheWrite": 0.2,
-      "checked": "2026-12-02",
-      "note": "新加坡区 qwen3.8-flash 原价，命中价为隐式缓存；写入价为显式缓存创建；1M 不分档",
-      "sourceUrl": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash"
-    },
-    {
-      "modelId": "step-5-preview",
-      "model": "Step-5-Preview",
-      "org": "StepFun",
-      "uncachedInput": 1.0,
-      "cachedInput": 0.1,
-      "output": 2.7,
-      "cacheWrite": null,
-      "checked": "2026-11-20",
-      "note": "标准价；缓存写入含在未命中输入价内；10-14 起命中价上调，此前已调用的账户保留旧价",
-      "sourceUrl": "https://platform.stepfun.ai/docs/en/guides/pricing/details"
     }
   ]
 }
