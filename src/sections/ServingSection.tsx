@@ -205,7 +205,7 @@ export function ServingSection({
   }, [baseColors, isDark, shownCurves]);
 
   return (
-    <section id="serving" aria-labelledby="serving-title" className="mb-14 scroll-mt-[72px]">
+    <section id="serving" aria-labelledby="serving-title" className="mb-14 scroll-mt-[84px]">
       <SectionHeader
         index="02 / SELF-HOSTED TELEMETRY"
         title="自部署吞吐与卡时费实测"

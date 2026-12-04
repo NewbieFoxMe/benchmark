@@ -140,7 +140,7 @@ export function EconomicsSection({
   }, [isDark, models, onSelectModel]);
 
   return (
-    <section id="economics" aria-labelledby="econ-title" className="mb-14 scroll-mt-[72px]">
+    <section id="economics" aria-labelledby="econ-title" className="mb-14 scroll-mt-[84px]">
       <SectionHeader
         index="03 / COST & REASONING"
         title="思考效率与单题成本"

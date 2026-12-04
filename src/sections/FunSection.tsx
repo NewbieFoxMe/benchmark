@@ -68,7 +68,7 @@ export function FunSection({
   }, [activePelican, globalPaused]);
 
   return (
-    <section id="pelican" aria-labelledby="pelican-title" className="scroll-mt-[72px]">
+    <section id="pelican" aria-labelledby="pelican-title" className="scroll-mt-[84px]">
       <Card className="gap-4 bg-card/95 p-4 shadow-sm">
         {/* Compact Header */}
         <div className="flex flex-wrap items-center justify-between gap-2">

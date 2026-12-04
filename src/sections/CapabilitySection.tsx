@@ -59,7 +59,7 @@ export function CapabilitySection({
   );
 
   return (
-    <section id="capability" aria-labelledby="cap-title" className="mb-14 scroll-mt-[72px]">
+    <section id="capability" aria-labelledby="cap-title" className="mb-14 scroll-mt-[84px]">
       <SectionHeader
         index="01 / CAPABILITY MATRIX"
         title="四维能力矩阵"

@@ -258,7 +258,7 @@ export function HeroOverview({
   }, [cap.models, isDark, onSelectModel, stage, topColors, topCurves]);
 
   return (
-    <section id="overview" aria-labelledby="page-title" className="hero-grid-bg border-b border-border py-5">
+    <section id="overview" aria-labelledby="page-title" className="scroll-mt-[84px] pt-5 pb-6">
       <div className="mx-auto w-[min(100%-32px,1480px)]">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
